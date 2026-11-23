@@ -1,0 +1,35 @@
+---
+title: Introduction
+description: Tokens, components, and patterns for the Fluent web app.
+---
+
+Fluent UI is the design system for Fluent on the web. It shares a foundation with Fluent Mobile:
+the same warm bone neutrals, the same blue, the same faces, and the same role names. The web
+version adjusts density and type sizes for a desk, a mouse, and long working sessions.
+
+## How it ships
+
+Everything here is a [shadcn registry](https://ui.shadcn.com/docs/registry) item. The CLI copies
+source into your app, and from then on your app owns it. There is no package to version-lock, and
+nothing runs at install time beyond writing files and adding npm dependencies.
+
+| Item             | What you get                                                               |
+| ---------------- | -------------------------------------------------------------------------- |
+| `@fluent/tokens` | Four CSS files: primitives, brand, system roles, and the Tailwind bindings |
+| `@fluent/fonts`  | Self-hosted Plus Jakarta Sans and Atkinson Hyperlegible faces              |
+| `@fluent/scope`  | `FluentScope`, which turns the theme on for a subtree                      |
+| `@fluent/<name>` | One component, its variant config, and the helpers it needs                |
+
+## Built to sit beside existing UI
+
+The Fluent web app already has a theme and a set of shadcn components. Fluent UI doesn't replace
+them. Its tokens use their own names, and the shadcn variable names only change inside a
+`FluentScope`. A screen opts in by rendering inside the scope. Everything else stays as it was.
+[Adopting in an existing app](/docs/getting-started/adopting) covers the rules.
+
+## Where to start
+
+- [Installation](/docs/getting-started/install) sets up the registry and the tokens.
+- [Foundations](/docs/foundations) describes color, type, space, shape, depth, and motion.
+- [Theming](/docs/theming) explains the layer stack, color modes, tones, and retunes.
+- [Components](/docs/components/actions/button) has every component with examples and props.

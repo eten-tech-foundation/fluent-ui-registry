@@ -1,0 +1,79 @@
+---
+title: Checkbox
+description: Choose any number of options, or turn one on and off as part of a form.
+---
+
+import { CheckboxDemo, CheckboxGroup } from './checkbox.demo';
+
+<ComponentPreview>
+<Preview>
+  <CheckboxDemo />
+</Preview>
+<Code>
+
+```tsx file=./checkbox.demo.tsx#region=CheckboxDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='checkbox'>
+
+```tsx title="components/fluent/checkbox.tsx" file=../../../../registry/web/ui/checkbox.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Checkbox } from '@/components/fluent/checkbox';
+
+<Field className='flex-row items-center gap-2.5'>
+  <Checkbox />
+  <FieldLabel>Notify me</FieldLabel>
+</Field>
+```
+
+## Examples
+
+### Mixed state
+
+Pass `checked='indeterminate'` for a parent whose children are partly selected.
+
+<ComponentPreview>
+<Preview>
+  <CheckboxGroup />
+</Preview>
+<Code>
+
+```tsx file=./checkbox.demo.tsx#region=CheckboxGroup
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Checkbox or switch
+
+Use a checkbox when the choice takes effect on submit. Use a [Switch](/docs/components/forms/switch)
+when it takes effect immediately.
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'checked', type: "boolean | 'indeterminate'", description: 'Controlled state.' },
+    { name: 'defaultChecked', type: 'boolean', description: 'Starting state when uncontrolled.' },
+    {
+      name: 'onCheckedChange',
+      type: "(checked: boolean | 'indeterminate') => void",
+      description: 'Called on change.',
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks interaction.' },
+  ]}
+/>

@@ -1,0 +1,97 @@
+---
+title: Dropdown menu
+description: A menu of actions or options, opened from a button.
+---
+
+import { DropdownMenuDemo, DropdownMenuOptions } from './dropdown-menu.demo';
+
+<ComponentPreview>
+<Preview>
+  <DropdownMenuDemo />
+</Preview>
+<Code>
+
+```tsx file=./dropdown-menu.demo.tsx#region=DropdownMenuDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='dropdown-menu'>
+
+```tsx title="components/fluent/dropdown-menu.tsx" file=../../../../registry/web/ui/dropdown-menu.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/fluent/dropdown-menu';
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant='outline'>Actions</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem>Rename</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Examples
+
+### Checkbox and radio items
+
+Use checkbox items for view toggles and a radio group for one-of choices such as sort order.
+
+<ComponentPreview>
+<Preview>
+  <DropdownMenuOptions />
+</Preview>
+<Code>
+
+```tsx file=./dropdown-menu.demo.tsx#region=DropdownMenuOptions
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+`DropdownMenuItem` takes `variant='danger'` for destructive actions. Every other part passes its
+props to the matching [Radix Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu)
+part.
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'default' | 'danger'",
+      default: "'default'",
+      description: 'On DropdownMenuItem. Danger colors the item red.',
+    },
+    {
+      name: 'align',
+      type: "'start' | 'center' | 'end'",
+      default: "'start'",
+      description: 'On DropdownMenuContent.',
+    },
+    {
+      name: 'sideOffset',
+      type: 'number',
+      default: '6',
+      description: 'On DropdownMenuContent. Gap from the trigger.',
+    },
+  ]}
+/>

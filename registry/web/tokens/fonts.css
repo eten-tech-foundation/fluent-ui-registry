@@ -1,0 +1,7 @@
+/*
+ * Fluent faces, self-hosted from npm so they load under a 'self'-only font-src CSP.
+ * Import before the token files. brand.css names the families; this file loads them.
+ */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';

@@ -1,0 +1,188 @@
+---
+title: Color
+description: Roles, not swatches. Every color a component uses comes from a role.
+---
+
+Components use color roles. A role names a job (`surface-default`, `fg-secondary`,
+`border-rim`) and resolves to a different primitive in each
+[color mode](/docs/theming/color-modes). The chips on this page paint the live variable, so switch
+the docs to dark to see the canvas values.
+
+The roles are Fluent Mobile's, one for one, with the slash as a dash. The mobile role
+`surface/highlight` is `--sys-surface-highlight` and `bg-surface-highlight`, so designers and
+engineers use one name. The web adds one role of its own, `border-subtle`, for the dividers that
+dense desktop screens repeat. A state mobile has no role for uses the role mobile uses for it: a
+hovered row is `surface-default`, the focus ring is the accent ink, and the scrim is `shadow-cast`.
+
+## Background and surfaces
+
+<TokenSwatches
+  tokens={[
+    { utility: 'bg-bg-default', cssVar: '--sys-bg-default', usage: 'The page' },
+    {
+      utility: 'bg-surface-default',
+      cssVar: '--sys-surface-default',
+      usage: 'Sidebars, panels, and hovered or pressed rows',
+    },
+    { utility: 'bg-surface-highlight', cssVar: '--sys-surface-highlight', usage: 'Cards, menus, dialogs, sheets, fields, raised knobs' },
+    { utility: 'bg-surface-sunken', cssVar: '--sys-surface-sunken', usage: 'Wells and pressed fills; never under secondary text' },
+    {
+      utility: 'bg-surface-inverse',
+      cssVar: '--sys-surface-inverse',
+      usage: 'Tooltips, toasts, avatars, neutral solids',
+    },
+    {
+      utility: 'bg-surface-inverse-muted',
+      cssVar: '--sys-surface-inverse-muted',
+      usage: 'A pressed inverse fill',
+    },
+  ]}
+/>
+
+`bg-clear` is the page color at zero opacity, for the start of a fade.
+
+## Foreground
+
+<TokenSwatches
+  tokens={[
+    { utility: 'text-fg-primary', cssVar: '--sys-fg-primary', usage: 'Body text and titles' },
+    {
+      utility: 'text-fg-secondary',
+      cssVar: '--sys-fg-secondary',
+      usage: 'Descriptions, metadata, and placeholders',
+    },
+    {
+      utility: 'text-fg-inactive',
+      cssVar: '--sys-fg-inactive',
+      usage: 'Chevrons, separators, empty tracks and switches; never text people must read',
+    },
+    {
+      utility: 'text-fg-on-inverse',
+      cssVar: '--sys-fg-on-inverse',
+      usage: 'Text on inverse surfaces',
+    },
+    { utility: 'text-fg-on-accent', cssVar: '--sys-fg-on-accent', usage: 'Text on accent fills' },
+  ]}
+/>
+
+## Borders
+
+`border-rim` marks things you operate: fields, checkboxes, and outline buttons. Every other line is
+`border-subtle`: separators, table and list rules, the rules under tabs and sheet headers, and the
+edges of cards, tables, and outline badges. Subtle is the primary text color at 12% opacity, so it
+keeps the same contrast on every surface it crosses and follows the color mode on its own. The
+highlight and shadow edges are the light and dark sides of a bevel, and only the elevation effects
+read them.
+
+<TokenSwatches
+  tokens={[
+    { utility: 'border-border-rim', cssVar: '--sys-border-rim', usage: 'Field, checkbox, and outline button edges' },
+    { utility: 'border-border-subtle', cssVar: '--sys-border-subtle', usage: 'Dividers, rules, and card edges' },
+    { utility: 'border-border-highlight', cssVar: '--sys-border-highlight', usage: 'Lit edge of a bevel' },
+    { utility: 'border-border-shadow', cssVar: '--sys-border-shadow', usage: 'Shaded edge of a bevel' },
+  ]}
+/>
+
+## Shadows
+
+Shadow colors are black at fixed strengths. The elevation effects read them, and the strongest one is
+also the scrim.
+
+<TokenSwatches
+  tokens={[
+    { utility: 'bg-shadow-cast', cssVar: '--sys-shadow-cast', usage: 'Raised drop shadow, and the scrim' },
+    { utility: 'bg-shadow-float', cssVar: '--sys-shadow-float', usage: 'Floating shadow' },
+    { utility: 'bg-shadow-edge', cssVar: '--sys-shadow-edge', usage: 'Inset edge shading' },
+    { utility: 'bg-shadow-dish', cssVar: '--sys-shadow-dish', usage: 'Soft dish shading' },
+  ]}
+/>
+
+## Accent
+
+<TokenSwatches
+  tokens={[
+    {
+      utility: 'bg-accent-primary',
+      cssVar: '--sys-accent-primary',
+      usage: 'The one primary action in a view',
+    },
+    { utility: 'bg-accent-record', cssVar: '--sys-accent-record', usage: 'The record button' },
+  ]}
+/>
+
+Accent as a line or text, such as a link, a selected check, or a focus ring, is the default tone's
+ink, `text-tone-ink`. It's the brand color in hardware and a lighter blue in canvas, where the brand
+color is too dark to read.
+
+## Workflow stages
+
+Each workflow stage has the color Fluent Mobile gives it, taken from the category hues: gray, amber,
+orange, purple, blue, and green. Stage colors hold in every mode, like the category hues they come
+from. Pair them with a label: color alone never carries the meaning.
+
+<TokenSwatches
+  tokens={[
+    { utility: 'bg-stage-not-started', cssVar: '--sys-stage-not-started', usage: 'Not started' },
+    { utility: 'bg-stage-drafting', cssVar: '--sys-stage-drafting', usage: 'Drafting' },
+    { utility: 'bg-stage-peer', cssVar: '--sys-stage-peer', usage: 'Peer check' },
+    { utility: 'bg-stage-community', cssVar: '--sys-stage-community', usage: 'Community review' },
+    { utility: 'bg-stage-advanced', cssVar: '--sys-stage-advanced', usage: 'Advanced checks' },
+    { utility: 'bg-stage-complete', cssVar: '--sys-stage-complete', usage: 'Complete' },
+  ]}
+/>
+
+## Status
+
+Status colors come from [tones](/docs/theming/tones), not from fixed utilities. A component takes a
+`tone` prop and reads `bg-tone`, `text-tone-fg`, `text-tone-ink`, and `bg-tone-tint`. The danger,
+success, warning, and info solids are the red, green, amber, and blue category hues below, so a
+retune that warms red moves danger with it.
+
+Each status ink is its hue mixed 40% into the ink of the mode, with the ink's own tint removed, so
+small status text clears AA on every surface. An invalid control scopes itself to the danger tone,
+so its edge is the danger ink, the same red as the error message under it.
+
+The record red is the red hue mixed toward the ink by a weight each mode sets: solid in hardware, 82%
+in canvas, and 48% in accent, which lands on the reds Fluent Mobile uses in each mode.
+
+## Category colors
+
+Category colors are for data that carries a color of its own: a label someone picked, a priority, or
+a chart series. There are nine hues, and they hold in every brand and mode, so a "High" chip stays
+orange everywhere. Gray is bone, so it carries the warmth of the paper.
+
+<TokenSwatches
+  tokens={[
+    { utility: 'gray', cssVar: '--sys-cat-gray', usage: 'No category, or other' },
+    { utility: 'red', cssVar: '--sys-cat-red', usage: 'Also the danger tone' },
+    { utility: 'orange', cssVar: '--sys-cat-orange', usage: 'Category' },
+    { utility: 'amber', cssVar: '--sys-cat-amber', usage: 'Also the warning tone' },
+    { utility: 'yellow', cssVar: '--sys-cat-yellow', usage: 'Category' },
+    { utility: 'green', cssVar: '--sys-cat-green', usage: 'Also the success tone' },
+    { utility: 'blue', cssVar: '--sys-cat-blue', usage: 'Also the info tone' },
+    { utility: 'purple', cssVar: '--sys-cat-purple', usage: 'Category' },
+    { utility: 'pink', cssVar: '--sys-cat-pink', usage: 'Category' },
+  ]}
+/>
+
+The hues have no utilities, because the color is usually data and a class name can't come from
+data. Read them through [`catChipStyle` and `catDotStyle`](/docs/components/data-display/category-tag),
+which return inline styles. Inside a Fluent scope, the shadcn `--chart-1` to `--chart-5` names point
+at blue, purple, green, amber, and red, so a stock shadcn chart picks them up.
+
+## Primitive ramps
+
+Primitives are the raw ramps. Only the brand and system layers read them. Bone builds the surfaces
+and ink, and blue builds the brand and the accent mode. Every other hue is a single
+category color, and its lighter and darker versions are mixes, not ramp steps.
+
+<RampStrip name='bone' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />
+<RampStrip name='blue' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />
+
+## Rules
+
+- Never use a primitive (`bg-blue-700`) or a hex value in a component.
+- `fg-primary` passes WCAG AA on every surface in every mode, and `fg-secondary` on every surface
+  but `surface-sunken`, so keep secondary text off sunken wells. `fg-inactive` is decoration only.
+- One brand fill per view. Everything else is a surface or a line.
+- Build a state from a role. When mobile has no role for a state, use the role mobile uses for it.

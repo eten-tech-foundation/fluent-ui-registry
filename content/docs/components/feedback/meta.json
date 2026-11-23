@@ -1,0 +1,5 @@
+{
+  "title": "Feedback",
+  "defaultOpen": true,
+  "pages": ["toaster", "progress", "skeleton"]
+}

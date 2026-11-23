@@ -1,0 +1,5 @@
+{
+  "title": "Data display",
+  "defaultOpen": true,
+  "pages": ["card", "cover", "badge", "category-tag", "avatar", "segmented-bar", "stage-ring"]
+}

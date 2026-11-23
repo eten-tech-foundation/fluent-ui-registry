@@ -1,0 +1,355 @@
+'use client';
+
+import { animate, motion, useReducedMotion } from 'motion/react';
+import { Slot } from 'radix-ui';
+import * as React from 'react';
+
+import { cn } from '@/registry/web/lib/cn';
+import {
+  artProgress,
+  coverArtSpec,
+  coverColors,
+  coverShader,
+  type CoverArtSpec,
+  type CoverPalette,
+  type CoverShader,
+  type CoverStyle,
+  pickStyle,
+} from '@/registry/web/lib/cover-art';
+import { paintCoverStill, runCoverShader, STILL_SIZE } from '@/registry/web/lib/cover-shader';
+import { duration, easing } from '@/registry/web/lib/motion';
+
+const pct = (fraction: number) => `${fraction * 100}%`;
+
+function CoverArt({ spec }: { spec: CoverArtSpec }) {
+  const id = `cover-${React.useId().replace(/[^\w-]/g, '')}`;
+  const { ground, gradient, blobs } = spec;
+  return (
+    <svg
+      aria-hidden
+      className='absolute inset-0 size-full'
+      preserveAspectRatio='none'
+      viewBox='0 0 100 100'
+    >
+      <defs>
+        {gradient && (
+          <linearGradient
+            id={`${id}-g`}
+            x1={pct(gradient.from.x)}
+            x2={pct(gradient.to.x)}
+            y1={pct(gradient.from.y)}
+            y2={pct(gradient.to.y)}
+          >
+            {gradient.stops.map(stop => (
+              <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+            ))}
+          </linearGradient>
+        )}
+        {blobs.map((blob, i) => (
+          <radialGradient key={i} id={`${id}-b${i}`}>
+            {blob.stops.map(stop => (
+              <stop
+                key={stop.offset}
+                offset={stop.offset}
+                stopColor={stop.color}
+                stopOpacity={stop.opacity}
+              />
+            ))}
+          </radialGradient>
+        ))}
+      </defs>
+      <rect fill={ground} height={100} width={100} />
+      {gradient && <rect fill={`url(#${id}-g)`} height={100} width={100} />}
+      {blobs.map((blob, i) => (
+        <ellipse
+          key={i}
+          cx={blob.cx}
+          cy={blob.cy}
+          fill={`url(#${id}-b${i})`}
+          rx={blob.rx}
+          ry={blob.ry}
+          transform={`rotate(${blob.rotation} ${blob.cx} ${blob.cy})`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const ease = [...easing.standard] as [number, number, number, number];
+
+/** Pointing at or focusing on whatever the cover sits in, like its link, wakes the shader. */
+function useEngaged(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [engaged, setEngaged] = React.useState(false);
+  React.useEffect(() => {
+    const face = ref.current;
+    const target =
+      face?.closest<HTMLElement>('a, button, [role="button"], [data-slot="passage-cover"]') ?? face;
+    if (!target) return;
+    const on = () => setEngaged(true);
+    const off = () => setEngaged(false);
+    const blur = (event: FocusEvent) => {
+      if (!target.contains(event.relatedTarget as Node | null)) off();
+    };
+    target.addEventListener('pointerenter', on);
+    target.addEventListener('pointerleave', off);
+    target.addEventListener('focusin', on);
+    target.addEventListener('focusout', blur);
+    return () => {
+      target.removeEventListener('pointerenter', on);
+      target.removeEventListener('pointerleave', off);
+      target.removeEventListener('focusin', on);
+      target.removeEventListener('focusout', blur);
+    };
+  }, [ref]);
+  return engaged;
+}
+
+/**
+ * The shader layers over the SVG art: a still, copied from one shared shader, and a live shader
+ * while the cover is engaged. Where WebGL2 isn't available, the SVG art shows.
+ */
+function CoverShaderLayers({ shader, live }: { shader: CoverShader; live: boolean }) {
+  const stillRef = React.useRef<HTMLCanvasElement>(null);
+  const liveRef = React.useRef<HTMLSpanElement>(null);
+  const [painted, setPainted] = React.useState(false);
+  const reduced = useReducedMotion() ?? false;
+  const engaged = useEngaged(liveRef);
+  const running = painted && !reduced && (live || engaged);
+
+  React.useEffect(() => {
+    const canvas = stillRef.current;
+    if (!canvas) return;
+    let current = true;
+    void paintCoverStill(canvas, shader).then(ok => {
+      if (current && ok) setPainted(true);
+    });
+    return () => {
+      current = false;
+    };
+  }, [shader]);
+
+  React.useEffect(() => {
+    const container = liveRef.current;
+    if (!running || !container) return;
+    const run = runCoverShader(container, shader);
+    if (!run) return;
+    return () => {
+      void animate(run.element, { opacity: 0 }, { duration: duration.exit / 1000, ease }).then(
+        run.dispose
+      );
+    };
+  }, [running, shader]);
+
+  return (
+    <>
+      <motion.canvas
+        animate={{ opacity: painted ? 1 : 0 }}
+        aria-hidden
+        className='absolute inset-0 size-full'
+        height={STILL_SIZE}
+        initial={{ opacity: 0 }}
+        ref={stillRef}
+        transition={{ duration: reduced ? 0 : duration.enter / 1000, ease }}
+        width={STILL_SIZE}
+      />
+      <span aria-hidden className='absolute inset-0' data-slot='cover-live' ref={liveRef} />
+    </>
+  );
+}
+
+interface FaceProps {
+  /** A small line at the top, like "Mark 14". */
+  eyebrow: React.ReactNode;
+  /** Set large at the bottom, like a verse range or a book's name. */
+  heading: string;
+  /** A stable id the art is drawn from, so the same work always gets the same cover. */
+  seed: string;
+  /** Picks the art style, so a book's covers match. Defaults to `seed`. */
+  groupSeed?: string;
+  /** How much is done, 0–1. The art grows bluer with it, and at 1 the ground turns dark blue. */
+  progress: number;
+  /** Overrides the group's style. */
+  coverStyle?: CoverStyle;
+  /** Sits in the top end corner, like a `StageRing`. */
+  badge?: React.ReactNode;
+  /** Keeps the art moving. Otherwise it moves only while pointed at or focused. */
+  live?: boolean;
+}
+
+const Face = React.forwardRef<
+  HTMLSpanElement,
+  FaceProps & { palette: CoverPalette; className?: string }
+>(function Face(
+  {
+    eyebrow,
+    heading,
+    seed,
+    groupSeed = seed,
+    progress,
+    coverStyle,
+    badge,
+    live = false,
+    palette,
+    className,
+  },
+  ref
+) {
+  const style = coverStyle ?? pickStyle(groupSeed);
+  const art = artProgress(progress);
+  const done = progress >= 1;
+  const spec = React.useMemo(
+    () => coverArtSpec({ seed, progress: art, style }, coverColors(palette, done)),
+    [seed, art, style, palette, done]
+  );
+  const shader = React.useMemo(
+    () => coverShader({ seed, progress: art, style }, coverColors(palette, done)),
+    [seed, art, style, palette, done]
+  );
+
+  return (
+    <span
+      className={cn(
+        '@container relative block aspect-square overflow-hidden rounded-box text-fg-primary',
+        className
+      )}
+      data-mode='canvas'
+      data-slot='cover-face'
+      ref={ref}
+      style={{ backgroundColor: spec.ground, '--cover-ground': spec.ground } as React.CSSProperties}
+    >
+      <CoverArt spec={spec} />
+      <CoverShaderLayers live={live} shader={shader} />
+      <span className='absolute inset-0 flex flex-col justify-between p-[7.3cqi] [text-shadow:0_0_6cqi_var(--cover-ground)]'>
+        <span
+          className={cn(
+            'truncate text-[8.5cqi] leading-[1.4] font-normal',
+            badge != null && 'pe-[18cqi]'
+          )}
+        >
+          {eyebrow}
+        </span>
+        <span
+          className='truncate leading-[1.25] font-bold tracking-[-0.01em]'
+          style={{
+            fontSize: `min(25.5cqi, calc(85cqi / ${Math.max(1, heading.length) * 0.62}))`,
+          }}
+        >
+          <bdi>{heading}</bdi>
+        </span>
+      </span>
+      {badge != null && (
+        <span
+          className='absolute end-[4cqi] top-[4cqi] grid size-[18cqi] place-items-center rounded-full bg-(--cover-ground) p-[2.7cqi] *:size-full'
+          data-slot='cover-badge'
+        >
+          {badge}
+        </span>
+      )}
+    </span>
+  );
+});
+
+export type CoverFaceProps = FaceProps & {
+  /** `night` is the darker ground, for books; `surface` is for passages. */
+  palette?: CoverPalette;
+  className?: string;
+};
+
+/**
+ * A square cover: generated art, an eyebrow, a large heading, and a badge. Always canvas, and
+ * built from spans, so it can sit inside a link or a button.
+ */
+export const CoverFace = React.forwardRef<HTMLSpanElement, CoverFaceProps>(function CoverFace(
+  { palette = 'surface', ...props },
+  ref
+) {
+  return <Face palette={palette} ref={ref} {...props} />;
+});
+
+export type BookCoverProps = FaceProps & { className?: string };
+
+/** A book: a cover on the darker ground, with page edges stacked above it. */
+export const BookCover = React.forwardRef<HTMLSpanElement, BookCoverProps>(function BookCover(
+  { className, ...props },
+  ref
+) {
+  return (
+    <span
+      className={cn('flex flex-col', className)}
+      data-mode='canvas'
+      data-slot='book-cover'
+      ref={ref}
+    >
+      <span aria-hidden className='mx-4 mb-px h-2 rounded-t-box bg-surface-default opacity-50' />
+      <span aria-hidden className='mx-2 mb-px h-2 rounded-t-box bg-surface-default' />
+      <Face palette='night' {...props} />
+    </span>
+  );
+});
+
+export interface PassageCoverProps
+  extends FaceProps, Omit<React.ComponentPropsWithoutRef<'span'>, keyof FaceProps | 'title'> {
+  /** The passage's name under the cover, up to two lines. */
+  title?: React.ReactNode;
+  /** A status line under the title, like "Drafting · 5 of 11 verses". */
+  meta?: React.ReactNode;
+  /** Render the child element, like a router link or a button, as the tile. */
+  asChild?: boolean;
+}
+
+/** A chapter or passage: a cover with its name and status under it. */
+export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>(
+  function PassageCover(
+    {
+      eyebrow,
+      heading,
+      seed,
+      groupSeed,
+      progress,
+      coverStyle,
+      badge,
+      live,
+      title,
+      meta,
+      asChild = false,
+      className,
+      children,
+      ...props
+    },
+    ref
+  ) {
+    const Comp = asChild ? Slot.Root : 'span';
+    return (
+      <Comp
+        className={cn(
+          'group flex flex-col gap-1 rounded-box text-start outline-none',
+          asChild &&
+            'cursor-pointer focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default',
+          className
+        )}
+        data-slot='passage-cover'
+        ref={ref}
+        {...props}
+      >
+        <Slot.Slottable>{children}</Slot.Slottable>
+        <Face
+          badge={badge}
+          className={cn(
+            asChild &&
+              'transition-[translate,box-shadow] duration-release ease-standard group-hover:-translate-y-0.5 group-hover:shadow-floating group-focus-visible:-translate-y-0.5 group-focus-visible:shadow-floating'
+          )}
+          coverStyle={coverStyle}
+          eyebrow={eyebrow}
+          groupSeed={groupSeed}
+          heading={heading}
+          live={live}
+          palette='surface'
+          progress={progress}
+          seed={seed}
+        />
+        {title != null && <span className='line-clamp-2 text-label text-fg-primary'>{title}</span>}
+        {meta != null && <span className='text-meta text-fg-secondary'>{meta}</span>}
+      </Comp>
+    );
+  }
+);

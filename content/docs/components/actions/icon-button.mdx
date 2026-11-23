@@ -1,0 +1,100 @@
+---
+title: Icon button
+description: A square button for one icon. Its label is required and shows as a tooltip.
+---
+
+import { IconButtonDemo, IconButtonVariants } from './icon-button.demo';
+
+<ComponentPreview>
+<Preview>
+  <IconButtonDemo />
+</Preview>
+<Code>
+
+```tsx file=./icon-button.demo.tsx#region=IconButtonDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='icon-button'>
+
+```tsx title="components/fluent/icon-button.tsx" file=../../../../registry/web/ui/icon-button.tsx
+
+```
+
+```tsx title="components/fluent/icon-button-variants.ts" file=../../../../registry/web/ui/icon-button-variants.ts
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { IconButton } from '@/components/fluent/icon-button';
+
+<IconButton label='Play'>
+  <PlayIcon weight='fill' />
+</IconButton>
+```
+
+## Examples
+
+### Variants
+
+Icon buttons default to `ghost`, since they usually sit in toolbars. They take the same variants
+and tones as [Button](/docs/components/actions/button).
+
+<ComponentPreview>
+<Preview>
+  <IconButtonVariants />
+</Preview>
+<Code>
+
+```tsx file=./icon-button.demo.tsx#region=IconButtonVariants
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Accessibility
+
+`label` becomes the button's `aria-label` and its tooltip, so every icon button has a name. Pass
+`tooltip={false}` only when the same words are visible right next to it.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'Accessible name and tooltip text.',
+    },
+    {
+      name: 'variant',
+      type: "'solid' | 'soft' | 'outline' | 'ghost'",
+      default: "'ghost'",
+      description: 'Visual weight.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: '32, 38, or 44px square.',
+    },
+    { name: 'tone', type: 'Tone', description: 'Status color.' },
+    {
+      name: 'tooltip',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the label as a tooltip.',
+    },
+  ]}
+/>

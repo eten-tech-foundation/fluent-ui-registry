@@ -1,0 +1,730 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "fluent",
+  "homepage": "https://fluent-ui-registry.vercel.app",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:item",
+      "title": "Tokens",
+      "description": "Fluent primitives, brand, and system roles, plus the Tailwind bindings components read.",
+      "files": [
+        {
+          "path": "registry/web/tokens/primitives.css",
+          "type": "registry:file",
+          "target": "styles/fluent/primitives.css"
+        },
+        {
+          "path": "registry/web/tokens/brand.css",
+          "type": "registry:file",
+          "target": "styles/fluent/brand.css"
+        },
+        {
+          "path": "registry/web/tokens/system.css",
+          "type": "registry:file",
+          "target": "styles/fluent/system.css"
+        },
+        {
+          "path": "registry/web/tokens/bindings.css",
+          "type": "registry:file",
+          "target": "styles/fluent/bindings.css"
+        }
+      ]
+    },
+    {
+      "name": "fonts",
+      "type": "registry:item",
+      "title": "Fonts",
+      "description": "Self-hosted Plus Jakarta Sans and Atkinson Hyperlegible faces.",
+      "dependencies": [
+        "@fontsource-variable/plus-jakarta-sans",
+        "@fontsource-variable/atkinson-hyperlegible-next",
+        "@fontsource-variable/atkinson-hyperlegible-mono"
+      ],
+      "files": [
+        {
+          "path": "registry/web/tokens/fonts.css",
+          "type": "registry:file",
+          "target": "styles/fluent/fonts.css"
+        }
+      ]
+    },
+    {
+      "name": "cn",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Class merging that understands the Fluent type, radius, and shadow utilities.",
+      "dependencies": ["clsx", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/web/lib/cn.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/cn.ts"
+        }
+      ]
+    },
+    {
+      "name": "scope",
+      "type": "registry:lib",
+      "title": "FluentScope",
+      "description": "Turns on the Fluent theme for a subtree and keeps overlays portaled inside it.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/lib/scope.tsx",
+          "type": "registry:lib",
+          "target": "lib/fluent/scope.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion",
+      "description": "JS mirrors of the motion tokens.",
+      "files": [
+        {
+          "path": "registry/web/lib/motion.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "tone",
+      "type": "registry:lib",
+      "title": "Tone",
+      "description": "The shared tone type for components that take a status color.",
+      "files": [
+        {
+          "path": "registry/web/lib/tone.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/tone.ts"
+        }
+      ]
+    },
+    {
+      "name": "category-colors",
+      "type": "registry:lib",
+      "title": "Category colors",
+      "description": "Nine category hues as chip and dot styles, for data that carries its own color.",
+      "files": [
+        {
+          "path": "registry/web/lib/category-colors.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/category-colors.ts"
+        }
+      ]
+    },
+    {
+      "name": "workflow",
+      "type": "registry:lib",
+      "title": "Workflow",
+      "description": "Chapter statuses, the stages people see, and how far work has moved through them.",
+      "files": [
+        {
+          "path": "registry/web/lib/workflow.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/workflow.ts"
+        }
+      ]
+    },
+    {
+      "name": "cover-art",
+      "type": "registry:lib",
+      "title": "Cover art",
+      "description": "Generated cover art that grows bluer as work gets done, the same as on mobile.",
+      "files": [
+        {
+          "path": "registry/web/lib/cover-art.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/cover-art.ts"
+        }
+      ]
+    },
+    {
+      "name": "cover-shader",
+      "type": "registry:lib",
+      "title": "Cover shader",
+      "description": "Paints covers with a mesh gradient shader, sharing one WebGL context across every cover.",
+      "dependencies": ["@paper-design/shaders@0.0.82"],
+      "registryDependencies": ["@fluent/cover-art"],
+      "files": [
+        {
+          "path": "registry/web/lib/cover-shader.ts",
+          "type": "registry:lib",
+          "target": "lib/fluent/cover-shader.ts"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Pill button with solid, soft, outline, and ghost variants, tones, and a loading state.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "files": [
+        {
+          "path": "registry/web/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/button.tsx"
+        },
+        {
+          "path": "registry/web/ui/button-variants.ts",
+          "type": "registry:ui",
+          "target": "components/fluent/button-variants.ts"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon button",
+      "description": "A square button for a single icon, with a required label shown as a tooltip.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/button", "@fluent/tooltip"],
+      "files": [
+        {
+          "path": "registry/web/ui/icon-button.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/icon-button.tsx"
+        },
+        {
+          "path": "registry/web/ui/icon-button-variants.ts",
+          "type": "registry:ui",
+          "target": "components/fluent/icon-button-variants.ts"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Groups related buttons, spaced or attached.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/button-group.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/button-group.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu of actions or options opened from a trigger.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope"],
+      "files": [
+        {
+          "path": "registry/web/ui/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/dropdown-menu.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description, and error wiring for any form control.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/field.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/field.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Single-line text input.",
+      "registryDependencies": ["@fluent/cn", "@fluent/field"],
+      "files": [
+        {
+          "path": "registry/web/ui/input.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/input.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multi-line text input that grows with its content.",
+      "registryDependencies": ["@fluent/cn", "@fluent/field", "@fluent/input"],
+      "files": [
+        {
+          "path": "registry/web/ui/textarea.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/textarea.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A box for on, off, and mixed choices.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/field"],
+      "files": [
+        {
+          "path": "registry/web/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/checkbox.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An instant on/off setting.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/field"],
+      "files": [
+        {
+          "path": "registry/web/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/switch.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Pick one option from a list.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope", "@fluent/field", "@fluent/input"],
+      "files": [
+        {
+          "path": "registry/web/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/select.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switch between views, with underline and segmented styles.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/tabs.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Shows where a page sits in the hierarchy.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/breadcrumb.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/breadcrumb.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window for focused tasks.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope"],
+      "files": [
+        {
+          "path": "registry/web/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/dialog.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "A modal that asks for confirmation before a consequential action.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/scope",
+        "@fluent/tone",
+        "@fluent/button",
+        "@fluent/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/alert-dialog.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/alert-dialog.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A panel that slides in from the end edge for details and side tasks, or from the start edge for navigation.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope", "@fluent/dialog"],
+      "files": [
+        {
+          "path": "registry/web/ui/sheet.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/sheet.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label that appears on hover and focus.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope"],
+      "files": [
+        {
+          "path": "registry/web/ui/tooltip.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/tooltip.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "toaster",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "Brief, non-blocking notifications.",
+      "dependencies": ["sonner@^2.0.7"],
+      "files": [
+        {
+          "path": "registry/web/ui/toaster.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/toaster.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Shows how far a task has gone.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "files": [
+        {
+          "path": "registry/web/ui/progress.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/progress.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A placeholder while content loads.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/skeleton.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A box that groups content about one thing.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/card.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/card.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      },
+      "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label for status, counts, and categories.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "files": [
+        {
+          "path": "registry/web/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/badge.tsx"
+        },
+        {
+          "path": "registry/web/ui/badge-variants.ts",
+          "type": "registry:ui",
+          "target": "components/fluent/badge-variants.ts"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "category-tag",
+      "type": "registry:ui",
+      "title": "Category tag",
+      "description": "A chip in one of the nine category hues, for labels, priorities, and other user data.",
+      "registryDependencies": ["@fluent/cn", "@fluent/category-colors"],
+      "files": [
+        {
+          "path": "registry/web/ui/category-tag.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/category-tag.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person, as a photo or initials, plus a stacked group.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/avatar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "segmented-bar",
+      "type": "registry:ui",
+      "title": "Segmented bar",
+      "description": "How much work sits at each workflow stage.",
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "files": [
+        {
+          "path": "registry/web/ui/segmented-bar.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/segmented-bar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "stage-ring",
+      "type": "registry:ui",
+      "title": "Stage ring",
+      "description": "How far a passage, chapter, or book has moved through the four stages of work.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@fluent/cn", "@fluent/motion", "@fluent/workflow"],
+      "files": [
+        {
+          "path": "registry/web/ui/stage-ring.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/stage-ring.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "cover",
+      "type": "registry:ui",
+      "title": "Cover",
+      "description": "Book and passage covers: generated art, a large heading, and a status badge.",
+      "dependencies": ["motion", "radix-ui"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/cover-art",
+        "@fluent/cover-shader",
+        "@fluent/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/cover.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/cover.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A hairline between groups of content.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/separator.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/separator.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "The app navigation column, which opens as a drawer on narrow screens.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/icon-button", "@fluent/sheet"],
+      "files": [
+        {
+          "path": "registry/web/ui/sidebar.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/sidebar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:ui",
+      "title": "App shell",
+      "description": "The frame of an app screen: sidebar, top bar, and a page that scrolls on its own.",
+      "registryDependencies": ["@fluent/cn", "@fluent/sidebar"],
+      "files": [
+        {
+          "path": "registry/web/ui/app-shell.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/app-shell.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    }
+  ]
+}

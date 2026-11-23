@@ -1,0 +1,37 @@
+---
+title: Overview
+description: Four layers, each with one job, and who may change what.
+---
+
+Fluent tokens come in four layers. Each layer reads only from the one below it, and components
+read only from the top.
+
+| Layer      | File             | CSS layer           | Holds                                                         |
+| ---------- | ---------------- | ------------------- | ------------------------------------------------------------- |
+| Primitives | `primitives.css` | `fluent.primitives` | Ramps (bone, blue), category hues, alpha steps, radii, motion |
+| Brand      | `brand.css`      | `fluent.brand`      | Brand colors, faces, UI weight, box and control radius        |
+| System     | `system.css`     | `fluent.system`     | Roles per color mode, washes, shadows, tones, stages          |
+| Bindings   | `bindings.css`   | none (`@theme`)     | The Tailwind utilities components use                         |
+
+## Why layers
+
+CSS cascade layers settle conflicts by layer order, not by selector weight. Brand always beats
+primitives, and system always beats brand. Anything you write outside a layer, such as a retune,
+beats all three, without `!important` or doubled selectors.
+
+## Why roles are re-declared
+
+A custom property that reads another one (`--sys-surface-default` mixes `--sys-fg-primary`) is computed where it's
+declared. If it were declared only on `:root`, a nested canvas or accent area would inherit the
+`:root` result instead of recomputing with its own ink. So system roles that read other variables
+are declared on `:root` and again on every `[data-theme]`, `[data-mode]`, and `[data-tone]` element.
+
+## Who changes what
+
+| Change                                 | Where                           | Review                         |
+| -------------------------------------- | ------------------------------- | ------------------------------ |
+| A new ramp step or alpha step          | Primitives                      | Design system owners           |
+| Brand color, faces, radius             | A retune block, not `brand.css` | Design lead                    |
+| A new role or a role's value in a mode | System                          | Design system owners + AA test |
+| A new utility                          | Bindings                        | Collision test must pass       |
+| A one-off color in a component         | Nowhere. Add a role instead     | —                              |

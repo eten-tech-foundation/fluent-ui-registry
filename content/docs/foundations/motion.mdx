@@ -1,0 +1,35 @@
+---
+title: Motion
+description: Fast presses, calm releases, one curve.
+---
+
+Fluent motion is short and physical. A press answers immediately. A release settles. Everything
+uses the same curve, `cubic-bezier(0.2, 0, 0, 1)`, shared with mobile.
+
+| Token                | Value | Utility              | Use                                  |
+| -------------------- | ----- | -------------------- | ------------------------------------ |
+| `--duration-press`   | 80ms  | `duration-press`     | Pressed state on buttons and keys    |
+| `--duration-release` | 180ms | `duration-release`   | Hover, release, color changes        |
+| `--duration-enter`   | 200ms | `animate-pop-in`, …  | Menus, dialogs, and sheets appearing |
+| `--duration-exit`    | 150ms | `animate-pop-out`, … | The same layers leaving              |
+| `--easing-standard`  | —     | `ease-standard`      | Every transition                     |
+
+## Entrances and exits
+
+| Animation                               | Used by                  |
+| --------------------------------------- | ------------------------ |
+| `animate-fade-in`, `animate-fade-out`   | Scrims, tooltips         |
+| `animate-pop-in`, `animate-pop-out`     | Menus, popovers, dialogs |
+| `animate-sheet-in`, `animate-sheet-out` | Side sheets              |
+
+## Motion in JavaScript
+
+Components that animate values CSS can't, like the [stage ring](/docs/components/data-display/stage-ring)
+filling, use [Motion](https://motion.dev). Read the durations and curve from `duration` and `easing`
+in `@fluent/motion`, so they match the tokens. Motion's durations are in seconds, so divide by 1000.
+
+## Reduced motion
+
+When someone asks for reduced motion, every animation and transition inside a Fluent scope drops to
+1ms. State still changes; it just doesn't travel. For motion driven from JavaScript, check
+`prefersReducedMotion()` from `@fluent/motion`.

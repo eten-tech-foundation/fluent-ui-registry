@@ -1,0 +1,96 @@
+---
+title: Segmented bar
+description: How much of a body of work sits at each workflow stage.
+---
+
+import { SegmentedBarCompact, SegmentedBarDemo } from './segmented-bar.demo';
+
+<ComponentPreview>
+<Preview>
+  <SegmentedBarDemo />
+</Preview>
+<Code>
+
+```tsx file=./segmented-bar.demo.tsx#region=SegmentedBarDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='segmented-bar'>
+
+```tsx title="components/fluent/segmented-bar.tsx" file=../../../../registry/web/ui/segmented-bar.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { SegmentedBar } from '@/components/fluent/segmented-bar';
+
+<SegmentedBar
+  label={t('stages.summary', { total: 36, complete: 18, peer: 6, notStarted: 12 })}
+  segments={[
+    { stage: 'complete', value: 18, label: t('stages.complete') },
+    { stage: 'peer', value: 6, label: t('stages.peer') },
+    { stage: 'not-started', value: 12, label: t('stages.notStarted') },
+  ]}
+/>
+```
+
+Segments draw in the order you pass them. List them from most to least complete so the bar fills
+from the start edge (the left in left-to-right pages, the right in right-to-left pages). The bar
+uses the [stage colors](/docs/foundations/color#workflow-stages).
+
+The bar ships no text. Pass each stage's name as `label`, which the legend shows, and pass the
+bar's own `label`, which screen readers announce as one summary, like “36 pericopes: 18 complete,
+6 in peer check, 12 not started.” Build both with your translation function so word order and
+plurals follow the reader's language.
+
+The bar shows where work sits. For how far one passage, chapter, or book has come, use
+[Stage ring](/docs/components/data-display/stage-ring). Stage names are in
+[Workflow](/docs/foundations/workflow#labels).
+
+## Examples
+
+### Compact rows
+
+Use `size='sm'` to compare several books in a list.
+
+<ComponentPreview>
+<Preview>
+  <SegmentedBarCompact />
+</Preview>
+<Code>
+
+```tsx file=./segmented-bar.demo.tsx#region=SegmentedBarCompact
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'segments',
+      type: '{ stage: Stage; value: number; label: string }[]',
+      required: true,
+      description: 'One entry per stage. label is the stage name the legend shows.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'The translated summary screen readers announce for the whole bar.',
+    },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '6 or 10px tall.' },
+  ]}
+/>

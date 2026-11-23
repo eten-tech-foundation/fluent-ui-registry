@@ -1,0 +1,131 @@
+---
+title: Sidebar
+description: The app navigation column, which opens as a drawer on narrow screens.
+---
+
+import { SidebarDemo } from './app-shell.demo';
+
+<ComponentPreview>
+<Preview>
+  <SidebarDemo />
+</Preview>
+<Code>
+
+```tsx file=./app-shell.demo.tsx#region=SidebarDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='sidebar'>
+
+```tsx title="components/fluent/sidebar.tsx" file=../../../../registry/web/ui/sidebar.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+The sidebar reads its state from an [app shell](/docs/components/layout/app-shell), or from a
+`SidebarProvider` if you lay out the page yourself.
+
+```tsx
+import { Link } from '@tanstack/react-router';
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarNav,
+  SidebarNavCount,
+  SidebarNavItem,
+  SidebarTrigger,
+} from '@/components/fluent/sidebar';
+
+<Sidebar closeLabel={t('common.close')} label={t('nav.label')}>
+  <SidebarHeader>
+    <span className='text-title'>{projectName}</span>
+    <SidebarTrigger className='-me-2 ms-auto' label={t('nav.collapse')} />
+  </SidebarHeader>
+  <SidebarContent>
+    <SidebarNav aria-label={t('nav.main')}>
+      <SidebarNavItem asChild>
+        <Link to='/projects'>{t('nav.projects')}</Link>
+      </SidebarNavItem>
+      <SidebarNavItem asChild>
+        <Link to='/review'>
+          {t('nav.review')}
+          <SidebarNavCount>{waiting}</SidebarNavCount>
+        </Link>
+      </SidebarNavItem>
+    </SidebarNav>
+  </SidebarContent>
+</Sidebar>;
+```
+
+At the `lg` breakpoint and up, the sidebar sits beside the page, and `SidebarTrigger` hides and
+shows it. Below `lg`, it opens as a drawer from the start edge, and choosing a link closes it.
+
+Put one `SidebarTrigger` in the top bar, and optionally one in `SidebarHeader`. With both, the
+trigger sits in the sidebar header while the sidebar is open, and in the top bar while it is
+collapsed or on a narrow screen. Focus moves to whichever one is showing, so keyboard users can
+toggle back and forth.
+
+`SidebarHeader` is the same 48px height as `AppShellHeader`, so the mark, the trigger, and the
+breadcrumb line up. Keep the header to one line.
+
+The current page is the item with `aria-current='page'`. Router links that set it themselves, like
+TanStack Router's `Link`, need nothing more. For plain links, set `active`.
+
+The sidebar is 14rem wide. Set `--sidebar-width` on the app shell to change it.
+
+## Parts
+
+- `SidebarHeader`: the product mark or the current project, on one 48px line.
+- `SidebarContent`: the scrolling middle, for navigation.
+- `SidebarGroup` and `SidebarGroupLabel`: a titled set of links.
+- `SidebarNav` and `SidebarNavItem`: a list of links. Icons go before the text.
+- `SidebarNavCount`: a number at the end of an item, in the accent ink.
+- `SidebarFooter`: the signed-in person or a help link.
+- `SidebarTrigger`: an icon button that hides, shows, or opens the sidebar.
+- `useSidebar()`: the state, for building your own trigger.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'On Sidebar. Translated name for the sidebar and its drawer, like "Navigation".',
+    },
+    {
+      name: 'closeLabel',
+      type: 'string',
+      required: true,
+      description: 'On Sidebar. Translated name for the drawer close button.',
+    },
+    {
+      name: 'active',
+      type: 'boolean',
+      description: 'On SidebarNavItem. Marks the current page when the link does not.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      default: 'false',
+      description: 'On SidebarNavItem. Render your router link with item styles.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'On SidebarTrigger. Translated name and tooltip, like "Toggle sidebar".',
+    },
+  ]}
+/>

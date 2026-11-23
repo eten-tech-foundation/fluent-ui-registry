@@ -1,0 +1,78 @@
+---
+title: Button group
+description: Groups related buttons, either spaced or joined into one pill.
+---
+
+import { ButtonGroupAttached, ButtonGroupDemo } from './button-group.demo';
+
+<ComponentPreview>
+<Preview>
+  <ButtonGroupDemo />
+</Preview>
+<Code>
+
+```tsx file=./button-group.demo.tsx#region=ButtonGroupDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='button-group'>
+
+```tsx title="components/fluent/button-group.tsx" file=../../../../registry/web/ui/button-group.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { ButtonGroup } from '@/components/fluent/button-group';
+
+<ButtonGroup>
+  <Button variant='outline'>Cancel</Button>
+  <Button>Save</Button>
+</ButtonGroup>
+```
+
+## Examples
+
+### Attached
+
+`attached` joins the buttons into a split button: one main action and a menu of related ones.
+
+<ComponentPreview>
+<Preview>
+  <ButtonGroupAttached />
+</Preview>
+<Code>
+
+```tsx file=./button-group.demo.tsx#region=ButtonGroupAttached
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'attached',
+      type: 'boolean',
+      default: 'false',
+      description: 'Join buttons with hairline gaps.',
+    },
+    {
+      name: 'orientation',
+      type: "'horizontal' | 'vertical'",
+      default: "'horizontal'",
+      description: 'Layout direction.',
+    },
+  ]}
+/>

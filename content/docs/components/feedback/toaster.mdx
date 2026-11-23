@@ -1,0 +1,56 @@
+---
+title: Toaster
+description: Brief notes about what just happened, out of the way.
+---
+
+import { ToasterDemo } from './toaster.demo';
+
+<ComponentPreview>
+<Preview>
+  <ToasterDemo />
+</Preview>
+<Code>
+
+```tsx file=./toaster.demo.tsx#region=ToasterDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='toaster'>
+
+```tsx title="components/fluent/toaster.tsx" file=../../../../registry/web/ui/toaster.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+Mount one `Toaster` inside the `FluentScope`, then call `toast()` anywhere.
+
+```tsx
+import { toast, Toaster } from '@/components/fluent/toaster';
+
+<FluentScope>
+  <App />
+  <Toaster />
+</FluentScope>
+
+toast('Take saved');
+```
+
+Toasts are built on [Sonner](https://sonner.emilkowal.ski). Every Sonner option works.
+
+Import `toast` from this file, not from `sonner`. It sends toasts to the Fluent toaster only, so an
+app that already mounts its own Sonner toaster won't show each toast twice. Toasts sent with
+Sonner's own `toast` stay in the app's toaster.
+
+## Rules
+
+- Toasts confirm what someone just did. They don't ask questions or hold errors that need fixing;
+  put those next to the thing that failed.
+- Offer **Undo** instead of a confirmation dialog when an action can be reversed.

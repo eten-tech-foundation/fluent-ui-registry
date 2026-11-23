@@ -1,0 +1,126 @@
+---
+title: Stage ring
+description: How far a passage, chapter, or book has moved through the four stages of work.
+---
+
+import { StageRingBooks, StageRingDemo, StageRingStages } from './stage-ring.demo';
+
+<ComponentPreview>
+<Preview>
+  <StageRingDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-ring.demo.tsx#region=StageRingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='stage-ring'>
+
+```tsx title="components/fluent/stage-ring.tsx" file=../../../../registry/web/ui/stage-ring.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { ringFills } from '@/lib/fluent/workflow';
+import { StageRing } from '@/components/fluent/stage-ring';
+
+<StageRing
+  fills={ringFills({ status: chapter.status, versesDone, totalVerses })}
+  label={t('stage.drafting.verses', { done: versesDone, total: totalVerses })}
+/>;
+```
+
+The ring has a segment for each stage of work: drafting, peer check, community review, and
+advanced checks. Drafting fills by verses done, advanced checks fills a third per specialist check,
+and the others fill when their stage is done. Once every stage is done, the ring becomes a check.
+[Workflow](/docs/foundations/workflow#how-the-ring-fills) explains each status.
+
+The ring draws in the current text color, with its track at 32% of it, so it reads on any surface
+and in every mode. Stage names are said in words, not color: the ring shows how far, the text says
+where. It fills clockwise from the top, and the other way in right-to-left pages.
+
+When `fills` changes, each segment animates from where it was to its new value, using the release
+duration and standard easing from [Motion](/docs/foundations/motion). When the last stage is done,
+its segment finishes filling before the ring turns into a check. As a ring first appears, its
+segments fill in turn from empty. Step through the demo above to see each change. With reduced
+motion, the ring changes at once.
+
+The ring ships no text. Pass `label`, which screen readers announce, built with your translation
+function. Say the stage and how far it has come, like “Drafting, 5 of 11 verses.”
+
+## Examples
+
+### Every stage
+
+<ComponentPreview>
+<Preview>
+  <StageRingStages />
+</Preview>
+<Code>
+
+```tsx file=./stage-ring.demo.tsx#region=StageRingStages
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Books
+
+`ringFillsOf()` averages the chapters of a book, so each segment shows the share of chapters
+through that stage. Set the color with a text class.
+
+<ComponentPreview>
+<Preview>
+  <StageRingBooks />
+</Preview>
+<Code>
+
+```tsx file=./stage-ring.demo.tsx#region=StageRingBooks
+
+```
+
+</Code>
+</ComponentPreview>
+
+### On a cover
+
+Pass the ring as a cover's `badge`, and it sizes itself to the cover. See
+[Cover](/docs/components/data-display/cover).
+
+### Stage ring, segmented bar, or progress
+
+Use the stage ring for how far one thing has come. Use the
+[segmented bar](/docs/components/data-display/segmented-bar) for where a body of work sits across
+stages, and [Progress](/docs/components/feedback/progress) for a task like an upload.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'fills',
+      type: '[number, number, number, number]',
+      required: true,
+      description:
+        'How full drafting, peer check, community review, and advanced checks are, 0–1. Use ringFills() or ringFillsOf().',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'The translated name screen readers announce, like "Peer check".',
+    },
+    { name: 'size', type: "'sm' | 'md'", default: "'sm'", description: '24 or 28px.' },
+  ]}
+/>

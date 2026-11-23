@@ -1,0 +1,81 @@
+---
+title: Input
+description: A single line of text.
+---
+
+import { InputDemo, InputSearch, InputStates } from './input.demo';
+
+<ComponentPreview>
+<Preview>
+  <InputDemo />
+</Preview>
+<Code>
+
+```tsx file=./input.demo.tsx#region=InputDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='input'>
+
+```tsx title="components/fluent/input.tsx" file=../../../../registry/web/ui/input.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+Put inputs inside a [Field](/docs/components/forms/field) so they get a label. A bare input needs an
+`aria-label`.
+
+```tsx
+import { Input } from '@/components/fluent/input';
+
+<Input placeholder='Untitled pericope' />;
+```
+
+## Examples
+
+### With an icon
+
+<ComponentPreview>
+<Preview>
+  <InputSearch />
+</Preview>
+<Code>
+
+```tsx file=./input.demo.tsx#region=InputSearch
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Size and state
+
+<ComponentPreview>
+<Preview>
+  <InputStates />
+</Preview>
+<Code>
+
+```tsx file=./input.demo.tsx#region=InputStates
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '32 or 38px tall.' },
+    { name: '…', type: 'InputHTMLAttributes', description: 'Every native input attribute.' },
+  ]}
+/>

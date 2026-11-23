@@ -1,0 +1,94 @@
+---
+title: Card
+description: A box that holds content about one thing.
+---
+
+import { CardDemo, CardInteractive } from './card.demo';
+
+<ComponentPreview>
+<Preview>
+  <CardDemo />
+</Preview>
+<Code>
+
+```tsx file=./card.demo.tsx#region=CardDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='card'>
+
+```tsx title="components/fluent/card.tsx" file=../../../../registry/web/ui/card.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardEyebrow,
+  CardHeader,
+  CardTitle,
+} from '@/components/fluent/card';
+
+<Card>
+  <CardHeader>
+    <CardEyebrow>Project</CardEyebrow>
+    <CardTitle>Swahili Gospels</CardTitle>
+    <CardDescription>Oral drafting of the Gospels.</CardDescription>
+  </CardHeader>
+  <CardContent>…</CardContent>
+</Card>
+```
+
+## Examples
+
+### Interactive
+
+When the whole card is a link, set `interactive` and `asChild` and pass the link as the child. The
+card takes the link's place, so keyboards reach it and it shows a focus ring.
+
+When the card opens something instead, like a sheet, put a `<button>` in `CardTitle` and stretch it
+over the card with `after:absolute after:inset-0`. Headings can't go inside a button, so the
+button holds only the title, and the card shows the ring while the button has focus.
+
+<ComponentPreview>
+<Preview>
+  <CardInteractive />
+</Preview>
+<Code>
+
+```tsx file=./card.demo.tsx#region=CardInteractive
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'interactive',
+      type: 'boolean',
+      default: 'false',
+      description: 'On Card. Hover wash, pointer cursor, and a focus ring.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      default: 'false',
+      description: 'On Card. Render the child element, like a router link, with card styles.',
+    },
+  ]}
+/>

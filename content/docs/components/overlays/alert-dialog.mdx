@@ -1,0 +1,73 @@
+---
+title: Alert dialog
+description: Asks for confirmation before something that can't be undone.
+---
+
+import { AlertDialogDemo } from './alert-dialog.demo';
+
+<ComponentPreview>
+<Preview>
+  <AlertDialogDemo />
+</Preview>
+<Code>
+
+```tsx file=./alert-dialog.demo.tsx#region=AlertDialogDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='alert-dialog'>
+
+```tsx title="components/fluent/alert-dialog.tsx" file=../../../../registry/web/ui/alert-dialog.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/fluent/alert-dialog';
+```
+
+## Writing
+
+- The title is the question: “Delete this take?”
+- The description says what happens and whether it can be undone.
+- The action repeats the verb from the title. Avoid “OK” and “Yes”.
+- The cancel button offers the safe way out, like “Keep it”.
+
+Unlike a dialog, an alert dialog doesn't close when someone clicks outside it, and focus starts on
+the cancel button.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'tone',
+      type: 'Tone',
+      description: 'On AlertDialogAction. Use danger for destructive actions.',
+    },
+    { name: 'open', type: 'boolean', description: 'On AlertDialog. Controlled open state.' },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: 'On AlertDialog. Called on open and close.',
+    },
+  ]}
+/>

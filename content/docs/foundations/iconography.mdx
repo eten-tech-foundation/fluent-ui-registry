@@ -1,0 +1,36 @@
+---
+title: Iconography
+description: Phosphor icons, the same set the mobile app uses.
+---
+
+Fluent uses [Phosphor](https://phosphoricons.com) through `@phosphor-icons/react`, matching Fluent
+Mobile. Components that need icons list it as a dependency, so the CLI installs it for you.
+
+```tsx
+import { MicrophoneIcon } from '@phosphor-icons/react';
+
+<MicrophoneIcon className='size-5' />;
+```
+
+## Sizes
+
+| Size | Class    | Use                                         |
+| ---- | -------- | ------------------------------------------- |
+| 16px | `size-4` | Inside small buttons, menus, badges, inputs |
+| 20px | `size-5` | Default buttons, icon buttons, navigation   |
+| 24px | `size-6` | Empty states and large record controls      |
+
+## Weight
+
+Use the `regular` weight. Use `fill` for a selected state where the outline alone isn't enough,
+such as the active item in a toolbar. Don't mix `bold` or `duotone` into product UI.
+
+## Color
+
+Icons take the text color of their container. Use `text-fg-secondary` for decorative icons next to a
+label, and leave icons inside buttons at the button's color.
+
+## Labels
+
+An icon-only control needs an accessible name. `IconButton` requires a `label` prop and shows it as
+a tooltip.

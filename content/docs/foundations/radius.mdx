@@ -1,0 +1,39 @@
+---
+title: Radius
+description: Pills for actions, boxes for content, chips for small labels.
+---
+
+Fluent has three shapes, and each one says what kind of thing you're looking at.
+
+<div className='not-prose my-6 grid gap-4 sm:grid-cols-3'>
+  <div className='flex flex-col items-start gap-2'>
+    <div className='h-10 w-32 rounded-control bg-accent-primary' />
+    <code className='font-meta text-meta'>rounded-control</code>
+    <span className='text-body-sm text-fg-secondary'>
+      Pill. Buttons, inputs, selects, segmented controls.
+    </span>
+  </div>
+  <div className='flex flex-col items-start gap-2'>
+    <div className='h-20 w-32 rounded-box border border-border-subtle bg-surface-highlight' />
+    <code className='font-meta text-meta'>rounded-box</code>
+    <span className='text-body-sm text-fg-secondary'>
+      8px. Cards, panels, menus, dialogs, previews.
+    </span>
+  </div>
+  <div className='flex flex-col items-start gap-2'>
+    <div className='h-6 w-16 rounded-chip bg-surface-sunken' />
+    <code className='font-meta text-meta'>rounded-chip</code>
+    <span className='text-body-sm text-fg-secondary'>4px. Badges, kbd hints, small tags.</span>
+  </div>
+</div>
+
+## Nesting
+
+When a box sits inside a box, the inner radius is the outer radius minus the padding between them.
+For an 8px box with 4px padding, the inner element uses 4px (`rounded-chip`).
+
+## Retuning
+
+`rounded-box` reads `--brand-radius` and `rounded-control` reads `--brand-radius-control`. A
+[retune](/docs/theming/retune) can make boxes squarer or controls less round without touching a
+component.

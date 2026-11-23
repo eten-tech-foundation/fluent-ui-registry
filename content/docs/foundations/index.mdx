@@ -1,0 +1,39 @@
+---
+title: Overview
+description: The decisions every component is built from.
+---
+
+Foundations are the small set of decisions that every component reads: color roles, type roles, a
+space scale, three shapes, a few shadows, and one motion curve. Components never pick raw values.
+If something needs a value that isn't here, that's a foundation conversation, not a one-off.
+
+| Foundation                                   | Utilities                                                                           |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Color](/docs/foundations/color)             | `bg-bg-default`, `bg-surface-default`, `text-fg-primary`, `border-border-subtle`, … |
+| [Typography](/docs/foundations/typography)   | `text-display`, `text-title`, `text-body`, `text-label`, …                          |
+| [Spacing](/docs/foundations/spacing)         | The Tailwind 4px scale, used in a fixed set of steps                                |
+| [Radius](/docs/foundations/radius)           | `rounded-control`, `rounded-box`, `rounded-chip`                                    |
+| [Elevation](/docs/foundations/elevation)     | `shadow-floating`, `shadow-raised`, `shadow-inset`, …                               |
+| [Motion](/docs/foundations/motion)           | `duration-press`, `duration-release`, `ease-standard`                               |
+| [Iconography](/docs/foundations/iconography) | Phosphor icons at 16 and 20px                                                       |
+
+## Shared with mobile
+
+The primitive ramps, the role names, the faces, the motion curve, and the disabled opacity all
+match Fluent Mobile. A designer can move between the two apps and find the same palette and the
+same vocabulary.
+
+## Web adjustments
+
+- **Type is smaller.** Mobile reading sizes are tuned for arm's length. The web scale steps down,
+  and adds `text-display` for page titles and `text-metric` for numbers in dashboards.
+- **Body ink is darker.** Body text uses bone-950 in the default mode, a step past mobile, so long
+  reading holds up on every surface. Secondary text keeps mobile's bone-700.
+- **Accent surfaces step darker.** Mobile raises accent surfaces to blue-600 and blue-500, which it
+  keeps for large text and icons. Web cards, dialogs, and fields hold body text, so accent surfaces
+  step down to blue-800 and blue-900, where white and muted text clear AA.
+- **Category colors.** The web adds nine category hues for labels and charts. Success, warning,
+  danger, and info read the green, amber, red, and blue hues, so the web keeps no separate status
+  ramps.
+- **Workflow stages.** The six stages use mobile's stage colors, drawn from the category hues, so a
+  stage looks the same on both platforms.

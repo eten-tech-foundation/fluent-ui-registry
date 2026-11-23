@@ -1,0 +1,71 @@
+---
+title: Progress
+description: How far a task has gone.
+---
+
+import { ProgressDemo, ProgressTones } from './progress.demo';
+
+<ComponentPreview>
+<Preview>
+  <ProgressDemo />
+</Preview>
+<Code>
+
+```tsx file=./progress.demo.tsx#region=ProgressDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='progress'>
+
+```tsx title="components/fluent/progress.tsx" file=../../../../registry/web/ui/progress.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Progress } from '@/components/fluent/progress';
+
+<Progress aria-label='Uploading audio' value={64} />;
+```
+
+## Examples
+
+### Tones and indeterminate
+
+Leave out `value` when the length is unknown.
+
+<ComponentPreview>
+<Preview>
+  <ProgressTones />
+</Preview>
+<Code>
+
+```tsx file=./progress.demo.tsx#region=ProgressTones
+
+```
+
+</Code>
+</ComponentPreview>
+
+Progress is for a task with an end. For how far a passage, chapter, or book has moved through the
+workflow, use [Stage ring](/docs/components/data-display/stage-ring). For where a body of work
+sits across stages, use [Segmented bar](/docs/components/data-display/segmented-bar).
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'value', type: 'number | null', description: 'Current value. Omit for indeterminate.' },
+    { name: 'max', type: 'number', default: '100', description: 'Value at completion.' },
+    { name: 'tone', type: 'Tone', description: 'Fill color. Brand when unset.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '4 or 6px tall.' },
+  ]}
+/>

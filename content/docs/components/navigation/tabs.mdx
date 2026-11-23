@@ -1,0 +1,88 @@
+---
+title: Tabs
+description: Switch between views of the same thing.
+---
+
+import { TabsDemo, TabsSegmented } from './tabs.demo';
+
+<ComponentPreview>
+<Preview>
+  <TabsDemo />
+</Preview>
+<Code>
+
+```tsx file=./tabs.demo.tsx#region=TabsDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='tabs'>
+
+```tsx title="components/fluent/tabs.tsx" file=../../../../registry/web/ui/tabs.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/fluent/tabs';
+
+<Tabs defaultValue='pericopes'>
+  <TabsList>
+    <TabsTrigger value='pericopes'>Pericopes</TabsTrigger>
+    <TabsTrigger value='team'>Team</TabsTrigger>
+  </TabsList>
+  <TabsContent value='pericopes'>…</TabsContent>
+  <TabsContent value='team'>…</TabsContent>
+</Tabs>
+```
+
+## Examples
+
+### Segmented
+
+Use `segmented` for two to four view modes of the same data, such as a board and a list. Use the
+default `underline` style for sections of a page.
+
+<ComponentPreview>
+<Preview>
+  <TabsSegmented />
+</Preview>
+<Code>
+
+```tsx file=./tabs.demo.tsx#region=TabsSegmented
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'underline' | 'segmented'",
+      default: "'underline'",
+      description: 'On Tabs. Page sections or view modes.',
+    },
+    { name: 'value', type: 'string', description: 'On Tabs. Controlled tab.' },
+    {
+      name: 'defaultValue',
+      type: 'string',
+      description: 'On Tabs. Starting tab when uncontrolled.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string) => void',
+      description: 'On Tabs. Called on change.',
+    },
+  ]}
+/>

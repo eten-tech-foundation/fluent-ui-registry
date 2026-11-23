@@ -1,0 +1,5 @@
+{
+  "title": "Actions",
+  "defaultOpen": true,
+  "pages": ["button", "icon-button", "button-group", "dropdown-menu"]
+}

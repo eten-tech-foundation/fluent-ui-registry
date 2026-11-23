@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "app/global.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "phosphor",
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/registry/web/lib/cn",
+    "ui": "@/registry/web/ui",
+    "lib": "@/registry/web/lib",
+    "hooks": "@/hooks"
+  },
+  "registries": {
+    "@fluent": "http://localhost:3000/r/{name}.json"
+  }
+}

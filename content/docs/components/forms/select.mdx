@@ -1,0 +1,91 @@
+---
+title: Select
+description: Choose one option from a list.
+---
+
+import { SelectDemo, SelectGroups } from './select.demo';
+
+<ComponentPreview>
+<Preview>
+  <SelectDemo />
+</Preview>
+<Code>
+
+```tsx file=./select.demo.tsx#region=SelectDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='select'>
+
+```tsx title="components/fluent/select.tsx" file=../../../../registry/web/ui/select.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/fluent/select';
+
+<Select>
+  <SelectTrigger>
+    <SelectValue placeholder='Choose a stage' />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value='drafting'>Drafting</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+## Examples
+
+### Groups
+
+<ComponentPreview>
+<Preview>
+  <SelectGroups />
+</Preview>
+<Code>
+
+```tsx file=./select.demo.tsx#region=SelectGroups
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'value', type: 'string', description: 'On Select. Controlled value.' },
+    {
+      name: 'defaultValue',
+      type: 'string',
+      description: 'On Select. Starting value when uncontrolled.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string) => void',
+      description: 'On Select. Called on change.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md'",
+      default: "'md'",
+      description: 'On SelectTrigger. 32 or 38px tall.',
+    },
+  ]}
+/>

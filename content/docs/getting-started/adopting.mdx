@@ -1,0 +1,86 @@
+---
+title: Adopting in an existing app
+description: How Fluent UI coexists with a theme and components that are already there.
+---
+
+The Fluent web app has its own shadcn theme on `:root` and its own components in
+`components/ui`. Fluent UI is built to land next to them without changing a pixel of the screens
+that don't opt in.
+
+## What stays the same
+
+- **Your `:root` tokens.** Fluent's primitives, brand, and system variables all have their own
+  names (`--bone-100`, `--brand-primary`, `--sys-surface-default`). None of them overwrite yours.
+- **Your Tailwind utilities.** `bindings.css` only adds new utility names (`bg-surface-default`,
+  `text-fg-secondary`, `rounded-control`). It never redefines `bg-primary`, `font-sans`, `rounded-md`, or
+  any other key your `@theme` block already maps. A test in this repo enforces that list.
+- **Your dark mode.** Fluent reads the same `.dark` class but never sets `color-scheme` on `<html>`.
+- **Your components.** `shadcn add` writes Fluent files to `components/fluent`, `lib/fluent`, and
+  `styles/fluent`, whatever your `components.json` aliases say, and they import their own `cn`.
+  Nothing lands in `components/ui`, so your local changes there are never overwritten.
+
+## What changes inside a scope
+
+Inside `FluentScope`, the shadcn variable names (`--primary`, `--background`, `--border`, and the
+rest) point at Fluent roles. That means a stock shadcn component rendered inside a scope picks up the
+Fluent look too, which helps while a screen is half migrated.
+
+```tsx
+<FluentScope>
+  <NewProjectsScreen />
+</FluentScope>
+```
+
+## Rules for new flows
+
+1. **Build new screens from Fluent components only.** Don't import `@/components/ui/*` into a
+   screen that renders inside a scope.
+2. **Don't edit kit files in place.** Wrap them instead. Edits get overwritten on the next
+   `shadcn add`, and they drift from the docs.
+3. **Keep legacy and next screens apart.** Rebuild a screen next to the old one, as Fluent Mobile
+   does, and show it behind a feature flag until it passes QA. The old screen keeps using
+   `components/ui` until the flag is removed.
+4. **Style with Fluent utilities.** Use `bg-surface-default` and `text-fg-secondary`, not `bg-card` or
+   `text-muted-foreground`, even inside a scope. The shadcn names exist for compatibility, not as an
+   API.
+
+## Translation
+
+Kit components ship no words. Anything a person reads or hears comes in as a prop, so pass it
+through your translation function:
+
+```tsx
+<DialogContent closeLabel={t('common.close')}>…</DialogContent>
+<Button isLoading={saving} loadingLabel={t('common.saving')}>{t('common.save')}</Button>
+<Breadcrumb aria-label={t('nav.breadcrumb')}>…</Breadcrumb>
+<AvatarStack overflowLabel={count => t('team.more', { count })}>…</AvatarStack>
+<SegmentedBar label={t('stages.summary', counts)} segments={segments} />
+```
+
+TypeScript requires the label where leaving it out would leave a control unnamed, like the close
+button on a dialog or sheet. A test in this repo fails if a kit file writes text into its markup.
+
+## Right-to-left languages
+
+Components use start and end classes (`ms-`, `ps-`, `start-`, `text-start`, `rounded-s-`), never
+left and right ones, so they mirror when a page sets `dir='rtl'`. Sheets slide in from the end edge,
+the switch thumb travels toward the end, and breadcrumb carets flip. A test in this repo fails on a
+left or right class. Follow the same rule in your own screens.
+
+## Fonts and content security
+
+`@fluent/fonts` installs the fonts from npm (Fontsource) and imports them in `fonts.css`, so your
+bundler serves them from your own origin. Nothing loads from Google Fonts or another CDN, so a CSP
+that blocks third-party fonts needs no change.
+
+## Overlays and portals
+
+Radix portals render at the end of `<body>` by default, which is outside the scope. Fluent overlay
+components read the portal container from `FluentScope`, so they render inside it. If you portal
+something yourself, use the same container:
+
+```tsx
+import { usePortalContainer } from '@/lib/fluent/scope';
+
+const container = usePortalContainer();
+```

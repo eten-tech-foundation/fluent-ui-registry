@@ -1,0 +1,91 @@
+---
+title: App shell
+description: 'The frame of an app screen: sidebar, top bar, and a page that scrolls on its own.'
+---
+
+import { AppShellDemo } from './app-shell.demo';
+
+<ComponentPreview>
+<Preview>
+  <AppShellDemo />
+</Preview>
+<Code>
+
+```tsx file=./app-shell.demo.tsx#region=AppShellDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='app-shell'>
+
+```tsx title="components/fluent/app-shell.tsx" file=../../../../registry/web/ui/app-shell.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/components/fluent/app-shell';
+import { Sidebar, SidebarTrigger } from '@/components/fluent/sidebar';
+
+<FluentScope data-mode='hardware'>
+  <AppShell>
+    <Sidebar closeLabel={t('common.close')} label={t('nav.label')}>
+      …
+    </Sidebar>
+    <AppShellBody>
+      <AppShellHeader>
+        <SidebarTrigger label={t('nav.toggle')} />
+        <Breadcrumb aria-label={t('nav.breadcrumb')}>…</Breadcrumb>
+      </AppShellHeader>
+      <AppShellMain>
+        <Outlet />
+      </AppShellMain>
+    </AppShellBody>
+  </AppShell>
+</FluentScope>;
+```
+
+The shell fills the viewport. The sidebar and the top bar stay put, and only `AppShellMain`
+scrolls. To embed the shell in a page, give it a fixed height, like `className='h-[480px]'`.
+
+The sidebar is `surface-default` with a `border-subtle` edge, and the page is `bg-default`, as in
+the desktop prototype.
+
+## Parts
+
+- `AppShell`: the frame. It holds the sidebar state, so put the `Sidebar` and every
+  `SidebarTrigger` inside it.
+- `AppShellBody`: the column beside the sidebar.
+- `AppShellHeader`: the 48px top bar, with a `border-subtle` rule. It matches the height of
+  `SidebarHeader`.
+- `AppShellMain`: the page, as the `<main>` landmark.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'defaultCollapsed',
+      type: 'boolean',
+      default: 'false',
+      description: 'On AppShell. Start with the sidebar hidden on wide screens.',
+    },
+    {
+      name: 'collapsed',
+      type: 'boolean',
+      description: 'On AppShell. Controlled hidden state, for saving the choice.',
+    },
+    {
+      name: 'onCollapsedChange',
+      type: '(collapsed: boolean) => void',
+      description: 'On AppShell. Called when the trigger hides or shows the sidebar.',
+    },
+  ]}
+/>

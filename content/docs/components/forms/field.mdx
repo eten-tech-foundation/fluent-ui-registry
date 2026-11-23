@@ -1,0 +1,84 @@
+---
+title: Field
+description: Connects a label, description, and error to a form control.
+---
+
+import { FieldDemo, FieldInvalid } from './field.demo';
+
+<ComponentPreview>
+<Preview>
+  <FieldDemo />
+</Preview>
+<Code>
+
+```tsx file=./field.demo.tsx#region=FieldDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='field'>
+
+```tsx title="components/fluent/field.tsx" file=../../../../registry/web/ui/field.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+`Field` generates an id and hands it to the control inside it. Input, Textarea, Select, Checkbox,
+and Switch all read it, so the label, description, and error are wired up without passing ids.
+
+```tsx
+import { Field, FieldDescription, FieldLabel } from '@/components/fluent/field';
+
+<Field>
+  <FieldLabel>Project name</FieldLabel>
+  <Input />
+  <FieldDescription>Shown to everyone on the team.</FieldDescription>
+</Field>
+```
+
+## Examples
+
+### Invalid
+
+Set `invalid` to outline the control in red, mark it `aria-invalid`, and show `FieldError`. The
+error is announced to screen readers when it appears.
+
+<ComponentPreview>
+<Preview>
+  <FieldInvalid />
+</Preview>
+<Code>
+
+```tsx file=./field.demo.tsx#region=FieldInvalid
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'invalid',
+      type: 'boolean',
+      default: 'false',
+      description: 'Marks the control invalid and shows FieldError.',
+    },
+    {
+      name: 'controlId',
+      type: 'string',
+      description: 'Id for the control. Generated when omitted.',
+    },
+  ]}
+/>
+
+For your own controls, spread `useFieldControl()` onto the element to join the field.

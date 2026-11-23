@@ -1,0 +1,299 @@
+/*
+ * Fluent system: the color roles of Fluent Mobile, one for one, for the three color modes. Role
+ * names match mobile's (`fg/secondary` is `--sys-fg-secondary`). Components build every state from
+ * these roles; a state mobile has no role for borrows the role mobile uses for it (a pressed row is
+ * `surface-default`).
+ *
+ * Web adds one role mobile lacks: `border-subtle`, every line that is not a control's edge
+ * (dividers, table rules, card and container edges). Dense desktop screens repeat it many times, so
+ * it is quieter than `border-rim`, which marks things you operate (fields, checkboxes, outline
+ * buttons).
+ *
+ * Below the roles: elevation and tones. Category hues and workflow stages sit with the brand values,
+ * because they hold in every mode.
+ *
+ * Modes
+ *   Hardware  default light chrome           :root, [data-mode='hardware']
+ *   Canvas    dark reading and recording     [data-mode='canvas'], or .dark on a scope with no mode
+ *   Accent    blue overlays (notes, callouts) [data-mode='accent']
+ *
+ * Roles that read another variable (brand picks, record, shadows, tints) are re-declared on every
+ * scope element, because a custom property computed at :root would not see a nested scope's values.
+ */
+@layer fluent.system {
+  /*
+   * Brand-linked values. Recomputed wherever a theme is set so a retune reaches them, and on a
+   * hardware scope so it resets the accent mode's swapped brand values.
+   */
+  :root,
+  [data-theme],
+  [data-mode='hardware'] {
+    --sys-accent-primary: var(--brand-primary);
+    --sys-fg-on-accent: var(--brand-primary-fg);
+    --tone-accent-ink: var(--brand-primary);
+
+    /*
+     * Category hues hold in every brand and mode, so a "High" chip stays orange everywhere. A
+     * retune may warm red, orange, and amber, and danger and warning follow.
+     */
+    --sys-cat-gray: var(--cat-gray);
+    --sys-cat-red: var(--cat-red);
+    --sys-cat-orange: var(--cat-orange);
+    --sys-cat-amber: var(--cat-amber);
+    --sys-cat-yellow: var(--cat-yellow);
+    --sys-cat-green: var(--cat-green);
+    --sys-cat-blue: var(--cat-blue);
+    --sys-cat-purple: var(--cat-purple);
+    --sys-cat-pink: var(--cat-pink);
+
+    /* Workflow stages are mobile's stage colors, as category hues. They hold in every mode. */
+    --sys-stage-not-started: var(--sys-cat-gray);
+    --sys-stage-drafting: var(--sys-cat-amber);
+    --sys-stage-peer: var(--sys-cat-orange);
+    --sys-stage-community: var(--sys-cat-purple);
+    --sys-stage-advanced: var(--sys-cat-blue);
+    --sys-stage-complete: var(--sys-cat-green);
+  }
+
+  /* Hardware */
+  :root,
+  [data-mode='hardware'] {
+    --sys-bg-default: var(--bone-50);
+    --sys-surface-default: var(--bone-100);
+    --sys-surface-highlight: var(--bone-50);
+    --sys-surface-sunken: var(--bone-200);
+    --sys-surface-inverse: var(--bone-900);
+    --sys-surface-inverse-muted: var(--bone-700);
+    --sys-fg-primary: var(--bone-950);
+    --sys-fg-secondary: var(--bone-700);
+    --sys-fg-inactive: var(--bone-300);
+    --sys-fg-on-inverse: var(--bone-100);
+    --sys-border-highlight: var(--white);
+    --sys-border-shadow: var(--bone-400);
+    --sys-border-rim: var(--bone-400);
+    --record-weight: var(--alpha-100);
+  }
+
+  [data-theme],
+  [data-mode='hardware'] {
+    color-scheme: light;
+  }
+
+  /* Canvas */
+  .dark,
+  .dark [data-theme]:not([data-mode]),
+  [data-mode='canvas'] {
+    --sys-bg-default: var(--black);
+    --sys-surface-default: var(--bone-900);
+    --sys-surface-highlight: var(--bone-800);
+    --sys-surface-sunken: var(--bone-950);
+    --sys-surface-inverse: var(--bone-100);
+    --sys-surface-inverse-muted: var(--bone-600);
+    --sys-fg-primary: var(--bone-100);
+    --sys-fg-secondary: var(--bone-400);
+    --sys-fg-inactive: var(--bone-900);
+    --sys-fg-on-inverse: var(--black);
+    --sys-border-highlight: var(--bone-800);
+    --sys-border-shadow: var(--black);
+    --sys-border-rim: var(--bone-900);
+    --sys-accent-primary: var(--brand-primary);
+    --sys-fg-on-accent: var(--brand-primary-fg);
+    --record-weight: var(--alpha-82);
+  }
+
+  .dark [data-theme]:not([data-mode]),
+  [data-theme].dark:not([data-mode]),
+  [data-mode='canvas'] {
+    color-scheme: dark;
+  }
+
+  /* Accent */
+  [data-mode='accent'] {
+    color-scheme: dark;
+    --sys-bg-default: var(--blue-700);
+    --sys-surface-default: var(--blue-800);
+    --sys-surface-highlight: var(--blue-700);
+    --sys-surface-sunken: var(--blue-900);
+    --sys-surface-inverse: var(--bone-100);
+    --sys-surface-inverse-muted: var(--blue-400);
+    --sys-fg-primary: var(--white);
+    --sys-fg-secondary: var(--blue-100);
+    --sys-fg-inactive: var(--blue-600);
+    --sys-fg-on-inverse: var(--blue-900);
+    --sys-border-highlight: var(--blue-500);
+    --sys-border-shadow: var(--blue-900);
+    --sys-border-rim: var(--blue-400);
+    --sys-accent-primary: var(--bone-100);
+    --sys-fg-on-accent: var(--blue-800);
+    --record-weight: var(--alpha-48);
+  }
+
+  /* Derived roles: the clear wash, the subtle line, record, and shadows. */
+  :root,
+  [data-theme],
+  [data-mode],
+  [data-tone] {
+    --sys-bg-clear: oklch(from var(--sys-bg-default) l c h / 0);
+
+    /* An alpha of the ink, so the line keeps the same contrast on every surface it crosses. */
+    --sys-border-subtle: color-mix(in oklab, var(--sys-fg-primary) var(--alpha-12), transparent);
+
+    /*
+     * Record is the red hue mixed toward the ink, with the ink's chroma removed so red is the only
+     * hue in the result. Each mode sets how much red stays, to match the mobile record red.
+     */
+    --ink-gray: oklch(from var(--sys-fg-primary) l 0 none);
+    --sys-accent-record: color-mix(
+      in oklch,
+      var(--sys-cat-red) var(--record-weight),
+      var(--ink-gray)
+    );
+
+    --sys-shadow-cast: color-mix(in oklab, var(--black) var(--alpha-32), transparent);
+    --sys-shadow-float: color-mix(in oklab, var(--black) var(--alpha-24), transparent);
+    --sys-shadow-edge: color-mix(in oklab, var(--black) var(--alpha-12), transparent);
+    --sys-shadow-dish: color-mix(in oklab, var(--black) var(--alpha-8), transparent);
+
+    /* Elevation: mobile's tactile effects, built from the edge and shadow roles. */
+    --sys-elevation-raised:
+      inset 0 2px 2px var(--sys-border-highlight), inset 0 -2px 1px var(--sys-border-shadow),
+      0 3px 6px var(--sys-shadow-cast);
+    --sys-elevation-inset:
+      inset 0 3px 6px var(--sys-shadow-cast), inset 0 0 6px var(--sys-shadow-edge),
+      inset 0 -1px 1px var(--sys-border-highlight);
+    --sys-elevation-soft:
+      inset 1px 1px 1px var(--sys-border-highlight), inset -1px -1px 1px var(--sys-border-shadow),
+      inset 3px 3px 10px var(--sys-shadow-dish), inset -3px -3px 10px var(--sys-border-highlight);
+    --sys-elevation-floating: 0 4px 20px var(--sys-shadow-float);
+  }
+
+  /*
+   * Tones. The default tone is the accent. Its ink is the accent as text: the brand color in
+   * hardware, a lighter blue in canvas where the brand color is too dark to read, and white in accent.
+   */
+  .dark,
+  .dark [data-theme]:not([data-mode]),
+  [data-mode='canvas'] {
+    --tone-accent-ink: var(--blue-400);
+  }
+
+  [data-mode='accent'] {
+    --tone-accent-ink: var(--white);
+  }
+
+  :root,
+  [data-theme],
+  [data-mode],
+  [data-tone] {
+    --tone-solid: var(--sys-accent-primary);
+    --tone-fg: var(--sys-fg-on-accent);
+    --tone-ink: var(--tone-accent-ink);
+    --tone-hover: color-mix(in oklab, var(--tone-solid), var(--black) var(--alpha-12));
+    --tone-tint: color-mix(in oklab, var(--tone-solid) var(--alpha-12), var(--sys-surface-default));
+  }
+
+  /* Tones come after the defaults so a tone wins on the same element. */
+  [data-tone='neutral'] {
+    --tone-solid: var(--sys-surface-inverse);
+    --tone-fg: var(--sys-fg-on-inverse);
+    --tone-ink: var(--sys-fg-primary);
+  }
+
+  /* Solids hold their step in every mode so white or black text on them always clears AA. */
+  [data-tone='danger'] {
+    --tone-solid: var(--sys-cat-red);
+    --tone-fg: var(--white);
+  }
+
+  [data-tone='success'] {
+    --tone-solid: var(--sys-cat-green);
+    --tone-fg: var(--white);
+  }
+
+  [data-tone='warning'] {
+    --tone-solid: var(--sys-cat-amber);
+    --tone-fg: var(--bone-950);
+  }
+
+  [data-tone='info'] {
+    --tone-solid: var(--sys-cat-blue);
+    --tone-fg: var(--white);
+  }
+
+  /* A status ink is its hue mixed 40% into the ink, so small text clears AA on every surface. */
+  [data-tone='danger'],
+  [data-tone='success'],
+  [data-tone='warning'],
+  [data-tone='info'] {
+    --tone-ink: color-mix(in oklch, var(--tone-solid) var(--alpha-40), var(--ink-gray));
+  }
+
+  /*
+   * shadcn names, scoped to Fluent. Stock shadcn blocks repaint inside a Fluent scope, and an app
+   * whose own :root already owns these names keeps them everywhere else.
+   */
+  [data-theme~='fluent'],
+  [data-theme~='fluent'] [data-mode],
+  [data-theme~='fluent'] [data-tone] {
+    --background: var(--sys-bg-default);
+    --foreground: var(--sys-fg-primary);
+    --card: var(--sys-surface-highlight);
+    --card-foreground: var(--sys-fg-primary);
+    --card-hover: var(--sys-surface-default);
+    --popover: var(--sys-surface-highlight);
+    --popover-foreground: var(--sys-fg-primary);
+    --popover-hover: var(--sys-surface-default);
+    --primary: var(--sys-accent-primary);
+    --primary-foreground: var(--sys-fg-on-accent);
+    --primary-hover: color-mix(in oklab, var(--sys-accent-primary), var(--black) var(--alpha-12));
+    --secondary: var(--sys-surface-sunken);
+    --secondary-foreground: var(--sys-fg-primary);
+    --accent: var(--sys-surface-default);
+    --accent-foreground: var(--sys-fg-primary);
+    --muted: var(--sys-surface-default);
+    --muted-foreground: var(--sys-fg-secondary);
+    --hover: var(--sys-surface-default);
+    --destructive: var(--sys-cat-red);
+    --destructive-foreground: var(--white);
+    --border: var(--sys-border-subtle);
+    --input: var(--sys-border-rim);
+    --ring: var(--tone-accent-ink);
+    --radius: var(--brand-radius);
+    --sidebar: var(--sys-surface-default);
+    --sidebar-foreground: var(--sys-fg-primary);
+    --sidebar-primary: var(--sys-accent-primary);
+    --sidebar-primary-foreground: var(--sys-fg-on-accent);
+    --sidebar-accent: var(--sys-surface-highlight);
+    --sidebar-accent-foreground: var(--sys-fg-primary);
+    --sidebar-border: var(--sys-border-subtle);
+    --sidebar-ring: var(--tone-accent-ink);
+    --chart-1: var(--sys-cat-blue);
+    --chart-2: var(--sys-cat-purple);
+    --chart-3: var(--sys-cat-green);
+    --chart-4: var(--sys-cat-amber);
+    --chart-5: var(--sys-cat-red);
+  }
+}
+
+@layer base {
+  [data-theme] {
+    font-family: var(--brand-font-text);
+    color: var(--sys-fg-primary);
+  }
+
+  .text-overline,
+  .text-meta {
+    font-family: var(--brand-font-mono);
+  }
+
+  .text-overline {
+    text-transform: uppercase;
+  }
+
+  .text-display,
+  .text-heading,
+  .text-title,
+  .text-metric {
+    font-family: var(--brand-font-display);
+  }
+}

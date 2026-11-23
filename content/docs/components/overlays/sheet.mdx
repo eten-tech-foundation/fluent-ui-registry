@@ -1,0 +1,89 @@
+---
+title: Sheet
+description: A panel from the right edge for details and side tasks.
+---
+
+import { SheetDemo } from './sheet.demo';
+
+<ComponentPreview>
+<Preview>
+  <SheetDemo />
+</Preview>
+<Code>
+
+```tsx file=./sheet.demo.tsx#region=SheetDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='sheet'>
+
+```tsx title="components/fluent/sheet.tsx" file=../../../../registry/web/ui/sheet.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/fluent/sheet';
+
+<Sheet>
+  <SheetTrigger asChild>
+    <Button>Details</Button>
+  </SheetTrigger>
+  <SheetContent closeLabel='Close'>
+    <SheetHeader>
+      <SheetTitle>Title</SheetTitle>
+    </SheetHeader>
+    <SheetBody>…</SheetBody>
+  </SheetContent>
+</Sheet>
+```
+
+The header, body, and footer each have their own padding and dividers. The body scrolls; the
+header and footer stay put.
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'open', type: 'boolean', description: 'On Sheet. Controlled open state.' },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: 'On Sheet. Called on open and close.',
+    },
+    {
+      name: 'side',
+      type: "'end' | 'start'",
+      default: "'end'",
+      description:
+        'On SheetContent. The edge it slides in from. Start is for navigation, like the sidebar drawer.',
+    },
+    {
+      name: 'showClose',
+      type: 'boolean',
+      default: 'true',
+      description: 'On SheetContent. Show the corner close button.',
+    },
+    {
+      name: 'closeLabel',
+      type: 'string',
+      required: true,
+      description: 'On SheetContent. The close button\'s translated accessible name. Required unless showClose is false.',
+    },
+  ]}
+/>

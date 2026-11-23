@@ -1,0 +1,27 @@
+---
+title: Spacing
+description: The Tailwind 4px scale, used in a fixed set of steps.
+---
+
+Fluent uses Tailwind's spacing scale as is, where each unit is 4px. Layouts use a short list of steps
+that match the mobile space tokens, so spacing reads the same on both platforms.
+
+| Tailwind | px  | Figma step | Typical use                               |
+| -------- | --- | ---------- | ----------------------------------------- |
+| `0.5`    | 2   | `space/2`  | Icon nudges, hairline gaps                |
+| `1`      | 4   | `space/4`  | Between an icon and its label in a chip   |
+| `2`      | 8   | `space/8`  | Between an icon and its label in a button |
+| `3`      | 12  | `space/12` | Between related controls                  |
+| `4`      | 16  | `space/16` | Card padding, gaps in a form              |
+| `6`      | 24  | `space/24` | Between sections inside a panel           |
+| `8`      | 32  | `space/32` | Page gutters and between page sections    |
+
+Larger page rhythm (48, 64) uses `12` and `16`.
+
+## Control heights
+
+| Size | Height | Used by                                        |
+| ---- | ------ | ---------------------------------------------- |
+| sm   | 32px   | Toolbars, table rows, dense filters            |
+| md   | 38px   | Default buttons and inputs                     |
+| lg   | 44px   | Primary actions in empty states and onboarding |

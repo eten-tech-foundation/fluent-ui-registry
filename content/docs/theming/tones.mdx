@@ -1,0 +1,50 @@
+---
+title: Tones
+description: One prop for status color, on every component that needs it.
+---
+
+A tone recolors a component for a status. Components that accept a `tone` prop set `data-tone` on
+their root, and their styles read four tone variables.
+
+| Variable       | Utility         | Use                                |
+| -------------- | --------------- | ---------------------------------- |
+| `--tone-solid` | `bg-tone`       | Solid fills: buttons, solid badges |
+| `--tone-fg`    | `text-tone-fg`  | Text on the solid fill             |
+| `--tone-ink`   | `text-tone-ink` | Tone-colored text on a surface     |
+| `--tone-tint`  | `bg-tone-tint`  | Soft fills: subtle badges, banners |
+
+## The tones
+
+<ComponentPreview>
+<Preview density='compact'>
+  <div className='flex flex-wrap gap-3'>
+    {['neutral', 'danger', 'success', 'warning', 'info'].map(tone => (
+      <div key={tone} data-tone={tone} className='flex flex-col gap-1.5'>
+        <span className='inline-flex h-8 items-center rounded-control bg-tone px-4 text-label text-tone-fg'>{tone}</span>
+        <span className='inline-flex h-8 items-center rounded-control bg-tone-tint px-4 text-label text-tone-ink'>{tone}</span>
+      </div>
+    ))}
+  </div>
+</Preview>
+<Code>
+
+```tsx
+<span data-tone='danger' className='rounded-control bg-tone px-4 text-label text-tone-fg'>
+  Delete
+</span>
+```
+
+</Code>
+</ComponentPreview>
+
+With no tone, the variables point at the brand, so a toned component without a `tone` prop looks
+like a brand component.
+
+## Rules
+
+- Tone solids hold the same step in every mode, so `text-tone-fg` always passes AA on `bg-tone`.
+  Danger, success, warning, and info solids are the red, green, amber, and blue
+  [category hues](/docs/foundations/color#category-colors).
+- Status inks are the tone's hue mixed 40% into the ink, so `text-tone-ink` passes AA on every
+  surface in hardware and canvas.
+- Use `danger` for destructive actions and errors only, not for emphasis.

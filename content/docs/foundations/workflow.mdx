@@ -1,0 +1,73 @@
+---
+title: Workflow
+description: What each chapter status means, what people call it, and how to show how far work has come.
+---
+
+Every chapter has one status, and it only moves forward. Translators draft it, a second
+translator checks it, the community reviews it, three specialists check it in turn, and then it is
+complete. Passages and pericopes are ways of showing a chapter; the status belongs to the chapter.
+
+## Statuses
+
+| Status              | Stage            | Who works on it                               | What moves it on                               |
+| ------------------- | ---------------- | --------------------------------------------- | ---------------------------------------------- |
+| `not_started`       | Not started      | Nobody yet                                    | A manager assigns a drafter and a peer checker |
+| `draft`             | Drafting         | The assigned drafter                          | The drafter sends it once every verse is done  |
+| `peer_check`        | Peer check       | The assigned peer checker, another translator | The peer checker sends it on                   |
+| `community_review`  | Community review | Anyone on the project except observers        | Sent on once the community has heard it        |
+| `linguist_check`    | Advanced checks  | Anyone on the project except observers        | Sent to the theological check                  |
+| `theological_check` | Advanced checks  | Anyone on the project except observers        | Sent to the consultant                         |
+| `consultant_check`  | Advanced checks  | The consultant, with anyone on the project    | Marked complete                                |
+| `complete`          | Complete         | Nobody; it is read-only                       | Nothing. It is done                            |
+
+Only drafting and peer check belong to one person. From community review on, several people can
+work on a chapter at once, so screens should say who else is in it.
+
+Verse counts only measure drafting: on mobile a verse is done when it is recorded, on the web when
+it has text. Past drafting, a chapter moves a whole stage at a time.
+
+`@fluent/workflow` has the statuses in order, and `stageOf()` turns a status into the stage people
+see. The three specialist checks show as one stage, Advanced checks, everywhere except where
+someone needs to know which check is next.
+
+## Labels
+
+Use one name per stage, on every screen and in both apps. Pass them in with your translation
+function; the kit ships no text.
+
+| Stage         | Label            | Not                             |
+| ------------- | ---------------- | ------------------------------- |
+| `not-started` | Not started      |                                 |
+| `drafting`    | Drafting         | Draft                           |
+| `peer`        | Peer check       | Peer checking                   |
+| `community`   | Community review | Community check                 |
+| `advanced`    | Advanced checks  | Advanced review, Advanced check |
+| `complete`    | Complete         |                                 |
+
+Inside Advanced checks, the three checks are Linguist check, Theological check, and Consultant
+check. Say Theological check, not Theologian check.
+
+## Showing progress and status
+
+Status says where a piece of work is. Progress says how far it has come. Show status as words, with
+the stage color as a dot beside them; show progress with one of three meters, each for one job.
+
+- [Stage ring](/docs/components/data-display/stage-ring): how far one passage, chapter, or book has
+  moved through the four stages of work. It sits on covers and in lists.
+- [Segmented bar](/docs/components/data-display/segmented-bar): where a body of work sits, by
+  stage. Use it for a book or a project, with its legend.
+- [Progress](/docs/components/feedback/progress): a task with an end, like an upload or a sync.
+
+### How the ring fills
+
+The ring has a segment for each stage of work: drafting, peer check, community review, and
+advanced checks. Each fills clockwise from the top.
+
+- Drafting fills by verses done, and the rest fill when their stage is done.
+- Advanced checks fills a third for each specialist check.
+- When every stage is done, the ring becomes a check.
+
+For a book or a chapter, each segment is the average across its passages, so a book with half its
+chapters through peer check shows a half-full second segment. `ringFills()` measures one chapter or
+passage, and `ringFillsOf()` measures a group. Every chapter counts the same, however many verses it
+has, as in both apps today.

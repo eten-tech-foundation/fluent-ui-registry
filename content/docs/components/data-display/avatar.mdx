@@ -1,0 +1,84 @@
+---
+title: Avatar
+description: A person, as a photo or their initials.
+---
+
+import { AvatarDemo, AvatarStackDemo } from './avatar.demo';
+
+<ComponentPreview>
+<Preview>
+  <AvatarDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='avatar'>
+
+```tsx title="components/fluent/avatar.tsx" file=../../../../registry/web/ui/avatar.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar';
+
+<Avatar>
+  <AvatarImage alt='Amani' src={user.photoUrl} />
+  <AvatarFallback>AM</AvatarFallback>
+</Avatar>
+```
+
+## Examples
+
+### Stack
+
+`AvatarStack` overlaps a team and counts the rest.
+
+<ComponentPreview>
+<Preview>
+  <AvatarStackDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarStackDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'On Avatar and AvatarStack. 24, 32, or 40px.',
+    },
+    {
+      name: 'max',
+      type: 'number',
+      default: '4',
+      description: 'On AvatarStack. Avatars shown before the count.',
+    },
+    {
+      name: 'overflowLabel',
+      type: 'string | ((count: number) => string)',
+      description:
+        'On AvatarStack. Translated name for the overflow count, like "3 more". Server components pass a string.',
+    },
+  ]}
+/>

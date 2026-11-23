@@ -1,0 +1,47 @@
+---
+title: Retune
+description: Change brand decisions for one theme without forking a component.
+---
+
+A retune is a name and a block of brand overrides that stacks on the Fluent theme. Write it outside
+any CSS layer, so it beats the Fluent layers without selector tricks.
+
+```css title="styles/themes/partner.css"
+[data-theme~='partner'] {
+  --brand-primary: oklch(0.52 0.15 160);
+  --brand-primary-fg: var(--white);
+  --brand-radius: var(--radius-scale-xs);
+  --brand-font-display: 'Atkinson Hyperlegible Next Variable', sans-serif;
+}
+```
+
+Then add the name after `fluent`. `data-theme` holds a list, so the scope keeps every Fluent rule
+and adds the retune on top:
+
+```tsx
+<FluentScope theme='fluent partner'>…</FluentScope>
+```
+
+Roles that read brand values (`--sys-accent-primary`, `--tone-accent-ink`, the washes, tone defaults) are
+re-declared on every `[data-theme]` element, so they pick up the retune.
+
+## What a retune may change
+
+| Variable                                   | Effect                                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `--brand-primary`, `-fg`                   | Brand fills, links, focus rings                                                                                    |
+| `--brand-secondary`, `-fg`                 | Secondary emphasis                                                                                                 |
+| `--brand-font-display`                     | Titles and metrics                                                                                                 |
+| `--brand-font-text`                        | Everything else people read                                                                                        |
+| `--brand-font-mono`                        | Overlines and metadata                                                                                             |
+| `--brand-font-weight-ui`                   | Weight of `font-ui` (controls and labels)                                                                          |
+| `--brand-radius`                           | `rounded-box`                                                                                                      |
+| `--brand-radius-control`                   | `rounded-control`                                                                                                  |
+| `--cat-red`, `--cat-orange`, `--cat-amber` | The warm [category hues](/docs/foundations/color#category-colors), and the danger and warning tones that read them |
+
+A retune may warm red, orange, and amber to sit with its brand. Keep white text on red and dark text
+on amber at AA, because the danger and warning solids follow. The cool hues stay fixed, so success
+and info read the same under every retune.
+
+Retunes shouldn't override `--sys-*` roles. If a theme needs different surfaces, that's a new color
+mode, and it needs the contrast test.

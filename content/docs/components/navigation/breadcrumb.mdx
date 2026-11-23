@@ -1,0 +1,99 @@
+---
+title: Breadcrumb
+description: Shows where the current page sits, with a way back up.
+---
+
+import { BreadcrumbCollapsed, BreadcrumbDemo } from './breadcrumb.demo';
+
+<ComponentPreview>
+<Preview>
+  <BreadcrumbDemo />
+</Preview>
+<Code>
+
+```tsx file=./breadcrumb.demo.tsx#region=BreadcrumbDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='breadcrumb'>
+
+```tsx title="components/fluent/breadcrumb.tsx" file=../../../../registry/web/ui/breadcrumb.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+With TanStack Router or another router, render its link through `asChild`:
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/fluent/breadcrumb';
+
+<Breadcrumb aria-label='Breadcrumb'>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink asChild>
+        <Link to='/projects'>Projects</Link>
+      </BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Swahili Gospels</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
+
+## Examples
+
+### Collapsed
+
+<ComponentPreview>
+<Preview>
+  <BreadcrumbCollapsed />
+</Preview>
+<Code>
+
+```tsx file=./breadcrumb.demo.tsx#region=BreadcrumbCollapsed
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'aria-label',
+      type: 'string',
+      description: 'On Breadcrumb. Translated name for the trail, like "Breadcrumb".',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      default: 'false',
+      description: 'On BreadcrumbLink. Render your router link.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      default: 'CaretRight',
+      description: 'On BreadcrumbSeparator. A custom separator.',
+    },
+  ]}
+/>

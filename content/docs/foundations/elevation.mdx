@@ -1,0 +1,38 @@
+---
+title: Elevation
+description: Flat by default. Shadows mark things that float or things you press.
+---
+
+Most of Fluent is flat: surfaces separate by color and lines, not shadow. Shadows appear in two
+places only.
+
+## Floating layers
+
+Menus, popovers, dialogs, sheets, and toasts float above the page on one shadow, with no outline.
+Menus, dialogs, and sheets sit on `surface-highlight`, so they stand off the page in every mode.
+A [cover](/docs/components/data-display/cover) tile rises 2px onto the same shadow while it's
+pointed at or focused.
+
+<div className='not-prose my-6 rounded-box bg-surface-default p-8'>
+  <div className='flex h-20 items-center justify-center rounded-box bg-surface-highlight shadow-floating'>
+    <code className='font-meta text-meta'>shadow-floating</code>
+  </div>
+</div>
+
+## Tactile controls
+
+Tactile controls use the mobile app's physical look: a knob or key sits raised, and a track or a
+pressed key sinks. The switch and segmented tabs use them, as will recording and playback controls.
+Buttons elsewhere stay flat.
+
+<div className='not-prose my-6 flex gap-6 rounded-box bg-surface-default p-8'>
+  <div className='flex size-16 items-center justify-center rounded-full bg-surface-default shadow-raised'>
+    <code className='font-meta text-[11px]'>raised</code>
+  </div>
+  <div className='flex size-16 items-center justify-center rounded-full bg-surface-default shadow-inset'>
+    <code className='font-meta text-[11px]'>inset</code>
+  </div>
+  <div className='flex size-16 items-center justify-center rounded-full bg-surface-default shadow-soft'>
+    <code className='font-meta text-[11px]'>soft</code>
+  </div>
+</div>

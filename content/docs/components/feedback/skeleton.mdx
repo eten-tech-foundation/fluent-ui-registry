@@ -1,0 +1,40 @@
+---
+title: Skeleton
+description: A placeholder in the shape of content that's loading.
+---
+
+import { SkeletonDemo } from './skeleton.demo';
+
+<ComponentPreview>
+<Preview>
+  <SkeletonDemo />
+</Preview>
+<Code>
+
+```tsx file=./skeleton.demo.tsx#region=SkeletonDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='skeleton'>
+
+```tsx title="components/fluent/skeleton.tsx" file=../../../../registry/web/ui/skeleton.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Skeleton } from '@/components/fluent/skeleton';
+
+<Skeleton className='h-4 w-40' />;
+```
+
+Match the size and shape of what will load, so the page doesn't jump. Skeletons are hidden from
+screen readers; set `aria-busy` on the region that's loading.

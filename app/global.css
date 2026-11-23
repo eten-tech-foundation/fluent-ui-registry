@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@import '../registry/web/tokens/fonts.css';
+@import '../registry/web/tokens/primitives.css';
+@import '../registry/web/tokens/brand.css';
+@import '../registry/web/tokens/system.css';
+@import '../registry/web/tokens/bindings.css';
+
+/* The docs chrome dogfoods the Fluent roles. */
+html[data-theme='fluent'],
+html[data-theme='fluent'] #nd-sidebar {
+  --color-fd-background: var(--sys-bg-default);
+  --color-fd-foreground: var(--sys-fg-primary);
+  --color-fd-muted: var(--sys-surface-default);
+  --color-fd-muted-foreground: var(--sys-fg-secondary);
+  --color-fd-popover: var(--sys-surface-highlight);
+  --color-fd-popover-foreground: var(--sys-fg-primary);
+  --color-fd-card: var(--sys-surface-default);
+  --color-fd-card-foreground: var(--sys-fg-primary);
+  --color-fd-border: var(--sys-border-subtle);
+  --color-fd-primary: var(--tone-accent-ink);
+  --color-fd-primary-foreground: var(--sys-fg-on-accent);
+  --color-fd-secondary: var(--sys-surface-default);
+  --color-fd-secondary-foreground: var(--sys-fg-primary);
+  --color-fd-accent: var(--sys-surface-default);
+  --color-fd-accent-foreground: var(--sys-fg-primary);
+  --color-fd-ring: var(--tone-accent-ink);
+  --color-fd-overlay: var(--sys-shadow-cast);
+}
+
+html[data-theme='fluent'] body {
+  font-family: var(--brand-font-text);
+}
+
+html[data-theme='fluent'] :is(h1, h2, h3, h4) {
+  font-family: var(--brand-font-display);
+  letter-spacing: -0.01em;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}

@@ -1,0 +1,78 @@
+---
+title: Typography
+description: Three faces and a fixed set of type roles.
+---
+
+## Faces
+
+| Face                       | Utility        | Used for                                       |
+| -------------------------- | -------------- | ---------------------------------------------- |
+| Plus Jakarta Sans          | `font-display` | Page titles, section titles, metrics           |
+| Atkinson Hyperlegible Next | `font-text`    | Everything people read: body, labels, controls |
+| Atkinson Hyperlegible Mono | `font-meta`    | Overlines, timestamps, verse references, IDs   |
+
+Atkinson Hyperlegible was designed for low-vision readers. It is the default inside every Fluent
+scope, so text is legible before anyone picks a role.
+
+## Roles
+
+Each role sets size, line height, and where it matters, weight and tracking. Display roles also set
+the display face, and `text-overline` and `text-meta` set the mono face.
+
+<TypeSpecimen
+  roles={[
+    {
+      utility: 'text-display',
+      spec: '34 / 1.1 · 600',
+      usage: 'Page title, one per page',
+      sample: 'Gospel of Mark',
+    },
+    {
+      utility: 'text-metric',
+      spec: '30 / 1.1 · 600',
+      usage: 'Numbers in stat strips',
+      sample: '1,284',
+    },
+    {
+      utility: 'text-heading',
+      spec: '24 / 32 · 600',
+      usage: 'Section titles',
+      sample: 'Pericopes in review',
+    },
+    {
+      utility: 'text-title',
+      spec: '18 / 24 · 600',
+      usage: 'Card and dialog titles',
+      sample: 'The calling of the first disciples',
+    },
+    { utility: 'text-reading', spec: '22 / 36', usage: 'Scripture and long reading text' },
+    { utility: 'text-lead', spec: '20 / 28', usage: 'Intro paragraph under a title' },
+    { utility: 'text-body', spec: '15 / 22', usage: 'Default body text' },
+    { utility: 'text-body-sm', spec: '14 / 20', usage: 'Dense tables and secondary text' },
+    {
+      utility: 'text-label',
+      spec: '14 / 20 · 600',
+      usage: 'Buttons, field labels, tabs',
+      sample: 'Start recording',
+    },
+    {
+      utility: 'text-meta',
+      spec: '13 / 18 · mono',
+      usage: 'Timestamps, references',
+      sample: 'MRK 1:16–20 · 02:14',
+    },
+    {
+      utility: 'text-overline',
+      spec: '11 / 16 · 500 · caps',
+      usage: 'Eyebrows above titles and groups',
+      sample: 'Project · Swahili',
+    },
+  ]}
+/>
+
+## Rules
+
+- Use roles, not `text-sm` or `text-[15px]`.
+- One `text-display` per page. Titles inside cards use `text-title`.
+- Pair an overline with a title, not with body text.
+- Don't set `font-bold` on body text. Emphasis comes from `text-fg-primary` against `text-fg-secondary`.

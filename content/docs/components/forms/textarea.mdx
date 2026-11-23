@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: Several lines of text, growing with what's typed.
+---
+
+import { TextareaDemo } from './textarea.demo';
+
+<ComponentPreview>
+<Preview>
+  <TextareaDemo />
+</Preview>
+<Code>
+
+```tsx file=./textarea.demo.tsx#region=TextareaDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='textarea'>
+
+```tsx title="components/fluent/textarea.tsx" file=../../../../registry/web/ui/textarea.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Textarea } from '@/components/fluent/textarea';
+
+<Textarea placeholder='Add a note' />;
+```
+
+Textareas use `rounded-box` rather than the pill shape, because they hold content, not a single
+value. They grow with their content in browsers that support `field-sizing`, and fall back to the
+`rows` height elsewhere.
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'rows', type: 'number', default: '4', description: 'Starting height in lines.' },
+    { name: '…', type: 'TextareaHTMLAttributes', description: 'Every native textarea attribute.' },
+  ]}
+/>

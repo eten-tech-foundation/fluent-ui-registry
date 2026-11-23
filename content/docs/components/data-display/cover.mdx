@@ -1,0 +1,166 @@
+---
+title: Cover
+description: Book and passage covers, with generated art that grows bluer as the work gets done.
+---
+
+import { CoverBooks, CoverDemo } from './cover.demo';
+
+<ComponentPreview>
+<Preview>
+  <CoverDemo />
+</Preview>
+<Code>
+
+```tsx file=./cover.demo.tsx#region=CoverDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='cover'>
+
+```tsx title="components/fluent/cover.tsx" file=../../../../registry/web/ui/cover.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Link } from '@tanstack/react-router';
+
+import { fillsTotal, ringFills } from '@/lib/fluent/workflow';
+import { PassageCover } from '@/components/fluent/cover';
+import { StageRing } from '@/components/fluent/stage-ring';
+
+const fills = ringFills(passage);
+
+<PassageCover
+  asChild
+  badge={<StageRing fills={fills} label={t('stage.peer')} />}
+  eyebrow={t('reference.chapter', { book: 'Mark', chapter: 14 })}
+  groupSeed={book.id}
+  heading='22–26'
+  meta={t('stage.peer')}
+  progress={fillsTotal(fills)}
+  seed={passage.id}
+  title={passage.title}
+>
+  <Link params={{ passageId: passage.id }} to='/passages/$passageId' />
+</PassageCover>;
+```
+
+Covers are the same as on mobile. Each one draws its art from `seed`, so a passage keeps its cover
+everywhere, and covers that share a `groupSeed` share a style. The art starts dark and fills with
+blue as `progress` goes from 0 to 1, and finished work sits on a dark blue ground, so it reads as
+done at a glance. Pass the ring's total, `fillsTotal(fills)`, so the art and the
+ring agree.
+
+### Shader
+
+On the web, covers paint with a mesh gradient shader. Its colors come from the same ramp as the art,
+so blue still means done. A cover drifts slowly while someone points at it or focuses its link, and
+settles back when they leave. With `asChild`, the cover also rises 2px onto the floating shadow, so the tile
+responds even with reduced motion or without WebGL. Pass `live` to keep one moving, like a hero. With reduced motion,
+covers stay still.
+
+Browsers allow only about 16 WebGL contexts on a page, and a book can have dozens of covers. So
+every cover takes its still from one shared, hidden shader, and only a moving cover gets a context
+of its own. During server rendering, and where WebGL2 isn't available, the generated SVG art shows
+instead.
+
+Covers are always canvas, whatever the page around them. Their text scales with the cover, and a
+long heading shrinks to fit one line.
+
+With `asChild`, `PassageCover` renders your link or button as the tile, with the cover, title, and
+status line inside it, and a focus ring around it. Everything inside is a span, so it is valid in
+either. Without `asChild`, it is a plain block.
+
+All text comes from props: the eyebrow, heading, title, status line, and the ring's label. Build
+them with your translation function.
+
+## Examples
+
+### Books
+
+`BookCover` uses the darker ground, with page edges stacked above it. Put the book's details under
+it yourself.
+
+<ComponentPreview>
+<Preview>
+  <CoverBooks />
+</Preview>
+<Code>
+
+```tsx file=./cover.demo.tsx#region=CoverBooks
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Parts
+
+- `PassageCover`: a chapter or passage, with its title and status under the cover.
+- `BookCover`: a book, on the darker ground, with page edges.
+- `CoverFace`: the square alone, for a hero or a card.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'eyebrow',
+      type: 'ReactNode',
+      required: true,
+      description: 'The small line at the top, like "Mark 14".',
+    },
+    {
+      name: 'heading',
+      type: 'string',
+      required: true,
+      description: 'Set large at the bottom, like a verse range or a book name.',
+    },
+    {
+      name: 'seed',
+      type: 'string',
+      required: true,
+      description: 'A stable id the art is drawn from.',
+    },
+    {
+      name: 'progress',
+      type: 'number',
+      required: true,
+      description: 'How much is done, 0–1. Use fillsTotal(fills). At 1, the ground turns dark blue.',
+    },
+    {
+      name: 'groupSeed',
+      type: 'string',
+      description: 'Covers with the same group seed share an art style. Defaults to seed.',
+    },
+    { name: 'badge', type: 'ReactNode', description: 'The top end corner, like a StageRing.' },
+    { name: 'title', type: 'ReactNode', description: 'On PassageCover. Up to two lines.' },
+    { name: 'meta', type: 'ReactNode', description: 'On PassageCover. The status line.' },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      default: 'false',
+      description: 'On PassageCover. Render your link or button as the tile.',
+    },
+    {
+      name: 'live',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the art moving. Otherwise it moves only while pointed at or focused.',
+    },
+    {
+      name: 'coverStyle',
+      type: "'mist' | 'current' | 'dawn'",
+      description: "Overrides the group's art style.",
+    },
+  ]}
+/>

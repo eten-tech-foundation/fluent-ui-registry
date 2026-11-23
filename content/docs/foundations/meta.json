@@ -1,0 +1,15 @@
+{
+  "title": "Foundations",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "color",
+    "workflow",
+    "typography",
+    "spacing",
+    "radius",
+    "elevation",
+    "motion",
+    "iconography"
+  ]
+}

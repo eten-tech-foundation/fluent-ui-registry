@@ -1,0 +1,173 @@
+---
+title: Button
+description: Starts an action. One solid button per view; everything else steps down.
+---
+
+import {
+  ButtonAsLink,
+  ButtonDemo,
+  ButtonLoading,
+  ButtonSizes,
+  ButtonTones,
+  ButtonVariants,
+} from './button.demo';
+
+<ComponentPreview>
+<Preview>
+  <ButtonDemo />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='button'>
+
+```tsx title="components/fluent/button.tsx" file=../../../../registry/web/ui/button.tsx
+
+```
+
+```tsx title="components/fluent/button-variants.ts" file=../../../../registry/web/ui/button-variants.ts
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Button } from '@/components/fluent/button';
+
+<Button>Save</Button>;
+```
+
+## Examples
+
+### Variants
+
+Use `solid` for the main action, `outline` for the alternatives next to it, `soft` for actions
+that should stand out without competing, and `ghost` for actions in toolbars and dense rows.
+
+<ComponentPreview>
+<Preview>
+  <ButtonVariants />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonVariants
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Sizes
+
+<ComponentPreview>
+<Preview>
+  <ButtonSizes />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonSizes
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Tones
+
+A `tone` recolors any variant. Use `danger` for destructive actions only.
+
+<ComponentPreview>
+<Preview>
+  <ButtonTones />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonTones
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Loading
+
+`isLoading` keeps the button's width, shows a spinner, and blocks clicks.
+
+<ComponentPreview>
+<Preview>
+  <ButtonLoading />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonLoading
+
+```
+
+</Code>
+</ComponentPreview>
+
+### As a link
+
+<ComponentPreview>
+<Preview>
+  <ButtonAsLink />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonAsLink
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'solid' | 'soft' | 'outline' | 'ghost'",
+      default: "'solid'",
+      description: 'Visual weight.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: '32, 38, or 44px tall.',
+    },
+    {
+      name: 'tone',
+      type: "'neutral' | 'danger' | 'success' | 'warning' | 'info'",
+      description: 'Status color. Brand when unset.',
+    },
+    {
+      name: 'isLoading',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows a spinner and blocks clicks.',
+    },
+    {
+      name: 'loadingLabel',
+      type: 'string',
+      description: 'Translated text screen readers hear while loading, like "Saving".',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      default: 'false',
+      description: 'Render the child element with button styles.',
+    },
+  ]}
+/>

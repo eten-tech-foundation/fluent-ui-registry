@@ -1,0 +1,80 @@
+/*
+ * Fluent primitives: raw scales. Components never read these.
+ * Brand and system pick from them, and bindings expose the picks as utilities.
+ */
+@layer fluent.primitives {
+  :root {
+    --white: oklch(1 0 0);
+    --black: oklch(0 0 0);
+
+    --bone-50: oklch(0.9505 0.008 106.55);
+    --bone-100: oklch(0.9205 0.0108 100.83);
+    --bone-200: oklch(0.8595 0.0096 100.01);
+    --bone-300: oklch(0.8003 0.0098 100.02);
+    --bone-400: oklch(0.7403 0.0086 98.92);
+    --bone-500: oklch(0.6593 0.0074 97.41);
+    --bone-600: oklch(0.5791 0.0061 95.16);
+    --bone-700: oklch(0.4806 0.0063 106.63);
+    --bone-800: oklch(0.3705 0.005 106.64);
+    --bone-900: oklch(0.2894 0.0039 84.58);
+    --bone-950: oklch(0.1818 0.002 106.6);
+
+    --blue-50: oklch(0.9498 0.0224 260.72);
+    --blue-100: oklch(0.9191 0.0373 262.14);
+    --blue-200: oklch(0.8597 0.0659 261.24);
+    --blue-300: oklch(0.7989 0.0964 261.6);
+    --blue-400: oklch(0.7397 0.1291 261.78);
+    --blue-500: oklch(0.6602 0.1736 261.51);
+    --blue-600: oklch(0.5801 0.2104 261.56);
+    --blue-700: oklch(0.4812 0.2075 261.83);
+    --blue-800: oklch(0.3706 0.1595 261.62);
+    --blue-900: oklch(0.2902 0.1252 261.69);
+    --blue-950: oklch(0.1809 0.0773 260.83);
+
+    /*
+     * Category hues: one solid per hue, for data that has a color of its own and for the status
+     * tones. Lighter and darker versions are mixes of these, never separate ramps. Gray is bone, so
+     * it carries the warmth of the paper, and blue is Fluent Blue.
+     */
+    --cat-gray: var(--bone-500);
+    --cat-red: oklch(0.5793 0.2262 26.21);
+    --cat-orange: oklch(0.68 0.19 48);
+    --cat-amber: oklch(0.798 0.1647 81.37);
+    --cat-yellow: oklch(0.86 0.17 100);
+    --cat-green: oklch(0.5174 0.1219 155.2);
+    --cat-blue: var(--blue-700);
+    --cat-purple: oklch(0.56 0.21 300);
+    --cat-pink: oklch(0.66 0.2 350);
+
+    /* Fixed alpha steps for color-mix washes. Never write an ad-hoc percentage. */
+    --alpha-4: 4%;
+    --alpha-8: 8%;
+    --alpha-12: 12%;
+    --alpha-16: 16%;
+    --alpha-24: 24%;
+    --alpha-32: 32%;
+    --alpha-40: 40%;
+    --alpha-48: 48%;
+    --alpha-64: 64%;
+    --alpha-82: 82%;
+    --alpha-100: 100%;
+
+    --radius-scale-2xs: 2px;
+    --radius-scale-xs: 4px;
+    --radius-scale-sm: 8px;
+    --radius-scale-md: 16px;
+    --radius-scale-lg: 24px;
+    --radius-scale-full: 9999px;
+
+    --stroke-1: 1px;
+    --stroke-2: 2px;
+
+    --duration-press: 80ms;
+    --duration-release: 180ms;
+    --duration-enter: 200ms;
+    --duration-exit: 150ms;
+    --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    --opacity-disabled: 0.4;
+  }
+}

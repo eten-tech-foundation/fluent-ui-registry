@@ -1,0 +1,78 @@
+---
+title: Tooltip
+description: A short label on hover and keyboard focus.
+---
+
+import { TooltipDemo } from './tooltip.demo';
+
+<ComponentPreview>
+<Preview>
+  <TooltipDemo />
+</Preview>
+<Code>
+
+```tsx file=./tooltip.demo.tsx#region=TooltipDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='tooltip'>
+
+```tsx title="components/fluent/tooltip.tsx" file=../../../../registry/web/ui/tooltip.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/fluent/tooltip';
+
+<Tooltip>
+  <TooltipTrigger asChild>
+    <Button>Hover</Button>
+  </TooltipTrigger>
+  <TooltipContent>Label</TooltipContent>
+</Tooltip>
+```
+
+## Rules
+
+- Tooltips label things. They never hold the only copy of important information, because touch
+  screens can't hover.
+- Keep them to a few words. For more, use a popover or inline help text.
+- For icon-only buttons, use [Icon button](/docs/components/actions/icon-button), which adds the
+  tooltip for you.
+
+Each `Tooltip` brings its own provider. To share one delay across a toolbar, wrap it in
+`TooltipProvider`.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'side',
+      type: "'top' | 'right' | 'bottom' | 'left'",
+      default: "'top'",
+      description: 'On TooltipContent.',
+    },
+    {
+      name: 'sideOffset',
+      type: 'number',
+      default: '6',
+      description: 'On TooltipContent. Gap from the trigger.',
+    },
+    {
+      name: 'delayDuration',
+      type: 'number',
+      default: '300',
+      description: 'On TooltipProvider. Milliseconds before opening.',
+    },
+  ]}
+/>

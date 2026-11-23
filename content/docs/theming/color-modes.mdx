@@ -1,0 +1,67 @@
+---
+title: Color modes
+description: Hardware, canvas, and accent. One set of roles, three surfaces.
+---
+
+A color mode swaps every role at once. Components don't know which mode they're in. They ask for
+`bg-surface-default` and get the right one.
+
+| Mode         | How to turn it on    | Use                                         |
+| ------------ | -------------------- | ------------------------------------------- |
+| **Hardware** | Default              | Navigation, lists, forms, dashboards        |
+| **Canvas**   | `data-mode="canvas"` | Focused reading and recording areas         |
+| **Accent**   | `data-mode="accent"` | Notes and callouts that need to stand apart |
+
+## Mixing modes
+
+Set `data-mode` on any element to switch that subtree. A light page can hold a canvas recording
+panel, and a canvas panel can hold an accent note.
+
+<ComponentPreview>
+<Preview density='compact'>
+  <div className='grid w-full gap-3 sm:grid-cols-3'>
+    <div data-mode='hardware' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+      <p className='text-overline text-fg-secondary'>Hardware</p>
+      <p className='text-title'>Pericope review</p>
+      <p className='text-body-sm text-fg-secondary'>Mark 1:16–20</p>
+    </div>
+    <div data-mode='canvas' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+      <p className='text-overline text-fg-secondary'>Canvas</p>
+      <p className='text-title'>Recording</p>
+      <p className='text-body-sm text-fg-secondary'>02:14 of 03:40</p>
+    </div>
+    <div data-mode='accent' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+      <p className='text-overline text-fg-secondary'>Accent</p>
+      <p className='text-title'>Consultant note</p>
+      <p className='text-body-sm text-fg-secondary'>Check the word for “net”.</p>
+    </div>
+  </div>
+</Preview>
+<Code>
+
+```tsx
+<div data-mode='canvas' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+  <p className='text-overline text-fg-secondary'>Canvas</p>
+  <p className='text-title'>Recording</p>
+</div>
+```
+
+</Code>
+</ComponentPreview>
+
+## Canvas is a region, not a theme
+
+Canvas is for the parts of a screen where people read or record: a listening panel, a recording
+sheet. The rest of the app stays in hardware. There is no app-wide dark theme yet.
+
+A scope with no `data-mode` follows a `.dark` class on the page, which is how these docs preview
+canvas when you switch them to dark. A scope that sets `data-mode` keeps its mode whatever the page
+does, so set `data-mode="hardware"` on an app's scope to pin it.
+
+Menus, tooltips, and dialogs opened inside a `ColorModeScope` keep its mode. A menu opened from a
+canvas recording panel is a canvas menu, not a light one.
+
+## Color scheme
+
+Each mode also sets `color-scheme` on its own element, so native controls such as scrollbars and
+date pickers match. Fluent never sets `color-scheme` on `<html>`.

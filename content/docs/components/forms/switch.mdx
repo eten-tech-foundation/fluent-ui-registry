@@ -1,0 +1,55 @@
+---
+title: Switch
+description: A setting that takes effect the moment it's flipped.
+---
+
+import { SwitchDemo } from './switch.demo';
+
+<ComponentPreview>
+<Preview>
+  <SwitchDemo />
+</Preview>
+<Code>
+
+```tsx file=./switch.demo.tsx#region=SwitchDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='switch'>
+
+```tsx title="components/fluent/switch.tsx" file=../../../../registry/web/ui/switch.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Switch } from '@/components/fluent/switch';
+
+<Field className='flex-row items-center justify-between'>
+  <FieldLabel>Auto-play</FieldLabel>
+  <Switch />
+</Field>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'checked', type: 'boolean', description: 'Controlled state.' },
+    { name: 'defaultChecked', type: 'boolean', description: 'Starting state when uncontrolled.' },
+    {
+      name: 'onCheckedChange',
+      type: '(checked: boolean) => void',
+      description: 'Called on change.',
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks interaction.' },
+  ]}
+/>

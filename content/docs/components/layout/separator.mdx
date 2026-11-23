@@ -1,0 +1,59 @@
+---
+title: Separator
+description: A hairline between groups of content.
+---
+
+import { SeparatorDemo } from './separator.demo';
+
+<ComponentPreview>
+<Preview>
+  <SeparatorDemo />
+</Preview>
+<Code>
+
+```tsx file=./separator.demo.tsx#region=SeparatorDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='separator'>
+
+```tsx title="components/fluent/separator.tsx" file=../../../../registry/web/ui/separator.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Separator } from '@/components/fluent/separator';
+
+<Separator />;
+```
+
+Separators are decorative by default and hidden from screen readers. Set `decorative={false}` when
+the line divides sections that matter to the page structure.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'orientation',
+      type: "'horizontal' | 'vertical'",
+      default: "'horizontal'",
+      description: 'Direction of the line.',
+    },
+    {
+      name: 'decorative',
+      type: 'boolean',
+      default: 'true',
+      description: 'Hide from assistive technology.',
+    },
+  ]}
+/>

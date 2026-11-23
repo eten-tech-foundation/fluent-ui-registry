@@ -1,0 +1,109 @@
+---
+title: Installation
+description: Add the registry, the tokens, and your first component.
+---
+
+These steps assume a React app with Tailwind CSS v4 and a `components.json`. If your app has no
+`components.json` yet, run `pnpm dlx shadcn@latest init` first.
+
+<Steps>
+<Step>
+
+### Add the registry
+
+Add the `@fluent` registry and point the `ui` and `lib` aliases at folders of their own, so Fluent
+files never mix with other components.
+
+```json title="components.json"
+{
+  "aliases": {
+    "ui": "@/components/fluent",
+    "lib": "@/lib/fluent"
+  },
+  "registries": {
+    "@fluent": "${FLUENT_REGISTRY_URL}/r/{name}.json"
+  }
+}
+```
+
+Then set the host in `.env`. The shadcn CLI reads it; your app doesn't.
+
+```bash title=".env"
+FLUENT_REGISTRY_URL=http://localhost:3000
+```
+
+</Step>
+<Step>
+
+### Install the tokens and fonts
+
+```bash
+pnpm dlx shadcn@latest add @fluent/tokens @fluent/fonts @fluent/scope
+```
+
+This writes five CSS files to `styles/fluent/` and two helpers to `lib/fluent/`, and adds the font
+packages to your dependencies.
+
+</Step>
+<Step>
+
+### Import the CSS
+
+Import each file directly from your main stylesheet, right after Tailwind. Tailwind only reads
+`@theme` blocks in files it imports this way, so don't bundle them through another file.
+
+```css title="src/index.css"
+@import 'tailwindcss';
+@import './styles/fluent/fonts.css';
+@import './styles/fluent/primitives.css';
+@import './styles/fluent/brand.css';
+@import './styles/fluent/system.css';
+@import './styles/fluent/bindings.css';
+```
+
+</Step>
+<Step>
+
+### Keep the kit folders out of your formatter
+
+The CLI compares files byte for byte when you re-run `add`. If your formatter rewrites kit files,
+every update prompts on every file. Ignore the folders in Prettier, ESLint, and lint-staged.
+
+```txt title=".prettierignore"
+src/components/fluent
+src/lib/fluent
+src/styles/fluent
+```
+
+</Step>
+<Step>
+
+### Turn the theme on
+
+Wrap the screens that use Fluent UI in `FluentScope`. Overlays inside it portal into the scope, so
+menus and dialogs keep the theme too.
+
+```tsx
+import { FluentScope } from '@/lib/fluent/scope';
+
+export function ProjectsScreen() {
+  return <FluentScope>{/* … */}</FluentScope>;
+}
+```
+
+</Step>
+<Step>
+
+### Add components
+
+```bash
+pnpm dlx shadcn@latest add @fluent/button @fluent/card
+```
+
+</Step>
+</Steps>
+
+## A new app
+
+A new app that uses Fluent UI everywhere can put `data-theme="fluent"` on `<html>` instead of using
+`FluentScope`. Add the `.dark` class to the same element for the canvas mode.

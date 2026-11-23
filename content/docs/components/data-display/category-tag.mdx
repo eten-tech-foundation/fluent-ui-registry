@@ -1,0 +1,118 @@
+---
+title: Category tag
+description: A chip in one of the nine category hues, for labels, priorities, and other user data.
+---
+
+import { CategoryDots, CategoryTagColors, CategoryTagDemo } from './category-tag.demo';
+
+<ComponentPreview>
+<Preview>
+  <CategoryTagDemo />
+</Preview>
+<Code>
+
+```tsx file=./category-tag.demo.tsx#region=CategoryTagDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='category-tag'>
+
+```tsx title="components/fluent/category-tag.tsx" file=../../../../registry/web/ui/category-tag.tsx
+
+```
+
+```ts title="lib/fluent/category-colors.ts" file=../../../../registry/web/lib/category-colors.ts
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { CategoryTag } from '@/components/fluent/category-tag';
+
+<CategoryTag color='orange'>High</CategoryTag>;
+```
+
+Use a category tag when the color is part of the data, like a label someone picked. When the color
+means a status, such as approved or blocked, use a [Badge](/docs/components/data-display/badge) with
+a tone instead.
+
+## Examples
+
+### Colors
+
+The chip fill is 32% of the hue mixed into the page color, and the label is 48% of the hue mixed
+into the text color. Both mixes drop the chroma of the page and text colors first, so the hue is the
+only color that comes through. Every label clears WCAG AA on its fill in hardware and canvas. Yellow
+sits closest to the line in hardware. Chips are for neutral surfaces, so accent mode doesn't carry
+them.
+
+<ComponentPreview>
+<Preview>
+  <CategoryTagColors />
+</Preview>
+<Code>
+
+```tsx file=./category-tag.demo.tsx#region=CategoryTagColors
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Dots
+
+`catDotStyle` returns the solid hue for a dot, a swatch, or a chart series. A dot is decoration, so
+hide it from assistive tech and put the name beside it. On an accent surface the blue dot blends into
+the page, so use a chip there.
+
+<ComponentPreview>
+<Preview>
+  <CategoryDots />
+</Preview>
+<Code>
+
+```tsx file=./category-tag.demo.tsx#region=CategoryDots
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Your own markup
+
+`catChipStyle` returns the fill, label, and hairline as inline styles, so any element can wear a
+category. Bring your own shape, border width, and type.
+
+```tsx
+import { catChipStyle } from '@/lib/fluent/category-colors';
+
+<span className='rounded-chip border px-2 text-meta' style={catChipStyle(label.color)}>
+  {label.name}
+</span>;
+```
+
+## Accessibility
+
+- The label carries the meaning. Never show a category by color alone.
+- In forced colors mode the hue is gone and the chip keeps its border and text.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'color',
+      type: 'CategoryColor',
+      description:
+        "One of 'gray', 'red', 'orange', 'amber', 'yellow', 'green', 'blue', 'purple', or 'pink'.",
+    },
+  ]}
+/>

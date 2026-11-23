@@ -1,0 +1,75 @@
+---
+title: Badge
+description: A small label for a status, a count, or a category.
+---
+
+import { BadgeDemo, BadgeVariants } from './badge.demo';
+
+<ComponentPreview>
+<Preview>
+  <BadgeDemo />
+</Preview>
+<Code>
+
+```tsx file=./badge.demo.tsx#region=BadgeDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='badge'>
+
+```tsx title="components/fluent/badge.tsx" file=../../../../registry/web/ui/badge.tsx
+
+```
+
+```tsx title="components/fluent/badge-variants.ts" file=../../../../registry/web/ui/badge-variants.ts
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Badge } from '@/components/fluent/badge';
+
+<Badge tone='info'>In review</Badge>;
+```
+
+## Examples
+
+### Variants
+
+`soft` is the default and suits most labels. Save `solid` for counts and states that need to be
+seen from across the screen.
+
+<ComponentPreview>
+<Preview>
+  <BadgeVariants />
+</Preview>
+<Code>
+
+```tsx file=./badge.demo.tsx#region=BadgeVariants
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'soft' | 'solid' | 'outline'",
+      default: "'soft'",
+      description: 'Visual weight.',
+    },
+    { name: 'tone', type: 'Tone', default: "'neutral'", description: 'Status color.' },
+  ]}
+/>

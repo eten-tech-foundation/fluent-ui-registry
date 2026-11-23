@@ -1,0 +1,86 @@
+---
+title: Dialog
+description: A modal window for a short, focused task.
+---
+
+import { DialogDemo } from './dialog.demo';
+
+<ComponentPreview>
+<Preview>
+  <DialogDemo />
+</Preview>
+<Code>
+
+```tsx file=./dialog.demo.tsx#region=DialogDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='dialog'>
+
+```tsx title="components/fluent/dialog.tsx" file=../../../../registry/web/ui/dialog.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/fluent/dialog';
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <DialogContent closeLabel='Close'>
+    <DialogHeader>
+      <DialogTitle>Title</DialogTitle>
+      <DialogDescription>One sentence on what this is for.</DialogDescription>
+    </DialogHeader>
+  </DialogContent>
+</Dialog>
+```
+
+## When to use
+
+Use a dialog for a task that blocks everything else until it's done or dismissed, like renaming
+or a short form. For details that people read alongside the page, use a
+[Sheet](/docs/components/overlays/sheet). To confirm a destructive action, use an
+[Alert dialog](/docs/components/overlays/alert-dialog).
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'open', type: 'boolean', description: 'On Dialog. Controlled open state.' },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: 'On Dialog. Called on open and close.',
+    },
+    {
+      name: 'showClose',
+      type: 'boolean',
+      default: 'true',
+      description: 'On DialogContent. Show the corner close button.',
+    },
+    {
+      name: 'closeLabel',
+      type: 'string',
+      required: true,
+      description: 'On DialogContent. The close button\'s translated accessible name. Required unless showClose is false.',
+    },
+  ]}
+/>

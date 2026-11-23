@@ -1,0 +1,24 @@
+/*
+ * Fluent brand: the identity picks a theme can change.
+ * Retune by writing an unlayered [data-theme] block; never edit this layer in place.
+ */
+@layer fluent.brand {
+  :root {
+    --brand-primary: var(--blue-700);
+    --brand-primary-fg: var(--white);
+    --brand-secondary: var(--bone-900);
+    --brand-secondary-fg: var(--bone-50);
+
+    --brand-font-display:
+      'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --brand-font-text:
+      'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui,
+      sans-serif;
+    --brand-font-mono:
+      'Atkinson Hyperlegible Mono Variable', 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+    --brand-font-weight-ui: 600;
+
+    --brand-radius: var(--radius-scale-sm);
+    --brand-radius-control: var(--radius-scale-full);
+  }
+}
