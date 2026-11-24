@@ -65,7 +65,7 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Content
         className={cn(
-          'relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-pop-in overflow-hidden rounded-box bg-surface-highlight shadow-floating data-[state=closed]:animate-pop-out',
+          'relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-pop-in overflow-hidden rounded-card bg-surface-highlight shadow-floating data-[state=closed]:animate-pop-out',
           className
         )}
         data-slot='select-content'

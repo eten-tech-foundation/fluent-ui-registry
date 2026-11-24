@@ -52,15 +52,28 @@ bar's own `label`, which screen readers announce as one summary, like “36 peri
 6 in peer check, 12 not started.” Build both with your translation function so word order and
 plurals follow the reader's language.
 
-The bar shows where work sits. For how far one passage, chapter, or book has come, use
+### When to use it
+
+The bar shows how much work sits at each stage, not where it sits. Use it for totals and for work
+with no useful order: a whole project or Bible, a person's assignments across books, or one row
+per project in a list. It stays the same size however much work it covers.
+
+For a single book, use [Stage columns](/docs/components/data-display/stage-columns), which show
+which chapters are at which stage. For how far one passage, chapter, or book has come, use
 [Stage ring](/docs/components/data-display/stage-ring). Stage names are in
 [Workflow](/docs/foundations/workflow#labels).
+
+A stage with very little work draws as a sliver, or can disappear next to a large one. Show the
+legend, or the counts some other way, wherever a small stage matters.
+
+`SegmentedBarLegend` is the key: each stage's dot, name, and count. It works under any stage
+display, including stage columns.
 
 ## Examples
 
 ### Compact rows
 
-Use `size='sm'` to compare several books in a list.
+Use `size='sm'` to compare rows in a list, like projects.
 
 <ComponentPreview>
 <Preview>

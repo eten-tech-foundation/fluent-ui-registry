@@ -43,6 +43,9 @@ export function IconButtonVariants() {
       <IconButton label='Delete take' tone='danger' variant='ghost'>
         <TrashIcon />
       </IconButton>
+      <IconButton label='Play take' variant='tactile'>
+        <PlayIcon className='rtl:-scale-x-100' weight='fill' />
+      </IconButton>
     </div>
   );
 }

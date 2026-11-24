@@ -47,7 +47,8 @@ import { IconButton } from '@/components/fluent/icon-button';
 ### Variants
 
 Icon buttons default to `ghost`, since they usually sit in toolbars. They take the same variants
-and tones as [Button](/docs/components/actions/button).
+and tones as [Button](/docs/components/actions/button). Use `tactile` for play and pause, like
+Fluent Mobile's round buttons.
 
 <ComponentPreview>
 <Preview>
@@ -79,7 +80,7 @@ and tones as [Button](/docs/components/actions/button).
     },
     {
       name: 'variant',
-      type: "'solid' | 'soft' | 'outline' | 'ghost'",
+      type: "'solid' | 'soft' | 'outline' | 'ghost' | 'tactile'",
       default: "'ghost'",
       description: 'Visual weight.',
     },

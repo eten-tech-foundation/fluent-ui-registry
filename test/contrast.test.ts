@@ -7,6 +7,7 @@ const surfaces = [
   '--sys-bg-default',
   '--sys-surface-default',
   '--sys-surface-highlight',
+  '--sys-surface-raised',
   '--sys-surface-sunken',
 ];
 

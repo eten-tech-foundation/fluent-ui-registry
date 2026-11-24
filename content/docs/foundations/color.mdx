@@ -10,8 +10,9 @@ the docs to dark to see the canvas values.
 
 The roles are Fluent Mobile's, one for one, with the slash as a dash. The mobile role
 `surface/highlight` is `--sys-surface-highlight` and `bg-surface-highlight`, so designers and
-engineers use one name. The web adds one role of its own, `border-subtle`, for the dividers that
-dense desktop screens repeat. A state mobile has no role for uses the role mobile uses for it: a
+engineers use one name. The web adds two roles of its own: `border-subtle`, for the dividers that
+dense desktop screens repeat, and `surface-raised`, for a card that floats over a page of
+`surface-highlight` cards. A state mobile has no role for uses the role mobile uses for it: a
 hovered row is `surface-default`, the focus ring is the accent ink, and the scrim is `shadow-cast`.
 
 ## Background and surfaces
@@ -25,6 +26,11 @@ hovered row is `surface-default`, the focus ring is the accent ink, and the scri
       usage: 'Sidebars, panels, and hovered or pressed rows',
     },
     { utility: 'bg-surface-highlight', cssVar: '--sys-surface-highlight', usage: 'Cards, menus, dialogs, sheets, fields, raised knobs' },
+    {
+      utility: 'bg-surface-raised',
+      cssVar: '--sys-surface-raised',
+      usage: 'A card floating beside the page, like the app shell aside. Lighter only in hardware',
+    },
     { utility: 'bg-surface-sunken', cssVar: '--sys-surface-sunken', usage: 'Wells and pressed fills; never under secondary text' },
     {
       utility: 'bg-surface-inverse',
@@ -144,6 +150,9 @@ so its edge is the danger ink, the same red as the error message under it.
 
 The record red is the red hue mixed toward the ink by a weight each mode sets: solid in hardware, 82%
 in canvas, and 48% in accent, which lands on the reds Fluent Mobile uses in each mode.
+
+The comment yellow, `accent-comment`, marks a comment while it is being recorded: the words it is
+about and its stretch of the waveform. It is mobile's yellow 400 and holds in every mode.
 
 ## Category colors
 

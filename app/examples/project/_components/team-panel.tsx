@@ -17,7 +17,6 @@ import {
 import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
 import { Badge } from '@/registry/web/ui/badge';
 import { Button } from '@/registry/web/ui/button';
-import { Checkbox } from '@/registry/web/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -40,9 +39,25 @@ import {
 import { toast } from '@/registry/web/ui/toaster';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/web/ui/tooltip';
 
-import { me, type Person, people, type Role, roles } from './data';
+import {
+  type Chapter,
+  chapterList,
+  firstName,
+  me,
+  type Member,
+  openWork,
+  project,
+  type Role,
+  roles,
+} from './data';
 
-function InviteDialog({ onInvite }: { onInvite: (person: Person) => void }) {
+const roleHelp: Record<Role, string> = {
+  manager: 'Assigns chapters and manages the team.',
+  translator: 'Can draft or peer check the chapters they’re given.',
+  observer: 'Can read every chapter, but not change them.',
+};
+
+function InviteDialog({ onInvite }: { onInvite: (member: Member) => void }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('translator');
@@ -72,7 +87,7 @@ function InviteDialog({ onInvite }: { onInvite: (person: Person) => void }) {
       <DialogContent closeLabel='Close'>
         <form noValidate className='flex flex-col gap-5' onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Invite to Swahili Gospels</DialogTitle>
+            <DialogTitle>Invite to {project.name}</DialogTitle>
             <DialogDescription>
               They join with the role you pick, and you can change it later.
             </DialogDescription>
@@ -101,13 +116,7 @@ function InviteDialog({ onInvite }: { onInvite: (person: Person) => void }) {
                 ))}
               </SelectContent>
             </Select>
-            <FieldDescription>
-              Consultants can approve a pericope for the next stage.
-            </FieldDescription>
-          </Field>
-          <Field className='flex-row items-center gap-2.5'>
-            <Checkbox defaultChecked />
-            <FieldLabel>Send a welcome message</FieldLabel>
+            <FieldDescription>{roleHelp[role]}</FieldDescription>
           </Field>
           <DialogFooter>
             <Button type='button' variant='ghost' onClick={() => setOpen(false)}>
@@ -121,87 +130,136 @@ function InviteDialog({ onInvite }: { onInvite: (person: Person) => void }) {
   );
 }
 
-export function TeamPanel() {
-  const [team, setTeam] = useState<Person[]>(people);
+export function TeamPanel({
+  team,
+  chapters,
+  onChange,
+  onShowChapters,
+}: {
+  team: Member[];
+  chapters: Chapter[];
+  onChange: (team: Member[]) => void;
+  onShowChapters: (member: Member) => void;
+}) {
+  const translators = team.filter(member => member.role === 'translator').length;
+
+  function workOf(member: Member): Chapter[] {
+    return openWork(member.initials, chapters);
+  }
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex items-center justify-between'>
-        <p className='text-body-sm text-fg-secondary'>{team.length} people on this project</p>
-        <InviteDialog onInvite={person => setTeam(previous => [...previous, person])} />
+      <div className='flex items-center justify-between gap-4'>
+        <p className='text-body-sm text-fg-secondary'>
+          {team.length} people · {translators} translators
+          {translators < 2 ? '. Assigning a chapter needs two.' : ''}
+        </p>
+        <InviteDialog onInvite={member => onChange([...team, member])} />
       </div>
-      <ul className='divide-y divide-border-subtle rounded-box border border-border-subtle bg-surface-highlight'>
-        {team.map(person => (
-          <li key={person.initials + person.name} className='flex items-center gap-4 px-4 py-3'>
-            <Avatar>
-              <AvatarFallback>{person.initials}</AvatarFallback>
-            </Avatar>
-            <div className='flex min-w-0 flex-1 flex-col'>
-              <span className='flex items-center gap-2 text-label'>
-                {person.name}
-                {person.initials === me ? <Badge>You</Badge> : null}
-              </span>
-              <span className='text-meta text-fg-secondary'>
-                {person.name.toLowerCase().replace(' ', '.')}@example.org
-              </span>
-            </div>
-            <Select
-              value={person.role}
-              onValueChange={value =>
-                setTeam(previous =>
-                  previous.map(item => (item === person ? { ...item, role: value as Role } : item))
-                )
-              }
-            >
-              <SelectTrigger aria-label={`Role for ${person.name}`} className='w-36' size='sm'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(roles) as Role[]).map(value => (
-                  <SelectItem key={value} value={value}>
-                    {roles[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <AlertDialog>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <AlertDialogTrigger asChild>
-                    <IconButton
-                      disabled={person.initials === me}
-                      label={`Remove ${person.name}`}
-                      size='sm'
-                    >
-                      <TrashIcon />
-                    </IconButton>
-                  </AlertDialogTrigger>
-                </TooltipTrigger>
-                <TooltipContent>Remove from project</TooltipContent>
-              </Tooltip>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Remove {person.name}?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Their takes stay on the project. They lose access right away.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep</AlertDialogCancel>
-                  <AlertDialogAction
-                    tone='danger'
-                    onClick={() => {
-                      setTeam(previous => previous.filter(item => item !== person));
-                      toast(`${person.name} was removed`);
-                    }}
-                  >
-                    Remove
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </li>
-        ))}
+      <ul className='divide-y divide-border-subtle rounded-card border border-border-subtle bg-surface-highlight'>
+        {team.map(member => {
+          const own = member.initials === me;
+          const work = workOf(member);
+          return (
+            <li key={member.initials + member.name} className='flex items-center gap-4 px-4 py-3'>
+              <Avatar>
+                <AvatarFallback>{member.initials}</AvatarFallback>
+              </Avatar>
+              <div className='flex min-w-0 flex-1 flex-col'>
+                <span className='flex items-center gap-2 text-label'>
+                  {member.name}
+                  {own ? <Badge>You</Badge> : null}
+                </span>
+                <span className='text-meta text-fg-secondary'>
+                  {work.length > 0
+                    ? `On ${work.length} ${work.length === 1 ? 'chapter' : 'chapters'}`
+                    : `${member.name.toLowerCase().replace(' ', '.')}@example.org`}
+                </span>
+              </div>
+              {own ? (
+                <span className='w-36 text-body-sm'>{roles[member.role]}</span>
+              ) : (
+                <Select
+                  value={member.role}
+                  onValueChange={value =>
+                    onChange(
+                      team.map(item => (item === member ? { ...item, role: value as Role } : item))
+                    )
+                  }
+                >
+                  <SelectTrigger aria-label={`Role for ${member.name}`} className='w-36' size='sm'>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(roles) as Role[]).map(value => (
+                      <SelectItem key={value} value={value}>
+                        {roles[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {own ? (
+                <span className='size-8' />
+              ) : (
+                <AlertDialog>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <AlertDialogTrigger asChild>
+                        <IconButton label={`Remove ${member.name}`} size='sm'>
+                          <TrashIcon />
+                        </IconButton>
+                      </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Remove from project</TooltipContent>
+                  </Tooltip>
+                  <AlertDialogContent>
+                    {work.length > 0 ? (
+                      <>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Reassign {firstName(member.initials)}’s chapters first
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {firstName(member.initials)} is drafting or checking {chapterList(work)}
+                            . Give those to someone else, then remove them.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Not now</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => onShowChapters(member)}>
+                            Show their chapters
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </>
+                    ) : (
+                      <>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Remove {member.name}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            They lose access to {project.name} right away.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep</AlertDialogCancel>
+                          <AlertDialogAction
+                            tone='danger'
+                            onClick={() => {
+                              onChange(team.filter(item => item !== member));
+                              toast(`${member.name} was removed`);
+                            }}
+                          >
+                            Remove
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </>
+                    )}
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

@@ -1,0 +1,90 @@
+---
+title: Note card
+description: One note on a passage, with who left it, what they said, and what to do about it.
+---
+
+import { NoteCardDemo } from './note-card.demo';
+
+<ComponentPreview>
+<Preview>
+  <NoteCardDemo />
+</Preview>
+<Code>
+
+```tsx file=./note-card.demo.tsx#region=NoteCardDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Floats beside the verse a note is about. Build it from the parts, in this order: header, the
+recording, a caption, the transcript and its translation, replies, actions, and the footer for
+stepping through notes. Leave out what a note doesn't have.
+
+Give the card an `aria-label` that names the note, so screen readers announce which one opened. When
+the card moves to the next note on its own, after Resolve for example, keep focus inside it.
+
+## Installation
+
+<InstallTabs item='note-card'>
+
+```tsx title="components/fluent/note-card.tsx" file=../../../../registry/web/ui/note-card.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  NoteCard,
+  NoteCardActions,
+  NoteCardFooter,
+  NoteCardHeader,
+  NoteCardTranscript,
+} from '@/components/fluent/note-card';
+
+<NoteCard aria-label={`${note.author}’s note`}>
+  <NoteCardHeader author={note.author} avatar={avatar} meta='V22 · 0:03–0:05' status='New' statusEmphasis />
+  <NoteCardTranscript lang={note.language}>{note.transcript}</NoteCardTranscript>
+  <NoteCardActions>
+    <Button size='sm' variant='outline'>Resolve</Button>
+  </NoteCardActions>
+  <NoteCardFooter onNext={next} onPrevious={previous} position='Note 1 of 6' />
+</NoteCard>
+```
+
+## Props
+
+### NoteCardHeader
+
+<PropsTable
+  data={[
+    { name: 'author', type: 'ReactNode', description: 'Who left the note.' },
+    { name: 'avatar', type: 'ReactNode' },
+    { name: 'status', type: 'ReactNode', description: 'A short state after the name, like "New".' },
+    {
+      name: 'statusEmphasis',
+      type: 'boolean',
+      default: 'false',
+      description: 'Draws the status in the accent color, for states that need attention.',
+    },
+    { name: 'meta', type: 'ReactNode', description: 'Where the note is, like "V22 · 0:03–0:05".' },
+    { name: 'onClose', type: '() => void', description: 'Shows a close button.' },
+    { name: 'closeLabel', type: 'string', default: '"Close"', description: 'Pass a translated one.' },
+  ]}
+/>
+
+### NoteCardFooter
+
+<PropsTable
+  data={[
+    { name: 'position', type: 'ReactNode', description: 'Which note this is, like "Note 1 of 6".' },
+    { name: 'onPrevious', type: '() => void', description: 'Leave out to disable the button.' },
+    { name: 'onNext', type: '() => void' },
+    { name: 'previousLabel', type: 'string', default: '"Previous note"' },
+    { name: 'nextLabel', type: 'string', default: '"Next note"' },
+  ]}
+/>

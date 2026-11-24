@@ -1,8 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as React from 'react';
 
 import { FluentScope } from '@/registry/web/lib/scope';
-import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
+import {
+  AppShell,
+  AppShellAside,
+  AppShellBody,
+  AppShellHeader,
+  AppShellMain,
+} from '@/registry/web/ui/app-shell';
 import {
   barHeight,
   Sidebar,
@@ -176,6 +183,71 @@ describe('AppShell on narrow screens', () => {
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: 'Revisión 6' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+function WithAside({ initial = true }: { initial?: boolean }) {
+  const [open, setOpen] = React.useState(initial);
+  return (
+    <AppShell>
+      <AppShellBody>
+        <AppShellMain>
+          <button type='button' onClick={() => setOpen(true)}>
+            Mateo 25:14–30
+          </button>
+        </AppShellMain>
+        <AppShellAside
+          closeLabel='Cerrar'
+          label='Pasaje seleccionado'
+          open={open}
+          onOpenChange={setOpen}
+        >
+          <p>Parábola de los talentos</p>
+        </AppShellAside>
+      </AppShellBody>
+    </AppShell>
+  );
+}
+
+describe('AppShellAside on wide screens', () => {
+  beforeEach(() => setWide(true));
+
+  it('sits beside the page as a named landmark, without trapping focus', async () => {
+    render(<WithAside />);
+    const aside = screen.getByRole('complementary', { name: 'Pasaje seleccionado' });
+    expect(aside).toHaveAttribute('data-state', 'open');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mateo 25:14–30' }));
+    expect(screen.getByRole('button', { name: 'Mateo 25:14–30' })).toHaveFocus();
+  });
+
+  it('closes from its button and from Escape', async () => {
+    render(<WithAside />);
+    const aside = document.querySelector('[data-slot=app-shell-aside]');
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(aside).toHaveAttribute('data-state', 'closed');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mateo 25:14–30' }));
+    expect(aside).toHaveAttribute('data-state', 'open');
+    screen.getByRole('button', { name: 'Cerrar' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(aside).toHaveAttribute('data-state', 'closed');
+  });
+});
+
+describe('AppShellAside on narrow screens', () => {
+  beforeEach(() => setWide(false));
+
+  it('opens as a sheet titled by its label, with one close button', async () => {
+    render(<WithAside initial={false} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mateo 25:14–30' }));
+    expect(screen.getByRole('dialog', { name: 'Pasaje seleccionado' })).toHaveTextContent(
+      'Parábola de los talentos'
+    );
+    expect(screen.getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

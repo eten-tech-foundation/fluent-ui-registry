@@ -1,9 +1,9 @@
 ---
 title: App shell
-description: 'The frame of an app screen: sidebar, top bar, and a page that scrolls on its own.'
+description: 'The frame of an app screen: sidebar, top bar, a page that scrolls on its own, and an aside for what is selected.'
 ---
 
-import { AppShellDemo } from './app-shell.demo';
+import { AppShellAsideDemo, AppShellDemo } from './app-shell.demo';
 
 <ComponentPreview>
 <Preview>
@@ -66,6 +66,39 @@ the desktop prototype.
 - `AppShellHeader`: the 48px top bar, with a `border-subtle` rule. It matches the height of
   `SidebarHeader`.
 - `AppShellMain`: the page, as the `<main>` landmark.
+- `AppShellAside`: a panel at the end of the page for whatever is selected. It goes in
+  `AppShellBody`, after `AppShellMain`.
+
+## Examples
+
+### Aside
+
+Use `AppShellAside` to show what's selected, like a passage, while the page stays in view. On wide
+screens it pushes the page over instead of covering it, so picking something else only updates the
+panel. It doesn't trap focus, and Escape or its close button closes it. On narrow screens it opens
+as a sheet from the end edge.
+
+<ComponentPreview>
+<Preview>
+  <AppShellAsideDemo />
+</Preview>
+<Code>
+
+```tsx file=./app-shell.demo.tsx#region=AppShellAsideDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+`label` heads the panel and names it for screen readers, like “Selected passage.” Keep it open
+while something is selected and close it when the selection clears. It's 22rem wide; set
+`--aside-width` on an ancestor to change that. The panel is a floating card on `surface-raised`,
+one step lighter than the cards on the page, with an outline and `shadow-floating`. Its contents
+scroll rather than shrink when the window is short.
+
+Use a [Sheet](/docs/components/overlays/sheet) instead for a side task, like editing a form, that
+should hold focus until it's done.
 
 ## Props
 
@@ -86,6 +119,30 @@ the desktop prototype.
       name: 'onCollapsedChange',
       type: '(collapsed: boolean) => void',
       description: 'On AppShell. Called when the trigger hides or shows the sidebar.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      required: true,
+      description: 'On AppShellAside. Whether the panel shows.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      required: true,
+      description: 'On AppShellAside. Called with false from the close button, Escape, or the sheet.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'On AppShellAside. Heads the panel and names it for screen readers.',
+    },
+    {
+      name: 'closeLabel',
+      type: 'string',
+      required: true,
+      description: 'On AppShellAside. Names the close button.',
     },
   ]}
 />

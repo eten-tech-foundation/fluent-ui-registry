@@ -10,7 +10,7 @@ export interface TypeRole {
 /** Each type role rendered in its own face and size. */
 export function TypeSpecimen({ roles }: { roles: TypeRole[] }) {
   return (
-    <div className='not-prose my-6 divide-y divide-border-subtle overflow-hidden rounded-box border border-border-subtle bg-surface-highlight'>
+    <div className='not-prose my-6 divide-y divide-border-subtle overflow-hidden rounded-card border border-border-subtle bg-surface-highlight'>
       {roles.map(role => (
         <div key={role.utility} className='grid gap-2 p-4 sm:grid-cols-[11rem_1fr] sm:gap-6'>
           <div className='flex flex-col gap-0.5'>

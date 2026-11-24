@@ -1,0 +1,128 @@
+---
+title: Verse text
+description: Scripture set for reading, with verse numbers and marks on the phrases comments and notes are about.
+---
+
+import { VerseFollowDemo, VerseNotesDemo, VerseTextDemo } from './verse-text.demo';
+
+<ComponentPreview>
+<Preview>
+  <VerseTextDemo />
+</Preview>
+<Code>
+
+```tsx file=./verse-text.demo.tsx#region=VerseTextDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Set in the reading style, large with room between lines, so a facilitator can read it aloud.
+`VerseMark` picks out a phrase that someone's comment or note is about. It stays inline, so a long
+phrase wraps with the text.
+
+Reviews are other people's voices, so set them in [accent mode](/docs/theming/color-modes), as
+Fluent Mobile's peer check does. The marks follow the mode: in accent an open comment is navy and
+the selected one is bone.
+
+| Mark          | Means                                                 |
+| ------------- | ----------------------------------------------------- |
+| Sunken fill   | An open comment.                                      |
+| Accent fill   | Its comment is open or playing.                       |
+| Yellow line   | A comment on it is being recorded (`accent-comment`). |
+| Quiet outline | Every comment on it is handled.                       |
+
+When two marks touch, set `joinEnd` on the first and `joinStart` on the second. The sides that meet
+square off and the fills meet at the text, so the phrase reads as one band, and each part still
+closes where a line wraps.
+
+### Translation notes
+
+Set `kind="note"` for a translation note. Notes are outlined, like the note words in Fluent
+Mobile's script, and pick up a light fill inside when `count` is above 1.
+
+<ComponentPreview>
+<Preview>
+  <VerseNotesDemo />
+</Preview>
+<Code>
+
+```tsx file=./verse-text.demo.tsx#region=VerseNotesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Set `lang` on `VerseText` to the text's language, so screen readers pronounce it and the browser
+hyphenates and breaks it right.
+
+## Installation
+
+<InstallTabs item='verse-text'>
+
+```tsx title="components/fluent/verse-text.tsx" file=../../../../registry/web/ui/verse-text.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Verse, VerseMark, VerseText } from '@/components/fluent/verse-text';
+
+<VerseText lang='es'>
+  <Verse number={23}>
+    Luego tomó la copa, <VerseMark onSelect={() => open(note)}>dio gracias</VerseMark> y se la dio.
+  </Verse>
+</VerseText>
+```
+
+## Examples
+
+### Following playback
+
+While a take plays, dim the verses it isn't on so the eye follows the voice. Here a reviewer is
+recording a comment on the playing verse.
+
+<ComponentPreview>
+<Preview>
+  <VerseFollowDemo />
+</Preview>
+<Code>
+
+```tsx file=./verse-text.demo.tsx#region=VerseFollowDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+### Verse
+
+<PropsTable
+  data={[
+    { name: 'number', type: 'number | string', description: 'The verse number, set small before the text.' },
+    { name: 'dimmed', type: 'boolean', default: 'false', description: 'Fades it back, like verses not playing.' },
+  ]}
+/>
+
+### VerseMark
+
+<PropsTable
+  data={[
+    { name: 'kind', type: "'comment' | 'note'", default: "'comment'", description: 'A filled reviewer comment, or an outlined translation note.' },
+    { name: 'onSelect', type: '() => void', description: 'Makes the phrase a button that opens its comment or note.' },
+    { name: 'count', type: 'number', default: '1', description: 'Open notes on the phrase. Above 1 fills a note lightly.' },
+    { name: 'selected', type: 'boolean', default: 'false', description: 'Its comment or note is open.' },
+    { name: 'resolved', type: 'boolean', default: 'false', description: 'Every comment or note on it is handled.' },
+    { name: 'playing', type: 'boolean', default: 'false', description: 'Its comment or note is playing. Looks selected.' },
+    { name: 'recording', type: 'boolean', default: 'false', description: 'A comment on it is being recorded.' },
+    { name: 'joinStart', type: 'boolean', default: 'false', description: 'Touches the mark before it.' },
+    { name: 'joinEnd', type: 'boolean', default: 'false', description: 'Touches the mark after it.' },
+  ]}
+/>

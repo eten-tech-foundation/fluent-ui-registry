@@ -21,7 +21,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
   return (
     <Comp
       className={cn(
-        'flex flex-col rounded-box border border-border-subtle bg-surface-highlight text-start text-fg-primary',
+        'flex flex-col rounded-card border border-border-subtle bg-surface-highlight text-start text-fg-primary',
         interactive &&
           'relative cursor-pointer transition-colors duration-release ease-standard outline-none hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default has-focus-visible:ring-2 has-focus-visible:ring-tone-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-bg-default',
         className

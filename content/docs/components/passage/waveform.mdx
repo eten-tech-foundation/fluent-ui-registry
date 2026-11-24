@@ -1,0 +1,153 @@
+---
+title: Waveform
+description: A recording's shape, with a playhead you can drag and marks for verses and notes.
+---
+
+import { WaveformDemo, WaveformRecordingDemo, WaveformRegionsDemo } from './waveform.demo';
+
+<ComponentPreview>
+<Preview>
+  <WaveformDemo />
+</Preview>
+<Code>
+
+```tsx file=./waveform.demo.tsx#region=WaveformDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+The waveform is a slider. Click or drag to move through it, or focus it and use the arrow keys to
+step 5 seconds, and Home and End for the ends. It only draws: pass the position from your audio
+element and update it in `onSeek`.
+
+It's drawn like Fluent Mobile's player: 2px rounded bars, dark where they've played and quiet where
+they haven't, so the edge between them shows where playback is. Verse chips sit under the bars and
+darken once playback reaches them.
+
+In right-to-left pages the waveform runs right to left, like the verses beside it, and the arrow
+keys follow.
+
+## Installation
+
+<InstallTabs item='waveform'>
+
+```tsx title="components/fluent/waveform.tsx" file=../../../../registry/web/ui/waveform.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Waveform, WaveformRegion } from '@/components/fluent/waveform';
+
+<Waveform
+  bars={take.bars}
+  duration={take.duration}
+  label='Audio draft 2'
+  onSeek={at => (audio.currentTime = at)}
+  position={currentTime}
+/>
+```
+
+`bars` are amplitudes from 0 to 1, one per bar. Around 100 to 140 suits a full-width take. Work
+them out once when the recording is saved, not on every render.
+
+## Examples
+
+### Comments on the audio
+
+`WaveformRegion` lifts the stretch a comment covers behind the bars, with a bracket above it that
+starts at the reviewer's avatar and runs to the end of the stretch, as in Fluent Mobile's peer
+check. Regions are buttons beside the slider, not inside it, so each one is its own tab stop.
+
+When comments overlap, give each its own `lane`, counting up from the bars, and set `lanes` on the
+`Waveform` to the number of lanes so it leaves room above. The selected region is outlined in the
+ink and drawn over the others. Its `action` sits on its bottom edge, like a play button for that
+comment.
+
+Reviews are set in [accent mode](/docs/theming/color-modes), like the demo.
+
+<ComponentPreview>
+<Preview>
+  <WaveformRegionsDemo />
+</Preview>
+<Code>
+
+```tsx file=./waveform.demo.tsx#region=WaveformRegionsDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Recording a comment
+
+While a comment is recorded over a stretch, set `recording` on its region. It's outlined in the
+comment yellow, like the words it's about in [Verse text](/docs/components/passage/verse-text).
+
+<ComponentPreview>
+<Preview>
+  <WaveformRecordingDemo />
+</Preview>
+<Code>
+
+```tsx file=./waveform.demo.tsx#region=WaveformRecordingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Just the bars
+
+`WaveformBars` draws the bars alone, for a small clip or your own layout. [Audio clip](/docs/components/passage/audio-clip)
+uses it.
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'bars', type: 'number[]', description: 'Amplitudes, 0–1, one per bar.' },
+    { name: 'duration', type: 'number', description: 'Length of the audio, in seconds.' },
+    { name: 'position', type: 'number', description: 'Where playback is, in seconds.' },
+    { name: 'label', type: 'string', description: 'The slider’s name for screen readers.' },
+    {
+      name: 'onSeek',
+      type: '(position: number) => void',
+      description: 'Called with the new position on a click, drag, or arrow key. Leave out for a waveform you can’t seek.',
+    },
+    {
+      name: 'valueText',
+      type: '(position: number, duration: number) => string',
+      default: '"0:12 of 0:33"',
+      description: 'What screen readers hear for the position. Pass a translated one.',
+    },
+    {
+      name: 'marks',
+      type: '{ at: number; label: string }[]',
+      description: 'Chips under the bars, like where each verse starts. Keep labels to three characters.',
+    },
+    { name: 'highlight', type: '[number, number]', description: 'A stretch to color, in seconds.' },
+    { name: 'lanes', type: 'number', default: '0', description: 'Rows of room above the bars for region brackets.' },
+  ]}
+/>
+
+### WaveformRegion
+
+<PropsTable
+  data={[
+    { name: 'start', type: 'number', description: 'Where the stretch starts, in seconds.' },
+    { name: 'end', type: 'number', description: 'Where it ends.' },
+    { name: 'label', type: 'string', description: 'The button’s name, like "Marta’s comment on verse 22".' },
+    { name: 'selected', type: 'boolean', description: 'Its comment is open. Outlined in the ink.' },
+    { name: 'resolved', type: 'boolean', description: 'Its comment is handled. Dashed and unfilled.' },
+    { name: 'recording', type: 'boolean', description: 'A comment is being recorded over it. Outlined in yellow.' },
+    { name: 'lane', type: 'number', default: '0', description: 'The bracket row above the bars, counting up from 0.' },
+    { name: 'badge', type: 'ReactNode', description: 'Starts the bracket, like the reviewer’s avatar.' },
+    { name: 'action', type: 'ReactNode', description: 'Centered on the bottom edge, like a play button.' },
+  ]}
+/>

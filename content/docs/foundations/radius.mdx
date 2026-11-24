@@ -1,9 +1,11 @@
 ---
 title: Radius
-description: Pills for actions, boxes for content, chips for small labels.
+description: Pills for actions, boxes for content, chips for small labels. Bigger boxes round more.
 ---
 
-Fluent has three shapes, and each one says what kind of thing you're looking at.
+Fluent has three shapes, and each one says what kind of thing you're looking at: a pill is an
+action, a box holds content, and a chip is a small label. Boxes round more as they get bigger, so a
+row in a list and a dialog don't share one corner.
 
 <div className='not-prose my-6 grid gap-4 sm:grid-cols-3'>
   <div className='flex flex-col items-start gap-2'>
@@ -14,26 +16,57 @@ Fluent has three shapes, and each one says what kind of thing you're looking at.
     </span>
   </div>
   <div className='flex flex-col items-start gap-2'>
-    <div className='h-20 w-32 rounded-box border border-border-subtle bg-surface-highlight' />
+    <div className='h-6 w-16 rounded-chip bg-surface-sunken' />
+    <code className='font-meta text-meta'>rounded-chip</code>
+    <span className='text-body-sm text-fg-secondary'>4px. Badges, tooltips, kbd hints.</span>
+  </div>
+</div>
+
+## Boxes by size
+
+<div className='not-prose my-6 grid gap-4 sm:grid-cols-3'>
+  <div className='flex flex-col items-start gap-2'>
+    <div className='h-12 w-32 rounded-box border border-border-subtle bg-surface-highlight' />
     <code className='font-meta text-meta'>rounded-box</code>
     <span className='text-body-sm text-fg-secondary'>
-      8px. Cards, panels, menus, dialogs, previews.
+      8px. Small boxes: rows, fields, wells, toasts, button groups.
     </span>
   </div>
   <div className='flex flex-col items-start gap-2'>
-    <div className='h-6 w-16 rounded-chip bg-surface-sunken' />
-    <code className='font-meta text-meta'>rounded-chip</code>
-    <span className='text-body-sm text-fg-secondary'>4px. Badges, kbd hints, small tags.</span>
+    <div className='h-24 w-40 rounded-card border border-border-subtle bg-surface-highlight' />
+    <code className='font-meta text-meta'>rounded-card</code>
+    <span className='text-body-sm text-fg-secondary'>16px. Cards, note cards, menus.</span>
   </div>
+  <div className='flex flex-col items-start gap-2'>
+    <div className='h-32 w-48 rounded-panel border border-border-subtle bg-surface-highlight' />
+    <code className='font-meta text-meta'>rounded-panel</code>
+    <span className='text-body-sm text-fg-secondary'>
+      24px. The biggest floating surfaces: dialogs and the app shell aside.
+    </span>
+  </div>
+</div>
+
+## Covers
+
+A [cover](/docs/components/data-display/cover) is a box at any size, from a small tile to the
+picture beside a passage, so `rounded-cover` scales with it: 8% of its width, never less than
+`rounded-box` or more than `rounded-card`. Use it only on square art.
+
+<div className='not-prose my-6 flex items-end gap-6'>
+  <div className='size-16 rounded-cover bg-surface-inverse' />
+  <div className='size-32 rounded-cover bg-surface-inverse' />
+  <div className='size-56 rounded-cover bg-surface-inverse' />
 </div>
 
 ## Nesting
 
 When a box sits inside a box, the inner radius is the outer radius minus the padding between them.
-For an 8px box with 4px padding, the inner element uses 4px (`rounded-chip`).
+For an 8px box with 4px padding, the inner element uses 4px (`rounded-chip`); for a 24px panel with
+8px padding, it uses 16px (`rounded-card`).
 
 ## Retuning
 
-`rounded-box` reads `--brand-radius` and `rounded-control` reads `--brand-radius-control`. A
-[retune](/docs/theming/retune) can make boxes squarer or controls less round without touching a
-component.
+`rounded-box` reads `--brand-radius`, `rounded-card` reads `--brand-radius-card`, `rounded-panel`
+reads `--brand-radius-panel`, and `rounded-control` reads `--brand-radius-control`. Covers follow
+the box and card values. A [retune](/docs/theming/retune) can make boxes squarer or controls less
+round without touching a component.

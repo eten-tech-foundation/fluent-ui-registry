@@ -65,7 +65,7 @@ export function Preview({
   return (
     <div
       className={cn(
-        'mt-2 flex min-h-[200px] items-center justify-center overflow-hidden rounded-box border border-border-subtle bg-bg-default text-fg-primary',
+        'mt-2 flex min-h-[200px] items-center justify-center overflow-hidden rounded-card border border-border-subtle bg-bg-default text-fg-primary',
         densityPadding[density],
         className
       )}

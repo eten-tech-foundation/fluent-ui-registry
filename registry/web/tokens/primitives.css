@@ -7,6 +7,7 @@
     --white: oklch(1 0 0);
     --black: oklch(0 0 0);
 
+    --bone-25: oklch(0.9755 0.0045 106.55);
     --bone-50: oklch(0.9505 0.008 106.55);
     --bone-100: oklch(0.9205 0.0108 100.83);
     --bone-200: oklch(0.8595 0.0096 100.01);
@@ -45,6 +46,9 @@
     --cat-blue: var(--blue-700);
     --cat-purple: oklch(0.56 0.21 300);
     --cat-pink: oklch(0.66 0.2 350);
+
+    /* Mobile's comment yellow (yellow 400). Warmer than the yellow hue, lighter than amber. */
+    --comment-yellow: oklch(0.8464 0.1693 84.9);
 
     /* Fixed alpha steps for color-mix washes. Never write an ad-hoc percentage. */
     --alpha-4: 4%;

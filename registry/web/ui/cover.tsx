@@ -209,7 +209,7 @@ const Face = React.forwardRef<
   return (
     <span
       className={cn(
-        '@container relative block aspect-square overflow-hidden rounded-box text-fg-primary',
+        '@container relative block aspect-square overflow-hidden rounded-cover text-fg-primary',
         className
       )}
       data-mode='canvas'
@@ -293,7 +293,10 @@ export interface PassageCoverProps
   title?: React.ReactNode;
   /** A status line under the title, like "Drafting · 5 of 11 verses". */
   meta?: React.ReactNode;
-  /** Render the child element, like a router link or a button, as the tile. */
+  /**
+   * Render the child element, like a router link or a button, as the tile. A button with
+   * `aria-pressed` rings the cover while it's the one selected.
+   */
   asChild?: boolean;
 }
 
@@ -322,7 +325,7 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
     return (
       <Comp
         className={cn(
-          'group flex flex-col gap-1 rounded-box text-start outline-none',
+          'group flex flex-col gap-1 rounded-card text-start outline-none',
           asChild &&
             'cursor-pointer focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default',
           className
@@ -336,7 +339,7 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
           badge={badge}
           className={cn(
             asChild &&
-              'transition-[translate,box-shadow] duration-release ease-standard group-hover:-translate-y-0.5 group-hover:shadow-floating group-focus-visible:-translate-y-0.5 group-focus-visible:shadow-floating'
+              'ring-offset-2 ring-offset-bg-default transition-[translate,box-shadow] duration-release ease-standard group-hover:-translate-y-0.5 group-hover:shadow-floating group-focus-visible:-translate-y-0.5 group-focus-visible:shadow-floating group-aria-pressed:ring-2 group-aria-pressed:ring-tone-ink'
           )}
           coverStyle={coverStyle}
           eyebrow={eyebrow}

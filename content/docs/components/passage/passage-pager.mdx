@@ -1,0 +1,74 @@
+---
+title: Passage pager
+description: Steps to the passage before or after, and says where this one sits in the book.
+---
+
+import { PassagePagerDemo } from './passage-pager.demo';
+
+<ComponentPreview>
+<Preview>
+  <PassagePagerDemo />
+</Preview>
+<Code>
+
+```tsx file=./passage-pager.demo.tsx#region=PassagePagerDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Sits at the end of the top bar on a passage screen. The buttons show the neighboring references and
+are named with their titles, so a screen reader hears "Next: Jesus Predicts Peter's Denial". On the
+first or last passage, leave out `previous` or `next` and that button turns off.
+
+References always read left to right, even on right-to-left pages, so "14:26–31" never turns into
+"31–14:26".
+
+## Installation
+
+<InstallTabs item='passage-pager'>
+
+```tsx title="components/fluent/passage-pager.tsx" file=../../../../registry/web/ui/passage-pager.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { PassagePager } from '@/components/fluent/passage-pager';
+
+<PassagePager
+  next='14:26–31'
+  nextLabel='Next: Jesus Predicts Peter’s Denial'
+  onNext={goNext}
+  onPrevious={goPrevious}
+  position={6}
+  positionLabel='Passage 6 of 11'
+  previous='14:17–21'
+  previousLabel='Previous: Jesus Foretells His Betrayal'
+  total={11}
+/>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'position', type: 'number', description: 'This passage’s place in the book, from 1.' },
+    { name: 'total', type: 'number' },
+    { name: 'previous', type: 'string', description: 'The previous reference. Leave out on the first.' },
+    { name: 'next', type: 'string', description: 'The next reference. Leave out on the last.' },
+    { name: 'onPrevious', type: '() => void' },
+    { name: 'onNext', type: '() => void' },
+    { name: 'previousLabel', type: 'string', description: 'The button’s name, with the passage title.' },
+    { name: 'nextLabel', type: 'string' },
+    {
+      name: 'positionLabel',
+      type: 'string',
+      description: 'Read in place of "6 / 11", like "Passage 6 of 11".',
+    },
+  ]}
+/>

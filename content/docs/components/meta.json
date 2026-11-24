@@ -1,5 +1,14 @@
 {
   "title": "Components",
   "defaultOpen": true,
-  "pages": ["actions", "forms", "navigation", "overlays", "feedback", "data-display", "layout"]
+  "pages": [
+    "actions",
+    "forms",
+    "navigation",
+    "overlays",
+    "feedback",
+    "data-display",
+    "passage",
+    "layout"
+  ]
 }

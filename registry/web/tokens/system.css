@@ -12,10 +12,10 @@
  * Below the roles: elevation and tones. Category hues and workflow stages sit with the brand values,
  * because they hold in every mode.
  *
- * Modes
- *   Hardware  default light chrome           :root, [data-mode='hardware']
- *   Canvas    dark reading and recording     [data-mode='canvas'], or .dark on a scope with no mode
- *   Accent    blue overlays (notes, callouts) [data-mode='accent']
+ * Modes say whose work is on screen, and a screen usually combines two of them.
+ *   Hardware  the device: chrome, controls     :root, [data-mode='hardware']
+ *   Canvas    your own draft: listen, record   [data-mode='canvas'], or .dark on a scope with no mode
+ *   Accent    other voices: notes, review      [data-mode='accent']
  *
  * Roles that read another variable (brand picks, record, shadows, tints) are re-declared on every
  * scope element, because a custom property computed at :root would not see a nested scope's values.
@@ -46,6 +46,9 @@
     --sys-cat-purple: var(--cat-purple);
     --sys-cat-pink: var(--cat-pink);
 
+    /* A comment being recorded, over the words and the stretch of audio it covers. */
+    --sys-accent-comment: var(--comment-yellow);
+
     /* Workflow stages are mobile's stage colors, as category hues. They hold in every mode. */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
@@ -61,6 +64,7 @@
     --sys-bg-default: var(--bone-50);
     --sys-surface-default: var(--bone-100);
     --sys-surface-highlight: var(--bone-50);
+    --sys-surface-raised: var(--bone-25);
     --sys-surface-sunken: var(--bone-200);
     --sys-surface-inverse: var(--bone-900);
     --sys-surface-inverse-muted: var(--bone-700);
@@ -72,6 +76,7 @@
     --sys-border-shadow: var(--bone-400);
     --sys-border-rim: var(--bone-400);
     --record-weight: var(--alpha-100);
+    --tactile-flat: initial;
   }
 
   [data-theme],
@@ -86,6 +91,7 @@
     --sys-bg-default: var(--black);
     --sys-surface-default: var(--bone-900);
     --sys-surface-highlight: var(--bone-800);
+    --sys-surface-raised: var(--bone-800);
     --sys-surface-sunken: var(--bone-950);
     --sys-surface-inverse: var(--bone-100);
     --sys-surface-inverse-muted: var(--bone-600);
@@ -99,6 +105,7 @@
     --sys-accent-primary: var(--brand-primary);
     --sys-fg-on-accent: var(--brand-primary-fg);
     --record-weight: var(--alpha-82);
+    --tactile-flat: 0 0 #0000;
   }
 
   .dark [data-theme]:not([data-mode]),
@@ -113,6 +120,7 @@
     --sys-bg-default: var(--blue-700);
     --sys-surface-default: var(--blue-800);
     --sys-surface-highlight: var(--blue-700);
+    --sys-surface-raised: var(--blue-700);
     --sys-surface-sunken: var(--blue-900);
     --sys-surface-inverse: var(--bone-100);
     --sys-surface-inverse-muted: var(--blue-400);
@@ -126,6 +134,7 @@
     --sys-accent-primary: var(--bone-100);
     --sys-fg-on-accent: var(--blue-800);
     --record-weight: var(--alpha-48);
+    --tactile-flat: 0 0 #0000;
   }
 
   /* Derived roles: the clear wash, the subtle line, record, and shadows. */
@@ -165,6 +174,14 @@
       inset 1px 1px 1px var(--sys-border-highlight), inset -1px -1px 1px var(--sys-border-shadow),
       inset 3px 3px 10px var(--sys-shadow-dish), inset -3px -3px 10px var(--sys-border-highlight);
     --sys-elevation-floating: 0 4px 20px var(--sys-shadow-float);
+
+    /*
+     * Tactile controls are raised and rimmed on hardware. Canvas and accent set --tactile-flat to an
+     * empty shadow, so the same control goes flat there, as mobile's flat round button does.
+     */
+    --sys-elevation-tactile: var(--tactile-flat, var(--sys-elevation-soft));
+    --sys-elevation-tactile-pressed: var(--tactile-flat, var(--sys-elevation-inset));
+    --sys-elevation-tactile-rim: var(--tactile-flat, inset 0 0 0 1px var(--sys-border-rim));
   }
 
   /*

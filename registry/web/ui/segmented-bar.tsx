@@ -1,18 +1,10 @@
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import type { Stage } from '@/registry/web/lib/workflow';
+import { type Stage, stageFill } from '@/registry/web/lib/workflow';
+import { StageDot } from '@/registry/web/ui/stage-label';
 
 export type { Stage };
-
-const stageFill: Record<Stage, string> = {
-  'not-started': 'bg-stage-not-started',
-  drafting: 'bg-stage-drafting',
-  peer: 'bg-stage-peer',
-  community: 'bg-stage-community',
-  advanced: 'bg-stage-advanced',
-  complete: 'bg-stage-complete',
-};
 
 export interface Segment {
   stage: Stage;
@@ -81,7 +73,7 @@ export const SegmentedBarLegend = React.forwardRef<
     >
       {segments.map(segment => (
         <li key={segment.stage} className='inline-flex items-center gap-1.5'>
-          <span aria-hidden className={cn('size-2 rounded-full', stageFill[segment.stage])} />
+          <StageDot stage={segment.stage} />
           {segment.label}
           <span className='text-meta text-fg-primary'>{segment.value}</span>
         </li>

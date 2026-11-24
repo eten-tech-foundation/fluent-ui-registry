@@ -53,6 +53,10 @@ import { Button } from '@/components/fluent/button';
 
 Use `solid` for the main action, `outline` for the alternatives next to it, `soft` for actions
 that should stand out without competing, and `ghost` for actions in toolbars and dense rows.
+`tactile` is Fluent Mobile's round button: a raised face in a thin rim that sinks when pressed. Use
+it for playback and other hardware-like controls, and set `data-state="on"` to hold it down while
+it's on, like a key that stays pressed while audio plays. Inside canvas and accent it goes flat, with
+no rim or shadow, like mobile's flat round button. See [color modes](/docs/theming/color-modes).
 
 <ComponentPreview>
 <Preview>
@@ -137,7 +141,7 @@ A `tone` recolors any variant. Use `danger` for destructive actions only.
   data={[
     {
       name: 'variant',
-      type: "'solid' | 'soft' | 'outline' | 'ghost'",
+      type: "'solid' | 'soft' | 'outline' | 'ghost' | 'tactile'",
       default: "'solid'",
       description: 'Visual weight.',
     },

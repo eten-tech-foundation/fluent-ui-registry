@@ -14,6 +14,7 @@
 
   --color-surface-default: var(--sys-surface-default);
   --color-surface-highlight: var(--sys-surface-highlight);
+  --color-surface-raised: var(--sys-surface-raised);
   --color-surface-sunken: var(--sys-surface-sunken);
   --color-surface-inverse: var(--sys-surface-inverse);
   --color-surface-inverse-muted: var(--sys-surface-inverse-muted);
@@ -36,6 +37,7 @@
 
   --color-accent-primary: var(--sys-accent-primary);
   --color-accent-record: var(--sys-accent-record);
+  --color-accent-comment: var(--sys-accent-comment);
 
   --color-tone: var(--tone-solid);
   --color-tone-fg: var(--tone-fg);
@@ -57,11 +59,17 @@
   --radius-box: var(--brand-radius);
   --radius-control: var(--brand-radius-control);
   --radius-chip: var(--radius-scale-xs);
+  --radius-card: var(--brand-radius-card);
+  --radius-panel: var(--brand-radius-panel);
+  --radius-cover: clamp(var(--radius-box), 8%, var(--radius-card));
 
   --shadow-raised: var(--sys-elevation-raised);
   --shadow-inset: var(--sys-elevation-inset);
   --shadow-soft: var(--sys-elevation-soft);
   --shadow-floating: var(--sys-elevation-floating);
+  --shadow-tactile: var(--sys-elevation-tactile);
+  --shadow-tactile-pressed: var(--sys-elevation-tactile-pressed);
+  --shadow-tactile-rim: var(--sys-elevation-tactile-rim);
 
   --text-display: 2.125rem;
   --text-display--line-height: 1.1;

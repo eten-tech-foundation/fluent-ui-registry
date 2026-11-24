@@ -97,7 +97,7 @@ Entries group by month. Each line names the registry item that changed.
   work, fills by verses while drafting and a third per advanced check, and becomes a check when
   done. It draws in the current text color. `cover` brings mobile's book and passage covers: the
   same generated art, from `cover-art`, growing bluer with progress, always canvas, with the ring as
-  a badge. The example's pericope grid and sidebar books use both.
+  a badge. The project example's passage covers use both.
 - `stage-ring`: segments animate as they fill, each a little after the one before, and the check
   pops in when the last stage is done. Uses `motion`; reduced motion turns it off.
 - `cover-shader` and `cover`: covers paint with a mesh gradient shader from Paper Shaders, seeded
@@ -110,3 +110,64 @@ Entries group by month. Each line names the registry item that changed.
 - `stage-ring`: the step to done stays visible. The last segment finishes filling, then the ring
   turns into a check. Segments fill in turn only as a ring first appears; later changes animate at
   once.
+- Passage, in beta: `waveform`, `audio-clip`, `verse-text`, `note-card`, and `passage-pager`, for
+  reviewing a recorded passage. The waveform is a slider with verse marks and boxes for the
+  stretches notes are about. Verse text shades the phrases notes are about. The note card holds one
+  note, its recording, and what to do about it. A second example, `/examples/passage`, builds the
+  community review screen from them.
+- `button` and `icon-button`: a `tactile` variant, Fluent Mobile's round button. A raised face in a
+  thin rim sinks when pressed, and `data-state="on"` holds it down.
+- Passage components follow Fluent Mobile's player more closely. `verse-text` outlines noted phrases
+  in the accent color, fills the open one, and joins touching marks with `joinStart` and `joinEnd`.
+  `waveform` draws 2px rounded bars, quiet until played, with verse chips under them and no playhead
+  line; `showPlayhead` is gone. `audio-clip` uses a tactile button. `note-card` sets its status,
+  caption, and position in mixed-case meta, and verse numbers use the display face.
+- Modes say whose work is on screen: hardware for the device, canvas for your own draft, accent for
+  other people's voices. The color modes page explains it with Fluent Mobile's peer check, and the
+  passage example sets its waveform strip in accent and keeps the rest in hardware.
+- `button` and `icon-button`: `tactile` goes flat inside canvas and accent, like mobile's flat round
+  button. New `shadow-tactile`, `shadow-tactile-pressed`, and `shadow-tactile-rim` carry the switch.
+- A new role, `accent-comment`, mobile's comment yellow, for a comment while it is being recorded.
+- `verse-text`: `VerseMark` takes `kind`. Comments, the default, are filled, as in mobile's peer
+  check: navy when open and bone when selected in accent. Notes keep the outline. `recording`
+  outlines a mark in the comment yellow, and playing now looks selected instead of amber.
+- `waveform`: regions are lighter blocks behind the bars with a bracket above that starts at the
+  badge. `lane` takes any row, `lanes` on `Waveform` leaves room for them, and `action` puts a
+  button on the selected region's bottom edge. `recording` outlines a region in the comment yellow.
+- `audio-clip`: `variant="bubble"`, a sunken pill with play at its end, and `selected` to outline it.
+- The book example, `/examples/project`, follows Fluent's project flow: a projects list, then a
+  project with an overview and a tab per book. The overview shows where the work is, what needs the
+  manager, a row of chapter columns per book, and the team's week. A book tab picks chapters from
+  their columns and shows their passages as covers, as on mobile. Each chapter carries one status,
+  a drafter, and a peer checker. Assigning follows Fluent's rules, stages advance only from the
+  editor, and export is USFM by book.
+- Data display, in beta: `stage-columns` and `stage-label`. Stage columns draw a column per chapter,
+  as tall as its passage count and stacked by stage, as one image with a summary label.
+  `StageColumnPicker` makes them a multi-select listbox with mouse and keyboard ranges, and pages a
+  long book in even parts. `stage-label` is a stage's color as a dot, alone or beside its name. The
+  project example's chapter columns and statuses use both.
+- `workflow`: `stageFill` gives each stage's background utility. `segmented-bar` uses it, with no
+  change to its API.
+- `segmented-bar`: the legend draws its dots with `StageDot`, so it now depends on `stage-label`.
+  Its page says when to use the bar (totals, people, lists of projects) and when to use stage
+  columns (one book).
+- `app-shell`: `AppShellAside`, a panel at the end of the page for whatever is selected. On wide
+  screens it pushes the page over instead of covering it and doesn't trap focus, so picking
+  something else just updates it. On narrow screens it opens as a sheet. `AppShellBody` is now a
+  grid, with the top bar across it and the page and aside below; pages without an aside look the
+  same. On wide screens the panel is a floating card on `surface-raised` with an outline, its
+  shadow isn't cut off, and its contents scroll rather than shrink in a short window.
+- Radius: boxes round more as they get bigger. New roles `rounded-card` (16px, from
+  `--brand-radius-card`) for cards, note cards, menus, and select lists, and `rounded-panel` (24px,
+  from `--brand-radius-panel`) for dialogs and the app shell aside. `rounded-cover` is 8% of a
+  cover's width, between `rounded-box` and `rounded-card`, so a small tile and a large cover both
+  look right. `rounded-box` stays 8px for rows, fields, wells, and toasts. `cn` merges the new
+  roles.
+- Tokens: a web role, `surface-raised` (`bg-surface-raised`), for a card that floats over a page of
+  `surface-highlight` cards. In hardware it's a new primitive, `bone-25`, between white and
+  bone-50; in canvas and accent it matches `surface-highlight`, which has no lighter step that
+  keeps text at AA.
+- `cover`: a `PassageCover` tile that's a button with `aria-pressed` rings its cover, for the
+  passage that's selected. The book example's tab uses it with `AppShellAside`: picking a passage
+  cover opens the passage beside the page, with its recording, a way into it, and its chapter's
+  people. Picking another cover swaps it in place.

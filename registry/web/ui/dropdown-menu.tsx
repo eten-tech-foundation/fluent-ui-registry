@@ -33,7 +33,7 @@ export const DropdownMenuContent = React.forwardRef<
       <DropdownMenuPrimitive.Content
         align={align}
         className={cn(
-          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop-in overflow-y-auto rounded-box bg-surface-highlight p-1 shadow-floating data-[state=closed]:animate-pop-out',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop-in overflow-y-auto rounded-card bg-surface-highlight p-1 shadow-floating data-[state=closed]:animate-pop-out',
           className
         )}
         data-slot='dropdown-menu-content'

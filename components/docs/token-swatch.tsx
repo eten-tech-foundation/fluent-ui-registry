@@ -46,7 +46,7 @@ export function RampStrip({ name, steps }: { name: string; steps: (number | stri
   return (
     <div className='not-prose my-3'>
       <p className='mb-1.5 text-overline text-fg-secondary'>{name}</p>
-      <div className='flex overflow-hidden rounded-box border border-border-subtle'>
+      <div className='flex overflow-hidden rounded-card border border-border-subtle'>
         {steps.map(step => (
           <div key={step} className='flex flex-1 flex-col'>
             <span className='h-12' style={{ background: `var(--${name}-${step})` }} />

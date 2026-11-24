@@ -75,6 +75,7 @@ const mobileRoles: Record<string, Partial<Record<Mode, string>>> = {
     hardware: 'var(--bone-400)',
     accent: 'var(--blue-400)',
   },
+  '--sys-accent-comment': { canvas: '#ffc21a', hardware: '#ffc21a', accent: '#ffc21a' },
 };
 
 /** Mobile's record reds. The web mixes them from the red hue, so they only need to land close. */
@@ -107,10 +108,11 @@ const mobileRoleNames = [
   'shadow/dish',
   'accent/primary',
   'accent/record',
+  'accent/comment',
 ];
 
 /** Roles the web adds because desktop screens need them and mobile has no equivalent. */
-const webOnlyRoleNames = ['border/subtle'];
+const webOnlyRoleNames = ['border/subtle', 'surface/raised'];
 
 const delta = differenceCiede2000();
 

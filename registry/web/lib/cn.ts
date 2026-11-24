@@ -23,7 +23,7 @@ const twMerge = extendTailwindMerge({
       ],
       'font-family': [{ font: ['display', 'text', 'meta'] }],
       shadow: [{ shadow: ['raised', 'inset', 'soft', 'floating', 'menu', 'overlay'] }],
-      rounded: [{ rounded: ['box', 'control', 'chip'] }],
+      rounded: [{ rounded: ['box', 'control', 'chip', 'card', 'panel', 'cover'] }],
     },
   },
 });

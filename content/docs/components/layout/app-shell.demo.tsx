@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import {
   BookOpenTextIcon,
   ChartLineUpIcon,
@@ -9,7 +10,14 @@ import {
 } from '@phosphor-icons/react';
 
 import { FluentMark } from '@/components/docs/fluent-mark';
-import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
+import { fillsTotal, ringFills, type Stage, type WorkUnit } from '@/registry/web/lib/workflow';
+import {
+  AppShell,
+  AppShellAside,
+  AppShellBody,
+  AppShellHeader,
+  AppShellMain,
+} from '@/registry/web/ui/app-shell';
 import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
 import {
   Breadcrumb,
@@ -32,6 +40,9 @@ import {
   SidebarNavItem,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
+import { CoverFace, PassageCover } from '@/registry/web/ui/cover';
+import { StageLabel } from '@/registry/web/ui/stage-label';
+import { StageRing } from '@/registry/web/ui/stage-ring';
 
 // #region SidebarDemo
 function ProjectSidebar() {
@@ -140,3 +151,124 @@ export function AppShellDemo() {
   );
 }
 // #endregion AppShellDemo
+
+// #region AppShellAsideDemo
+const passages: {
+  id: string;
+  verses: string;
+  title: string;
+  status: string;
+  stage: Stage;
+  unit: WorkUnit;
+}[] = [
+  {
+    id: 'mat-25-1',
+    verses: '1–13',
+    title: 'The Parable of the Ten Virgins',
+    status: 'Advanced checks',
+    stage: 'advanced',
+    unit: { status: 'linguist_check' },
+  },
+  {
+    id: 'mat-25-14',
+    verses: '14–30',
+    title: 'The Parable of the Talents',
+    status: 'Advanced checks',
+    stage: 'advanced',
+    unit: { status: 'theological_check' },
+  },
+  {
+    id: 'mat-25-31',
+    verses: '31–46',
+    title: 'The Sheep and the Goats',
+    status: 'Peer check',
+    stage: 'peer',
+    unit: { status: 'peer_check' },
+  },
+];
+
+export function AppShellAsideDemo() {
+  const [selectedId, setSelectedId] = React.useState<string | null>('mat-25-14');
+  const selected = passages.find(passage => passage.id === selectedId);
+  return (
+    <AppShell className='h-[560px] w-full [--aside-width:17rem]' defaultCollapsed>
+      <ProjectSidebar />
+      <AppShellBody>
+        <AppShellHeader>
+          <SidebarTrigger label='Show sidebar' />
+          <Breadcrumb aria-label='Breadcrumb'>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='#matthew'>Matthew</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Chapter 25</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </AppShellHeader>
+        <AppShellMain className='px-6 py-6'>
+          <div className='grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-5'>
+            {passages.map(passage => {
+              const fills = ringFills(passage.unit);
+              return (
+                <PassageCover
+                  key={passage.id}
+                  asChild
+                  badge={<StageRing fills={fills} label={passage.status} />}
+                  eyebrow='Matt 25'
+                  groupSeed='Matthew 25'
+                  heading={passage.verses}
+                  meta={passage.status}
+                  progress={fillsTotal(fills)}
+                  seed={passage.id}
+                  title={passage.title}
+                >
+                  <button
+                    aria-pressed={passage.id === selectedId}
+                    type='button'
+                    onClick={() => setSelectedId(passage.id)}
+                  />
+                </PassageCover>
+              );
+            })}
+          </div>
+        </AppShellMain>
+        <AppShellAside
+          closeLabel='Close'
+          label='Selected passage'
+          open={selected !== undefined}
+          onOpenChange={open => (open ? undefined : setSelectedId(null))}
+        >
+          {selected ? (
+            <>
+              <CoverFace
+                eyebrow='Matt 25'
+                groupSeed='Matthew 25'
+                heading={selected.verses}
+                progress={fillsTotal(ringFills(selected.unit))}
+                seed={selected.id}
+              />
+              <div className='flex flex-col gap-1'>
+                <span className='text-title'>{selected.title}</span>
+                <span className='text-meta text-fg-secondary'>Matthew 25:{selected.verses}</span>
+                <StageLabel stage={selected.stage}>{selected.status}</StageLabel>
+              </div>
+              <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-sm'>
+                <dt className='text-fg-secondary'>Drafter</dt>
+                <dd className='text-end'>Luis M.</dd>
+                <dt className='text-fg-secondary'>Peer checker</dt>
+                <dd className='text-end'>Sofía P.</dd>
+              </dl>
+              <Button className='mt-auto' variant='outline'>
+                Open passage
+              </Button>
+            </>
+          ) : null}
+        </AppShellAside>
+      </AppShellBody>
+    </AppShell>
+  );
+}
+// #endregion AppShellAsideDemo

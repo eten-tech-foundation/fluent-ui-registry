@@ -1,0 +1,78 @@
+---
+title: Stage label
+description: A stage's color as a dot, alone or beside the stage's name.
+---
+
+import { StageDotDemo, StageLabelDemo } from './stage-label.demo';
+
+<ComponentPreview>
+<Preview>
+  <StageLabelDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-label.demo.tsx#region=StageLabelDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='stage-label'>
+
+```tsx title="components/fluent/stage-label.tsx" file=../../../../registry/web/ui/stage-label.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { StageLabel } from '@/components/fluent/stage-label';
+
+<StageLabel stage='peer'>{t('stages.peer')}</StageLabel>;
+```
+
+The label ships no text. Pass the stage's name as children, translated. Stage names are in
+[Workflow](/docs/foundations/workflow#labels), and `stageOf` maps a status to its stage. The dot
+uses the [stage colors](/docs/foundations/color#workflow-stages) and is hidden from screen readers,
+so the name carries the meaning.
+
+For the color alone in your own markup, `stageFill` from Workflow gives each stage's background
+utility.
+
+## Examples
+
+### Dot only
+
+`StageDot` is the dot by itself, for rows that already say the stage somewhere else. It's hidden
+from screen readers, so don't let the color be the only place the stage appears.
+
+<ComponentPreview>
+<Preview>
+  <StageDotDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-label.demo.tsx#region=StageDotDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'stage', type: 'Stage', required: true, description: 'Which stage color to show.' },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The translated stage name. StageLabel only.',
+    },
+  ]}
+/>

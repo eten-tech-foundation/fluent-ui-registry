@@ -1,0 +1,169 @@
+---
+title: Stage columns
+description: A column per chapter, stacked by stage, to read at a glance or pick from.
+---
+
+import {
+  StageColumnPickerDemo,
+  StageColumnPickerPaged,
+  StageColumnsDemo,
+} from './stage-columns.demo';
+
+<ComponentPreview>
+<Preview>
+  <StageColumnsDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-columns.demo.tsx#region=StageColumnsDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='stage-columns'>
+
+```tsx title="components/fluent/stage-columns.tsx" file=../../../../registry/web/ui/stage-columns.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { StageColumns } from '@/components/fluent/stage-columns';
+
+<StageColumns
+  label={t('book.summary', { book: 'Mark', chapters: 16, complete: 3 })}
+  columns={chapters.map(chapter => ({
+    id: chapter.id,
+    counts: { complete: 2, peer: 1, 'not-started': 1 },
+  }))}
+/>
+```
+
+Each column is one unit of work, usually a chapter. `counts` says how many of its parts, usually
+passages, sit at each stage. A column is as tall as its total against the tallest column, so a
+long chapter stands taller than a short one. Done work stacks at the bottom, and a column with
+nothing in it shows as not started. The columns use the
+[stage colors](/docs/foundations/color#workflow-stages).
+
+`StageColumns` is one image to screen readers. Pass `label` as a translated summary of the whole
+book, like “Mark, 16 chapters: 3 complete, 6 in progress.”
+
+Where [Segmented bar](/docs/components/data-display/segmented-bar) says how much of a book sits at
+each stage, stage columns show where in the book it sits.
+
+## Examples
+
+### Pick chapters
+
+`StageColumnPicker` is the same columns as a multi-select listbox, with a marker under each column.
+Click picks one, Shift-click a range, and Ctrl- or Cmd-click adds or drops one. Arrow keys move,
+Home and End jump, Space picks, Shift with an arrow extends the range, and Ctrl+A or Cmd+A picks
+all. In right-to-left pages the arrows follow the reading direction.
+
+<ComponentPreview>
+<Preview>
+  <StageColumnPickerDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-columns.demo.tsx#region=StageColumnPickerDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Each column's `label` is what screen readers say for that option, like “Chapter 4, 5 passages in
+peer check.” Selection is yours to keep: pass `selected` and update it in `onSelectedChange`.
+
+### Long books
+
+The picker fits as many columns as its width allows, then pages in even parts. Pass `pageSize`
+for a fixed size instead. It opens on the page with the first picked column, and a range can run
+across pages. Above 30 columns on a page, every fifth marker shows. `pageLabels` names the page
+buttons and the page.
+
+<ComponentPreview>
+<Preview>
+  <StageColumnPickerPaged />
+</Preview>
+<Code>
+
+```tsx file=./stage-columns.demo.tsx#region=StageColumnPickerPaged
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+### StageColumns
+
+<PropsTable
+  data={[
+    {
+      name: 'columns',
+      type: '{ id: string; counts: Partial<Record<Stage, number>> }[]',
+      required: true,
+      description: 'One entry per column, in reading order.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'The translated summary screen readers announce for all the columns.',
+    },
+    { name: 'height', type: 'number', default: '40', description: 'Height in pixels.' },
+  ]}
+/>
+
+### StageColumnPicker
+
+<PropsTable
+  data={[
+    {
+      name: 'columns',
+      type: '{ id: string; counts: Partial<Record<Stage, number>>; label: string; marker?: ReactNode }[]',
+      required: true,
+      description:
+        'One entry per column. label is what screen readers say for it; marker shows under it.',
+    },
+    {
+      name: 'selected',
+      type: 'ReadonlySet<string>',
+      required: true,
+      description: 'The ids of the picked columns.',
+    },
+    {
+      name: 'onSelectedChange',
+      type: '(ids: Set<string>) => void',
+      required: true,
+      description: 'Called with the new set of ids on each pick.',
+    },
+    {
+      name: 'listLabel',
+      type: 'string',
+      required: true,
+      description: 'The translated name of the list, like “Chapters.”',
+    },
+    {
+      name: 'pageLabels',
+      type: '{ previous: string; next: string; page: (first, last, total) => string }',
+      required: true,
+      description: 'Names for the page buttons and the current page, shown when the list pages.',
+    },
+    {
+      name: 'pageSize',
+      type: 'number',
+      description: 'The most columns per page. Without it, the picker fits its width.',
+    },
+  ]}
+/>

@@ -10,11 +10,13 @@ places only.
 
 Menus, popovers, dialogs, sheets, and toasts float above the page on one shadow, with no outline.
 Menus, dialogs, and sheets sit on `surface-highlight`, so they stand off the page in every mode.
+The [app shell aside](/docs/components/layout/app-shell) is a floating card: `surface-raised` with
+an outline, because it sits beside cards that are already `surface-highlight`.
 A [cover](/docs/components/data-display/cover) tile rises 2px onto the same shadow while it's
 pointed at or focused.
 
-<div className='not-prose my-6 rounded-box bg-surface-default p-8'>
-  <div className='flex h-20 items-center justify-center rounded-box bg-surface-highlight shadow-floating'>
+<div className='not-prose my-6 rounded-card bg-surface-default p-8'>
+  <div className='flex h-20 items-center justify-center rounded-card bg-surface-highlight shadow-floating'>
     <code className='font-meta text-meta'>shadow-floating</code>
   </div>
 </div>
@@ -25,7 +27,7 @@ Tactile controls use the mobile app's physical look: a knob or key sits raised, 
 pressed key sinks. The switch and segmented tabs use them, as will recording and playback controls.
 Buttons elsewhere stay flat.
 
-<div className='not-prose my-6 flex gap-6 rounded-box bg-surface-default p-8'>
+<div className='not-prose my-6 flex gap-6 rounded-card bg-surface-default p-8'>
   <div className='flex size-16 items-center justify-center rounded-full bg-surface-default shadow-raised'>
     <code className='font-meta text-[11px]'>raised</code>
   </div>
@@ -36,3 +38,8 @@ Buttons elsewhere stay flat.
     <code className='font-meta text-[11px]'>soft</code>
   </div>
 </div>
+
+The `tactile` button reads `shadow-tactile`, `shadow-tactile-pressed`, and `shadow-tactile-rim`
+instead. In hardware they are `soft`, `inset`, and a 1px rim. In canvas and accent they are empty,
+so the button goes flat there, as Fluent Mobile's round button does on dark and blue screens. See
+[color modes](/docs/theming/color-modes#controls-follow-the-mode).

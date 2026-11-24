@@ -614,7 +614,7 @@
       "type": "registry:ui",
       "title": "Segmented bar",
       "description": "How much work sits at each workflow stage.",
-      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "registryDependencies": ["@fluent/cn", "@fluent/stage-label", "@fluent/workflow"],
       "files": [
         {
           "path": "registry/web/ui/segmented-bar.tsx",
@@ -647,6 +647,43 @@
       }
     },
     {
+      "name": "stage-label",
+      "type": "registry:ui",
+      "title": "Stage label",
+      "description": "A stage's color as a dot, alone or beside the stage's name.",
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "files": [
+        {
+          "path": "registry/web/ui/stage-label.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/stage-label.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "stage-columns",
+      "type": "registry:ui",
+      "title": "Stage columns",
+      "description": "A column per chapter, stacked by stage, to read at a glance or pick from.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "files": [
+        {
+          "path": "registry/web/ui/stage-columns.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/stage-columns.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
       "name": "cover",
       "type": "registry:ui",
       "title": "Cover",
@@ -663,6 +700,99 @@
           "path": "registry/web/ui/cover.tsx",
           "type": "registry:ui",
           "target": "components/fluent/cover.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "waveform",
+      "type": "registry:ui",
+      "title": "Waveform",
+      "description": "A recording's shape: playhead, seeking, verse marks, and boxes for the stretches notes are about.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/waveform.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/waveform.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "audio-clip",
+      "type": "registry:ui",
+      "title": "Audio clip",
+      "description": "A short recording, like a reviewer's note or a reply: play, its shape, and its length.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/button", "@fluent/waveform"],
+      "files": [
+        {
+          "path": "registry/web/ui/audio-clip.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/audio-clip.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "verse-text",
+      "type": "registry:ui",
+      "title": "Verse text",
+      "description": "Scripture set for reading, with verse numbers and marks on the phrases notes are about.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/verse-text.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/verse-text.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "note-card",
+      "type": "registry:ui",
+      "title": "Note card",
+      "description": "One note on a passage: who left it, what they said, and what to do about it.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/note-card.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/note-card.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "passage-pager",
+      "type": "registry:ui",
+      "title": "Passage pager",
+      "description": "Steps to the passage before or after, and says where this one sits in the book.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/passage-pager.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/passage-pager.tsx"
         }
       ],
       "meta": {
@@ -712,8 +842,13 @@
       "name": "app-shell",
       "type": "registry:ui",
       "title": "App shell",
-      "description": "The frame of an app screen: sidebar, top bar, and a page that scrolls on its own.",
-      "registryDependencies": ["@fluent/cn", "@fluent/sidebar"],
+      "description": "The frame of an app screen: sidebar, top bar, a page that scrolls on its own, and an aside for what's selected.",
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/icon-button",
+        "@fluent/sheet",
+        "@fluent/sidebar"
+      ],
       "files": [
         {
           "path": "registry/web/ui/app-shell.tsx",
@@ -724,7 +859,8 @@
       "meta": {
         "status": "beta",
         "statusSince": "2026-11-23"
-      }
+      },
+      "dependencies": ["@phosphor-icons/react"]
     }
   ]
 }

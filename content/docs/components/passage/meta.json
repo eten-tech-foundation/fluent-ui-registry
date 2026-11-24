@@ -1,0 +1,5 @@
+{
+  "title": "Passage",
+  "defaultOpen": true,
+  "pages": ["waveform", "audio-clip", "verse-text", "note-card", "passage-pager"]
+}

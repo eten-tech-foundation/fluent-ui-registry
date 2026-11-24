@@ -52,6 +52,16 @@ export function stageOf(status: Status): Stage {
   return stageByStatus[status];
 }
 
+/** The background utility for each stage's color, for dots, bars, and columns. */
+export const stageFill: Record<Stage, string> = {
+  'not-started': 'bg-stage-not-started',
+  drafting: 'bg-stage-drafting',
+  peer: 'bg-stage-peer',
+  community: 'bg-stage-community',
+  advanced: 'bg-stage-advanced',
+  complete: 'bg-stage-complete',
+};
+
 /** How full each of the four stages of work is, 0–1: drafting, peer, community, advanced. */
 export type RingFills = readonly [number, number, number, number];
 

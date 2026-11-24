@@ -6,11 +6,61 @@ description: Hardware, canvas, and accent. One set of roles, three surfaces.
 A color mode swaps every role at once. Components don't know which mode they're in. They ask for
 `bg-surface-default` and get the right one.
 
-| Mode         | How to turn it on    | Use                                         |
-| ------------ | -------------------- | ------------------------------------------- |
-| **Hardware** | Default              | Navigation, lists, forms, dashboards        |
-| **Canvas**   | `data-mode="canvas"` | Focused reading and recording areas         |
-| **Accent**   | `data-mode="accent"` | Notes and callouts that need to stand apart |
+## What each mode says
+
+A mode tells people whose work is in front of them. Pick it by that, not by taste.
+
+| Mode         | How to turn it on    | Whose work                   | Examples                                     |
+| ------------ | -------------------- | ---------------------------- | -------------------------------------------- |
+| **Hardware** | Default              | The device: chrome, controls | Navigation, lists, settings, transport keys  |
+| **Canvas**   | `data-mode="canvas"` | Your own draft               | Listening to and recording a draft           |
+| **Accent**   | `data-mode="accent"` | Other people's voices        | Translation notes, peer and community review |
+
+Most screens combine two. Fluent Mobile's peer check is an accent review surface (the script,
+reviewers' comments, and the waveform) above a hardware panel of keys. A desktop review screen
+keeps the page in hardware and sets the waveform strip, where the reviewers' comments sit on the
+audio, in accent.
+
+<ComponentPreview>
+<Preview density='compact'>
+  <div className='w-full overflow-hidden rounded-card'>
+    <div data-mode='accent' className='flex flex-col gap-3 bg-bg-default p-5 text-fg-primary'>
+      <p className='text-overline text-fg-secondary'>Review · Take 4</p>
+      <div className='flex flex-wrap gap-x-2 text-lead'>
+        <span className='rounded-chip bg-surface-sunken px-1'>I tell you,</span>
+        <span className='rounded-chip bg-accent-primary px-1 text-fg-on-accent'>one of you</span>
+        <span>will</span>
+        <span className='rounded-chip border-2 border-accent-comment px-1'>betray</span>
+        <span>me</span>
+      </div>
+    </div>
+    <div data-mode='hardware' className='flex items-center gap-3 bg-surface-default px-5 py-3'>
+      <span className='size-3 rounded-full bg-accent-record' />
+      <span className='text-label text-fg-primary'>Record</span>
+    </div>
+  </div>
+</Preview>
+<Code>
+
+```tsx
+<div data-mode='accent' className='bg-bg-default text-fg-primary'>
+  {/* script, comments, waveform */}
+</div>
+<div data-mode='hardware'>{/* keys */}</div>
+```
+
+</Code>
+</ComponentPreview>
+
+In accent, an open comment is navy (`surface-sunken`), the selected one is bone (`accent-primary`),
+and a comment being recorded is outlined in `accent-comment`. See
+[Verse text](/docs/components/passage/verse-text) and [Waveform](/docs/components/passage/waveform).
+
+## Controls follow the mode
+
+The `tactile` button and icon button are raised and rimmed in hardware. Inside canvas and accent
+they go flat, with no rim or shadow, like Fluent Mobile's flat round button. Nothing to set: a
+hardware panel inside an accent screen stays raised, because each control reads its nearest mode.
 
 ## Mixing modes
 
@@ -20,17 +70,17 @@ panel, and a canvas panel can hold an accent note.
 <ComponentPreview>
 <Preview density='compact'>
   <div className='grid w-full gap-3 sm:grid-cols-3'>
-    <div data-mode='hardware' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+    <div data-mode='hardware' className='rounded-card bg-bg-default p-4 text-fg-primary'>
       <p className='text-overline text-fg-secondary'>Hardware</p>
       <p className='text-title'>Pericope review</p>
       <p className='text-body-sm text-fg-secondary'>Mark 1:16–20</p>
     </div>
-    <div data-mode='canvas' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+    <div data-mode='canvas' className='rounded-card bg-bg-default p-4 text-fg-primary'>
       <p className='text-overline text-fg-secondary'>Canvas</p>
       <p className='text-title'>Recording</p>
       <p className='text-body-sm text-fg-secondary'>02:14 of 03:40</p>
     </div>
-    <div data-mode='accent' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+    <div data-mode='accent' className='rounded-card bg-bg-default p-4 text-fg-primary'>
       <p className='text-overline text-fg-secondary'>Accent</p>
       <p className='text-title'>Consultant note</p>
       <p className='text-body-sm text-fg-secondary'>Check the word for “net”.</p>
@@ -40,7 +90,7 @@ panel, and a canvas panel can hold an accent note.
 <Code>
 
 ```tsx
-<div data-mode='canvas' className='rounded-box bg-bg-default p-4 text-fg-primary'>
+<div data-mode='canvas' className='rounded-card bg-bg-default p-4 text-fg-primary'>
   <p className='text-overline text-fg-secondary'>Canvas</p>
   <p className='text-title'>Recording</p>
 </div>

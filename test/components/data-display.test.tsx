@@ -6,6 +6,7 @@ import { Badge } from '@/registry/web/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/registry/web/ui/card';
 import { CategoryTag } from '@/registry/web/ui/category-tag';
 import { SegmentedBar, SegmentedBarLegend } from '@/registry/web/ui/segmented-bar';
+import { StageLabel } from '@/registry/web/ui/stage-label';
 import { Separator } from '@/registry/web/ui/separator';
 
 describe('Card', () => {
@@ -113,9 +114,21 @@ describe('SegmentedBar', () => {
     expect(container.querySelectorAll('[data-stage]')).toHaveLength(2);
   });
 
-  it('lists every stage in the legend', () => {
-    render(<SegmentedBarLegend segments={segments} />);
+  it('lists every stage in the legend, each with its stage dot', () => {
+    const { container } = render(<SegmentedBarLegend segments={segments} />);
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-slot=stage-dot]')).toHaveLength(3);
+  });
+});
+
+describe('StageLabel', () => {
+  it('puts a stage dot before the name it is given', () => {
+    render(<StageLabel stage='peer'>Peer check</StageLabel>);
+    const label = screen.getByText('Peer check');
+    expect(label).toHaveAttribute('data-stage', 'peer');
+    const dot = label.querySelector('[data-slot=stage-dot]');
+    expect(dot).toHaveAttribute('aria-hidden', 'true');
+    expect(dot).toHaveClass('bg-stage-peer');
   });
 });
 

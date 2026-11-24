@@ -20,5 +20,7 @@
 
     --brand-radius: var(--radius-scale-sm);
     --brand-radius-control: var(--radius-scale-full);
+    --brand-radius-card: var(--radius-scale-md);
+    --brand-radius-panel: var(--radius-scale-lg);
   }
 }

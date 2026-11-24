@@ -1,0 +1,107 @@
+---
+title: Audio clip
+description: A short recording, like a reviewer's note or a reply.
+---
+
+import { AudioClipBubbleDemo, AudioClipDemo, AudioClipSizesDemo } from './audio-clip.demo';
+
+<ComponentPreview>
+<Preview>
+  <AudioClipDemo />
+</Preview>
+<Code>
+
+```tsx file=./audio-clip.demo.tsx#region=AudioClipDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+A play button, the clip's shape, and its length. The bars fill in as it plays. It doesn't seek: for
+a whole take you move through, use [Waveform](/docs/components/passage/waveform).
+
+The play button is tactile, like Fluent Mobile's playback keys, and stays pressed in while the clip
+plays. In canvas and accent it goes flat, like the rest of the tactile controls.
+
+## Installation
+
+<InstallTabs item='audio-clip'>
+
+```tsx title="components/fluent/audio-clip.tsx" file=../../../../registry/web/ui/audio-clip.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { AudioClip } from '@/components/fluent/audio-clip';
+
+<AudioClip
+  bars={note.bars}
+  duration={note.duration}
+  onPlayingChange={setPlaying}
+  pauseLabel='Pause'
+  playing={playing}
+  playLabel='Play Marta’s note'
+  progress={currentTime / note.duration}
+/>
+```
+
+## Examples
+
+### Sizes
+
+`sm` is for replies listed under a note.
+
+<ComponentPreview>
+<Preview>
+  <AudioClipSizesDemo />
+</Preview>
+<Code>
+
+```tsx file=./audio-clip.demo.tsx#region=AudioClipSizesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Comment bubbles
+
+`variant="bubble"` sets the clip in a sunken pill with a solid play button at its end, like a
+comment in Fluent Mobile's comment stack. `selected` outlines it in the ink and squares it off a
+little, for the comment that is open. Bubbles also keep their play button visible on a card that
+shares the tactile button's surface.
+
+<ComponentPreview>
+<Preview>
+  <AudioClipBubbleDemo />
+</Preview>
+<Code>
+
+```tsx file=./audio-clip.demo.tsx#region=AudioClipBubbleDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'bars', type: 'number[]', description: 'Amplitudes, 0–1, one per bar.' },
+    { name: 'duration', type: 'number', description: 'Length of the clip, in seconds.' },
+    { name: 'progress', type: 'number', default: '0', description: 'How much has played, 0–1.' },
+    { name: 'playing', type: 'boolean', default: 'false' },
+    { name: 'onPlayingChange', type: '(playing: boolean) => void' },
+    { name: 'playLabel', type: 'string', description: 'The button’s name, like "Play Marta’s note".' },
+    { name: 'pauseLabel', type: 'string', description: 'The button’s name while playing.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'" },
+    { name: 'variant', type: "'plain' | 'bubble'", default: "'plain'", description: 'A bubble is a sunken pill with play at its end.' },
+    { name: 'selected', type: 'boolean', default: 'false', description: 'Outlines a bubble, for the open comment.' },
+  ]}
+/>
