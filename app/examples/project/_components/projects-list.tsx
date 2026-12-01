@@ -13,7 +13,6 @@ import {
   project,
   stageSegments,
   stageSummary,
-  withNotes,
 } from './data';
 
 /** A rough bar for the projects that aren't built out: done, in checks, drafting, the rest. */
@@ -33,15 +32,15 @@ interface RowProps {
   target: string;
   verses: readonly [number, number];
   segments: Segment[];
-  books: string;
+  books: readonly string[];
   lastActivity: string;
-  awaiting: number;
   team: string[];
   onOpen: () => void;
 }
 
 function Row(props: RowProps) {
-  const { name, target, verses, segments, awaiting, team, onOpen } = props;
+  const { name, target, verses, segments, team, onOpen } = props;
+  const bookList = props.books.join(', ');
   return (
     <tr className='relative border-b border-border-subtle transition-colors duration-release last:border-0 hover:bg-surface-default'>
       <td className='py-4 ps-2 pe-3'>
@@ -51,34 +50,25 @@ function Row(props: RowProps) {
           onClick={onOpen}
         >
           <span className='text-title'>{name}</span>
-          <span className='text-overline text-fg-secondary'>
-            {project.sourceShort} → {target}
-          </span>
+          <span className='text-overline text-fg-secondary'>{target}</span>
         </button>
       </td>
       <td className='px-3 py-4'>
         <div className='flex w-56 flex-col gap-1.5'>
           <span className='text-body-sm'>
             <span className='text-label'>{percent(verses[0], verses[1])}%</span>{' '}
-            <span className='text-fg-secondary'>
-              drafted · {verses[0].toLocaleString('en')} of {verses[1].toLocaleString('en')} verses
-            </span>
+            <span className='text-fg-secondary'>complete</span>
           </span>
           <SegmentedBar label={stageSummary(segments)} segments={segments} size='sm' />
         </div>
       </td>
       <td className='px-3 py-4'>
-        <div className='flex flex-col'>
-          <span className='text-body-sm'>{props.books}</span>
+        <div className='flex max-w-56 flex-col'>
+          <span className='truncate text-body-sm' title={bookList}>
+            {bookList}
+          </span>
           <span className='text-meta text-fg-secondary'>Last activity {props.lastActivity}</span>
         </div>
-      </td>
-      <td className='px-3 py-4'>
-        <span
-          className={awaiting > 0 ? 'text-title text-tone-ink' : 'text-title text-fg-secondary'}
-        >
-          {awaiting}
-        </span>
       </td>
       <td className='py-4 ps-3 pe-2'>
         <AvatarStack className='justify-end' overflowLabel={count => `${count} more`} size='sm'>
@@ -96,20 +86,11 @@ function Row(props: RowProps) {
 export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen: () => void }) {
   const drafted = chapters.reduce((sum, chapter) => sum + chapter.versesDone, 0);
   const total = chapters.reduce((sum, chapter) => sum + chapter.verses, 0);
-  const awaiting = withNotes(chapters).length;
-  const everyone = awaiting + otherProjects.reduce((sum, other) => sum + other.awaiting, 0);
   const translators = members.filter(member => member.role === 'translator');
 
   return (
     <div className='flex flex-col gap-8'>
-      <div className='flex flex-col gap-2'>
-        <span className='text-overline text-tone-ink'>Oral Bible translation</span>
-        <h1 className='text-display'>Projects</h1>
-        <p className='text-lead text-fg-secondary'>
-          {otherProjects.length + 1} active projects · {everyone} passages with community notes
-          waiting
-        </p>
-      </div>
+      <h1 className='text-display'>Projects</h1>
       <div className='overflow-x-auto'>
         <table className='w-full text-start text-body-sm'>
           <thead className='text-overline text-fg-secondary'>
@@ -117,14 +98,12 @@ export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen
               <th className='py-3 ps-2 pe-3 text-start font-medium'>Project</th>
               <th className='px-3 py-3 text-start font-medium'>Progress</th>
               <th className='px-3 py-3 text-start font-medium'>Books</th>
-              <th className='px-3 py-3 text-start font-medium'>Awaiting you</th>
               <th className='py-3 ps-3 pe-2 text-end font-medium'>Team</th>
             </tr>
           </thead>
           <tbody>
             <Row
-              awaiting={awaiting}
-              books={`${books[0]}–${books.at(-1)}`}
+              books={books}
               lastActivity={project.lastActivity}
               name={project.name}
               segments={stageSegments(chapters)}
@@ -136,7 +115,6 @@ export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen
             {otherProjects.map(other => (
               <Row
                 key={other.name}
-                awaiting={other.awaiting}
                 books={other.books}
                 lastActivity={other.lastActivity}
                 name={other.name}
