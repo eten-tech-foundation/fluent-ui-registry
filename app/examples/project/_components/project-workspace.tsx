@@ -33,6 +33,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/registry/web/ui/dropdown-menu';
@@ -106,8 +108,19 @@ function notInExample(name: string) {
   };
 }
 
+type ScriptureDisplay = 'verse' | 'pericope' | 'chapter';
+
+const scriptureDisplays: { value: ScriptureDisplay; label: string }[] = [
+  { value: 'verse', label: 'Verse' },
+  { value: 'pericope', label: 'Pericope' },
+  { value: 'chapter', label: 'Chapter' },
+];
+
 function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () => void }) {
   const self = members.find(member => member.initials === me);
+  // A per-person preference that translators change often, so it sits in the account menu
+  // rather than in settings.
+  const [display, setDisplay] = useState<ScriptureDisplay>('verse');
   return (
     <Sidebar closeLabel='Close' label='Navigation'>
       <SidebarHeader>
@@ -166,6 +179,18 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
           <DropdownMenuContent className='w-56' side='top'>
             <DropdownMenuLabel>{memberName(me)}</DropdownMenuLabel>
             <DropdownMenuItem>Profile</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Scripture display</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={display}
+              onValueChange={value => setDisplay(value as ScriptureDisplay)}
+            >
+              {scriptureDisplays.map(option => (
+                <DropdownMenuRadioItem key={option.value} value={option.value}>
+                  {option.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant='danger'>Sign out</DropdownMenuItem>
           </DropdownMenuContent>
