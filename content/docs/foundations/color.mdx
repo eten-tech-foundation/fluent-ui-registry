@@ -122,9 +122,12 @@ color is too dark to read.
 
 ## Workflow stages
 
-Each workflow stage has the color Fluent Mobile gives it, taken from the category hues: gray, amber,
-orange, purple, blue, and green. Stage colors hold in every mode, like the category hues they come
-from. Pair them with a label: color alone never carries the meaning.
+Workflow stages take their colors from the category hues, one hue per
+[phase](/docs/foundations/workflow#phases): gray for not started, amber for draft, purple for
+review, blue for check, and green for complete. Inside a phase the stages step along the hue:
+drafting is amber and peer check is deep amber, and the three advanced checks lighten from the
+brand blue (blue-700) to blue-500 to blue-300, since darker blues vanish on canvas surfaces. Stage colors hold in every mode, like the category hues they come from. Pair them with a
+label: color alone never carries the meaning.
 
 <TokenSwatches
   tokens={[
@@ -132,7 +135,10 @@ from. Pair them with a label: color alone never carries the meaning.
     { utility: 'bg-stage-drafting', cssVar: '--sys-stage-drafting', usage: 'Drafting' },
     { utility: 'bg-stage-peer', cssVar: '--sys-stage-peer', usage: 'Peer check' },
     { utility: 'bg-stage-community', cssVar: '--sys-stage-community', usage: 'Community review' },
-    { utility: 'bg-stage-advanced', cssVar: '--sys-stage-advanced', usage: 'Advanced checks' },
+    { utility: 'bg-stage-advanced', cssVar: '--sys-stage-advanced', usage: 'Advanced checks, as one stage' },
+    { utility: 'bg-stage-linguist', cssVar: '--sys-stage-linguist', usage: 'Linguist check' },
+    { utility: 'bg-stage-theological', cssVar: '--sys-stage-theological', usage: 'Theological check' },
+    { utility: 'bg-stage-consultant', cssVar: '--sys-stage-consultant', usage: 'Consultant check' },
     { utility: 'bg-stage-complete', cssVar: '--sys-stage-complete', usage: 'Complete' },
   ]}
 />
