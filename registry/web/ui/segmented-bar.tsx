@@ -1,13 +1,20 @@
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { type Stage, stageFill } from '@/registry/web/lib/workflow';
+import {
+  fillOf,
+  type Stage,
+  type StageOrStatus,
+  stageOfAny,
+  statusOfAny,
+} from '@/registry/web/lib/workflow';
 import { StageDot } from '@/registry/web/ui/stage-label';
 
-export type { Stage };
+export type { Stage, StageOrStatus };
 
 export interface Segment {
-  stage: Stage;
+  /** A stage, or a status to show the three advanced checks apart. */
+  stage: StageOrStatus;
   value: number;
   /** The stage's name in the reader's language, shown in the legend. */
   label: string;
@@ -46,11 +53,9 @@ export const SegmentedBar = React.forwardRef<HTMLDivElement, SegmentedBarProps>(
         {visible.map(segment => (
           <span
             key={segment.stage}
-            className={cn(
-              'h-full first:rounded-s-full last:rounded-e-full',
-              stageFill[segment.stage]
-            )}
-            data-stage={segment.stage}
+            className={cn('h-full first:rounded-s-full last:rounded-e-full', fillOf(segment.stage))}
+            data-stage={stageOfAny(segment.stage)}
+            data-status={statusOfAny(segment.stage)}
             style={{ flexGrow: segment.value, flexBasis: 0 }}
           />
         ))}

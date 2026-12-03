@@ -45,16 +45,29 @@
     --sys-cat-blue: var(--cat-blue);
     --sys-cat-purple: var(--cat-purple);
     --sys-cat-pink: var(--cat-pink);
+    --sys-cat-gray-deep: var(--cat-gray-deep);
+    --sys-cat-amber-deep: var(--cat-amber-deep);
+    --sys-cat-purple-deep: var(--cat-purple-deep);
+    --sys-cat-blue-deep: var(--cat-blue-deep);
+    --sys-cat-green-deep: var(--cat-green-deep);
+    --sys-cat-blue-ink: var(--cat-blue-ink);
 
     /* A comment being recorded, over the words and the stretch of audio it covers. */
     --sys-accent-comment: var(--comment-yellow);
 
-    /* Workflow stages are mobile's stage colors, as category hues. They hold in every mode. */
+    /*
+     * Workflow stages, as category hues. They hold in every mode. Each phase has one hue and its
+     * stages step deeper: drafting then peer check in amber, the three checks in blue. Advanced is
+     * the three checks shown as one stage, so it stays on the first blue step.
+     */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
-    --sys-stage-peer: var(--sys-cat-orange);
+    --sys-stage-peer: var(--sys-cat-amber-deep);
     --sys-stage-community: var(--sys-cat-purple);
     --sys-stage-advanced: var(--sys-cat-blue);
+    --sys-stage-linguist: var(--sys-cat-blue);
+    --sys-stage-theological: var(--sys-cat-blue-deep);
+    --sys-stage-consultant: var(--sys-cat-blue-ink);
     --sys-stage-complete: var(--sys-cat-green);
   }
 

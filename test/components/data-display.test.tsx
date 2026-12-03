@@ -119,6 +119,30 @@ describe('SegmentedBar', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(container.querySelectorAll('[data-slot=stage-dot]')).toHaveLength(3);
   });
+  it('shows the three advanced checks apart when given statuses', () => {
+    const { container } = render(
+      <SegmentedBar
+        label='6 pericopes in advanced checks'
+        segments={[
+          { stage: 'linguist_check', value: 3, label: 'Linguist check' },
+          { stage: 'theological_check', value: 2, label: 'Theological check' },
+          { stage: 'consultant_check', value: 1, label: 'Consultant check' },
+        ]}
+      />
+    );
+    const parts = [...container.querySelectorAll('[data-stage]')];
+    expect(parts.map(el => el.getAttribute('data-stage'))).toEqual([
+      'advanced',
+      'advanced',
+      'advanced',
+    ]);
+    expect(parts.map(el => el.getAttribute('data-status'))).toEqual([
+      'linguist_check',
+      'theological_check',
+      'consultant_check',
+    ]);
+    expect(parts[1]).toHaveClass('bg-stage-theological');
+  });
 });
 
 describe('StageLabel', () => {
@@ -129,6 +153,15 @@ describe('StageLabel', () => {
     const dot = label.querySelector('[data-slot=stage-dot]');
     expect(dot).toHaveAttribute('aria-hidden', 'true');
     expect(dot).toHaveClass('bg-stage-peer');
+    expect(label).not.toHaveAttribute('data-status');
+  });
+
+  it('takes a status, and colors the check by its own step', () => {
+    render(<StageLabel stage='consultant_check'>Consultant check</StageLabel>);
+    const label = screen.getByText('Consultant check');
+    expect(label).toHaveAttribute('data-stage', 'advanced');
+    expect(label).toHaveAttribute('data-status', 'consultant_check');
+    expect(label.querySelector('[data-slot=stage-dot]')).toHaveClass('bg-stage-consultant');
   });
 });
 

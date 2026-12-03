@@ -127,6 +127,28 @@ describe('contrast', () => {
         ).toBeGreaterThanOrEqual(10);
       }
     );
+
+    // The three advanced checks, shown apart by status, step deeper in blue.
+    const checks = ['community', 'linguist', 'theological', 'consultant', 'complete'];
+
+    it.each(checks.slice(1, -1))('%s shows on every surface the bar sits on', stage => {
+      for (const surface of [
+        '--sys-bg-default',
+        '--sys-surface-default',
+        '--sys-surface-highlight',
+      ]) {
+        expect(ratio(mode, `--sys-stage-${stage}`, surface)).toBeGreaterThanOrEqual(visible);
+      }
+    });
+
+    it.each(checks.slice(1).map((stage, i) => [checks[i], stage]))(
+      '%s and %s stay apart',
+      (previous, stage) => {
+        expect(
+          delta(color(`--sys-stage-${stage}`), color(`--sys-stage-${previous}`))
+        ).toBeGreaterThanOrEqual(10);
+      }
+    );
   });
 
   describe.each(['hardware', 'canvas'] as Mode[])('%s tones', mode => {
