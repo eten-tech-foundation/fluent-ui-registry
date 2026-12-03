@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { type Oklch, oklch } from 'culori';
+import { type Oklch, oklab, oklch } from 'culori';
 import postcss, { type Rule } from 'postcss';
 
 export const tokensDir = path.resolve(__dirname, '../../registry/web/tokens');
@@ -116,7 +116,8 @@ export function resolveColor(
 
 /**
  * Evaluate a color the way a browser would, for the forms the tokens and helpers write:
- * `var()`, `oklch(from <color> l 0 none)`, and `color-mix(in oklch, <color> <weight>, <color>)`.
+ * `var()`, `oklch(from <color> l 0 none)`, `color-mix(in oklch, <color> <weight>, <color>)`, and
+ * `color-mix(in oklab, <color> <weight>, <color>)` between two opaque colors.
  */
 export function evaluateColor(
   vars: Map<string, string>,
@@ -130,18 +131,25 @@ export function evaluateColor(
   const gray = input.match(/^oklch\(from (.+) l 0 none\)$/);
   if (gray) return { mode: 'oklch', l: evaluateColor(vars, gray[1], scheme).l, c: 0 };
 
+  const labMix = input.match(/^color-mix\( ?in oklab, (.+?) ?\)$/);
+  if (labMix) {
+    const [first, second] = splitTopLevel(labMix[1]);
+    const { color, weight } = weighted(vars, first, scheme);
+    if (second === 'transparent') throw new Error(`composite over a surface instead: ${value}`);
+    const a = oklab(color);
+    const b = oklab(evaluateColor(vars, second, scheme));
+    return oklch({
+      mode: 'oklab',
+      l: a.l * weight + b.l * (1 - weight),
+      a: a.a * weight + b.a * (1 - weight),
+      b: a.b * weight + b.b * (1 - weight),
+    });
+  }
+
   const mix = input.match(/^color-mix\( ?in oklch, (.+?) ?\)$/);
   if (mix) {
     const [first, second] = splitTopLevel(mix[1]);
-    const cut = first.lastIndexOf(' ');
-    const weightToken = first.slice(cut + 1);
-    const weight =
-      parseFloat(
-        weightToken.startsWith('var(')
-          ? resolve(vars, weightToken.slice(4, -1), scheme)
-          : weightToken
-      ) / 100;
-    const a = evaluateColor(vars, first.slice(0, cut), scheme);
+    const { color: a, weight } = weighted(vars, first, scheme);
     const b = evaluateColor(vars, second, scheme);
     if (a.c > 0 && b.c > 0) throw new Error(`mix needs an uncolored side: ${value}`);
     return {
@@ -155,6 +163,19 @@ export function evaluateColor(
   const parsed = oklch(input);
   if (!parsed) throw new Error(`not a color: ${value}`);
   return parsed;
+}
+
+/** The first argument of a color-mix: a color and its weight, 0–1. */
+function weighted(
+  vars: Map<string, string>,
+  argument: string,
+  scheme: 'light' | 'dark'
+): { color: Oklch; weight: number } {
+  const cut = argument.lastIndexOf(' ');
+  const token = argument.slice(cut + 1);
+  const weight =
+    parseFloat(token.startsWith('var(') ? resolve(vars, token.slice(4, -1), scheme) : token) / 100;
+  return { color: evaluateColor(vars, argument.slice(0, cut), scheme), weight };
 }
 
 function splitTopLevel(input: string): [string, string] {
