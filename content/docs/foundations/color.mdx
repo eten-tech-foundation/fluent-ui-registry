@@ -11,8 +11,8 @@ the docs to dark to see the canvas values.
 The roles are Fluent Mobile's, one for one, with the slash as a dash. The mobile role
 `surface/highlight` is `--sys-surface-highlight` and `bg-surface-highlight`, so designers and
 engineers use one name. The web adds two roles of its own: `border-subtle`, for the dividers that
-dense desktop screens repeat, and `surface-raised`, for a card that floats over a page of
-`surface-highlight` cards. A state mobile has no role for uses the role mobile uses for it: a
+dense desktop screens repeat, and `surface-raised`, the fill of every panel on `shadow-floating`,
+so it stands off a page of `surface-highlight` cards. A state mobile has no role for uses the role mobile uses for it: a
 hovered row is `surface-default`, the focus ring is the accent ink, and the scrim is `shadow-cast`.
 
 ## Background and surfaces
@@ -25,11 +25,11 @@ hovered row is `surface-default`, the focus ring is the accent ink, and the scri
       cssVar: '--sys-surface-default',
       usage: 'Sidebars, panels, and hovered or pressed rows',
     },
-    { utility: 'bg-surface-highlight', cssVar: '--sys-surface-highlight', usage: 'Cards, menus, dialogs, sheets, fields, raised knobs' },
+    { utility: 'bg-surface-highlight', cssVar: '--sys-surface-highlight', usage: 'Cards, fields, raised knobs' },
     {
       utility: 'bg-surface-raised',
       cssVar: '--sys-surface-raised',
-      usage: 'A card floating beside the page, like the app shell aside. Lighter only in hardware',
+      usage: 'Floating panels: menus, selects, dialogs, sheets, note cards, the app shell aside. Lighter only in hardware',
     },
     { utility: 'bg-surface-sunken', cssVar: '--sys-surface-sunken', usage: 'Wells and pressed fills; never under secondary text' },
     {

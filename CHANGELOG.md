@@ -2,6 +2,16 @@
 
 Entries group by month. Each line names the registry item that changed.
 
+## December 2026
+
+- `note-card`, `dialog`, `alert-dialog`, `select`, `dropdown-menu`, `sheet`, and `tokens`: every
+  panel on `shadow-floating` now fills with `surface-raised` instead of `surface-highlight`, as the
+  app shell aside already did, and the shadcn `--popover` name inside a Fluent scope follows. In
+  hardware these panels are one step lighter (bone-25) and stand off the page and its cards; canvas
+  and accent look the same. `--card` stays on `surface-highlight`, because cards sit in the page.
+  Re-add the items to pick up the new fill. Toasts, the tactile switch and tabs, and `card` are
+  unchanged.
+
 ## November 2026
 
 - `tokens`: first release. Primitives, brand, and system layers, with hardware, canvas, and accent

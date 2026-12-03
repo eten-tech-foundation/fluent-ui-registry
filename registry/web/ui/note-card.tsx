@@ -17,7 +17,7 @@ export const NoteCard = React.forwardRef<HTMLElement, React.ComponentPropsWithou
     return (
       <section
         className={cn(
-          'flex w-72 flex-col gap-3 rounded-card bg-surface-highlight p-4 text-fg-primary shadow-floating',
+          'flex w-72 flex-col gap-3 rounded-card bg-surface-raised p-4 text-fg-primary shadow-floating',
           className
         )}
         data-slot='note-card'
