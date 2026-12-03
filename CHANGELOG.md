@@ -2,6 +2,19 @@
 
 Entries group by month. Each line names the registry item that changed.
 
+## December 2026
+
+- `tokens`: workflow stages step through phases. Peer check moves from orange to deep amber, so
+  drafting and peer check read as one Draft phase. Added `bg-stage-linguist` (blue),
+  `bg-stage-theological` (deep blue) and `bg-stage-consultant` (blue ink) to show the three advanced
+  checks apart, and the deep category steps `--cat-{gray,amber,purple,blue,green}-deep` and
+  `--cat-blue-ink`. `bg-stage-advanced` is unchanged.
+- `workflow`: `statusFill`, `fillOf()`, `fillOrder`, `stageOfAny()`, `statusOfAny()` and the
+  `StageOrStatus` type.
+- `stage-label`, `segmented-bar` and `stage-columns`: `stage` (and a column's `counts`) also take a
+  status, which shows the three advanced checks in their own colors and adds `data-status`. Passing
+  a stage works as before.
+
 ## November 2026
 
 - `tokens`: first release. Primitives, brand, and system layers, with hardware, canvas, and accent

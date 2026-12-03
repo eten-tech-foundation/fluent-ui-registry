@@ -43,3 +43,15 @@ export function StageDotDemo() {
   );
 }
 // #endregion StageDotDemo
+
+// #region StageChecksDemo
+export function StageChecksDemo() {
+  return (
+    <div className='flex flex-wrap gap-x-5 gap-y-2'>
+      <StageLabel stage='linguist_check'>Linguist check</StageLabel>
+      <StageLabel stage='theological_check'>Theological check</StageLabel>
+      <StageLabel stage='consultant_check'>Consultant check</StageLabel>
+    </div>
+  );
+}
+// #endregion StageChecksDemo
