@@ -6,8 +6,9 @@ Entries group by month. Each line names the registry item that changed.
 
 - `tokens`: workflow stages step through phases. Peer check moves from orange to deep amber, so
   drafting and peer check read as one Draft phase. Added `bg-stage-linguist` (blue),
-  `bg-stage-theological` (blue-800) and `bg-stage-consultant` (the brand blue mixed into
-  bone-950) to show the three advanced checks apart. The one new primitive is `--cat-amber-deep`.
+  `bg-stage-theological` (blue-500) and `bg-stage-consultant` (blue-300) to show the three
+  advanced checks apart. They lighten along the blue ramp, so they stay visible on canvas
+  surfaces. The one new primitive is `--cat-amber-deep`.
   `bg-stage-advanced` is unchanged.
 - `workflow`: `statusFill`, `fillOf()`, `fillOrder`, `stageOfAny()`, `statusOfAny()` and the
   `StageOrStatus` type.
