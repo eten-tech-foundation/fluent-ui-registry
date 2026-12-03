@@ -64,7 +64,7 @@ export const stageFill: Record<Stage, string> = {
 
 /**
  * The background utility for each status. A status takes its stage's color, except the three
- * advanced checks, which step deeper in blue so they show apart.
+ * advanced checks, which lighten along the blue ramp so they show apart.
  */
 export const statusFill: Record<Status, string> = {
   not_started: stageFill['not-started'],

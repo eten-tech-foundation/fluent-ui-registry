@@ -128,7 +128,7 @@ describe('contrast', () => {
       }
     );
 
-    // The three advanced checks, shown apart by status, step deeper in blue.
+    // The three advanced checks, shown apart by status, lighten along the blue ramp.
     const checks = ['community', 'linguist', 'theological', 'consultant', 'complete'];
 
     it.each(checks.slice(1, -1))('%s shows on every surface the bar sits on', stage => {
