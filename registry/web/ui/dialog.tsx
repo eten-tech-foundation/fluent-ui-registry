@@ -11,7 +11,7 @@ export const overlayStyles =
   'fixed inset-0 z-50 animate-fade-in bg-shadow-cast data-[state=closed]:animate-fade-out';
 
 export const dialogPanelStyles =
-  'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-1/2 animate-pop-in flex-col gap-5 overflow-y-auto rounded-panel bg-surface-highlight p-6 text-fg-primary shadow-floating outline-none data-[state=closed]:animate-pop-out';
+  'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-1/2 animate-pop-in flex-col gap-5 overflow-y-auto rounded-panel bg-surface-raised p-6 text-fg-primary shadow-floating outline-none data-[state=closed]:animate-pop-out';
 
 export function Dialog(props: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot='dialog' {...props} />;
