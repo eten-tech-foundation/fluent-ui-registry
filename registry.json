@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "fluent",
-  "homepage": "https://fluent-ui-registry.vercel.app",
+  "homepage": "https://ui.fluent.bible",
   "items": [
     {
       "name": "tokens",

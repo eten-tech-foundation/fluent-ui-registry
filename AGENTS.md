@@ -26,6 +26,9 @@ Read `DESIGN.md` before touching tokens or components.
 
 `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm registry:build`, `pnpm build`.
 
+Cloudflare static hosting: `pnpm build:cf` writes `out/`; `pnpm preview:cf` emulates the
+assets-only Worker locally.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
