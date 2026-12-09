@@ -19,6 +19,5 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm registry:build
       - run: pnpm test
-      - run: pnpm exec next build
+      - run: pnpm build:cf

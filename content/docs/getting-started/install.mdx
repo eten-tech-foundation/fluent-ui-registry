@@ -29,8 +29,11 @@ files never mix with other components.
 Then set the host in `.env`. The shadcn CLI reads it; your app doesn't.
 
 ```bash title=".env"
-FLUENT_REGISTRY_URL=http://localhost:3000
+FLUENT_REGISTRY_URL=https://ui.fluent.bible
 ```
+
+Use `http://localhost:3000` instead only when testing registry changes from a local docs
+server.
 
 </Step>
 <Step>

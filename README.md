@@ -18,6 +18,23 @@ Before opening a PR:
 pnpm format && pnpm lint && pnpm typecheck && pnpm test
 ```
 
+## Cloudflare
+
+Production hosting is an assets-only Cloudflare Worker serving the static export in `out/` at
+<https://ui.fluent.bible>.
+
+```bash
+pnpm build:cf   # registry build plus Next static export
+pnpm preview:cf # local Workers emulation
+pnpm deploy:cf  # manual/emergency deploy; production uses Workers Builds
+```
+
+Workers Builds uses `main` as the production branch, `pnpm build:cf` as the build command, and
+`pnpm exec wrangler deploy` as the deploy command.
+
+The static deployment does not run `proxy.ts`. The direct markdown endpoints under `/llms.mdx/`,
+plus `/llms.txt` and `/llms-full.txt`, remain available.
+
 ## Layout
 
 | Path                  | What lives there                                                             |
