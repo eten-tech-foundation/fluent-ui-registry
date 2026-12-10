@@ -40,12 +40,13 @@ const RING = 2;
  * hue, worked out from mobile's colors.
  */
 const hues = [
-  { hue: 'green', ink: 'light' },
-  { hue: 'pink', ink: 'dark' },
-  { hue: 'purple', ink: 'light' },
-  { hue: 'yellow', ink: 'dark' },
-  { hue: 'orange', ink: 'dark' },
-  { hue: 'blue', ink: 'dark' },
+  { hue: 'green', color: 'var(--sys-cat-green)', ink: 'light' },
+  { hue: 'pink', color: 'var(--sys-cat-pink)', ink: 'dark' },
+  { hue: 'purple', color: 'var(--sys-cat-purple)', ink: 'light' },
+  { hue: 'yellow', color: 'var(--sys-cat-yellow)', ink: 'dark' },
+  { hue: 'orange', color: 'var(--sys-cat-orange)', ink: 'dark' },
+  // Faces use blue-500, not the brand blue, as mobile's avatar colors do.
+  { hue: 'blue', color: 'var(--blue-500)', ink: 'dark' },
 ] as const;
 const inks = { dark: 'var(--bone-950)', light: 'var(--bone-50)' };
 
@@ -74,13 +75,13 @@ function offCenter(x: number, y: number): [number, number] {
 /** The face for a name: its hue (by turn when given, else by name) and the beam geometry. */
 export function beamFace(name: string, turn?: number) {
   const n = nameHash(name);
-  const { hue, ink } = hues[(turn ?? n) % hues.length];
+  const { color, ink } = hues[(turn ?? n) % hues.length];
   const preX = unit(n, 10, 1);
   const preY = unit(n, 10, 2);
   const [x, y] = offCenter(preX < 5 ? preX + BOX / 9 : preX, preY < 5 ? preY + BOX / 9 : preY);
   return {
-    face: `var(--sys-cat-${hue})`,
-    tint: `color-mix(in oklab, var(--sys-cat-${hue}) 35%, var(--bone-50))`,
+    face: color,
+    tint: `color-mix(in oklab, ${color} 35%, var(--bone-50))`,
     ink: inks[ink],
     x,
     y,
@@ -107,7 +108,7 @@ export interface ReviewerAvatarProps extends React.ComponentPropsWithoutRef<'spa
   size?: number;
   /**
    * `gap` rings it in the page color, for avatars that overlap or sit on a marker. `selected` and
-   * `recording` add an ink or comment-yellow ring outside that.
+   * `recording` add an ink or comment-amber ring outside that.
    */
   ring?: 'none' | 'gap' | 'selected' | 'recording';
   /** Names the face for screen readers. Leave it out when a row or marker around it already names the person. */

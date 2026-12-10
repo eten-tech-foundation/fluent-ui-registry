@@ -2,11 +2,17 @@ import { differenceCiede2000 } from 'culori';
 
 import { coverColors, coverShader } from '@/registry/web/lib/cover-art';
 import {
+  fillOf,
+  fillOrder,
   fillsTotal,
   isComplete,
   ringFills,
   ringFillsOf,
+  stageFill,
   stageOf,
+  stageOfAny,
+  statusFill,
+  statusOfAny,
   statusOrder,
 } from '@/registry/web/lib/workflow';
 
@@ -67,6 +73,52 @@ describe('stageOf', () => {
       (['linguist_check', 'theological_check', 'consultant_check'] as const).map(stageOf)
     ).toEqual(['advanced', 'advanced', 'advanced']);
     expect(stageOf('draft')).toBe('drafting');
+  });
+});
+
+describe('statusFill', () => {
+  it('gives the three advanced checks their own steps', () => {
+    expect([
+      statusFill.linguist_check,
+      statusFill.theological_check,
+      statusFill.consultant_check,
+    ]).toEqual(['bg-stage-linguist', 'bg-stage-theological', 'bg-stage-consultant']);
+  });
+
+  it('gives every other status its stage color', () => {
+    for (const status of statusOrder.filter(s => stageOf(s) !== 'advanced')) {
+      expect(statusFill[status]).toBe(stageFill[stageOf(status)]);
+    }
+  });
+});
+
+describe('fillOf', () => {
+  it('takes a stage or a status', () => {
+    expect(fillOf('advanced')).toBe('bg-stage-advanced');
+    expect(fillOf('theological_check')).toBe('bg-stage-theological');
+    expect(fillOf('complete')).toBe('bg-stage-complete');
+    expect(stageOfAny('consultant_check')).toBe('advanced');
+    expect(stageOfAny('peer')).toBe('peer');
+    expect(statusOfAny('consultant_check')).toBe('consultant_check');
+    expect(statusOfAny('complete')).toBeUndefined();
+  });
+
+  it('orders stages and statuses together, each stage before its statuses', () => {
+    expect(fillOrder).toEqual([
+      'not-started',
+      'not_started',
+      'drafting',
+      'draft',
+      'peer',
+      'peer_check',
+      'community',
+      'community_review',
+      'advanced',
+      'linguist_check',
+      'theological_check',
+      'consultant_check',
+      'complete',
+    ]);
   });
 });
 

@@ -62,6 +62,53 @@ export const stageFill: Record<Stage, string> = {
   complete: 'bg-stage-complete',
 };
 
+/**
+ * The background utility for each status. A status takes its stage's color, except the three
+ * advanced checks, which lighten along the blue ramp so they show apart.
+ */
+export const statusFill: Record<Status, string> = {
+  not_started: stageFill['not-started'],
+  draft: stageFill.drafting,
+  peer_check: stageFill.peer,
+  community_review: stageFill.community,
+  linguist_check: 'bg-stage-linguist',
+  theological_check: 'bg-stage-theological',
+  consultant_check: 'bg-stage-consultant',
+  complete: stageFill.complete,
+};
+
+/**
+ * Dots, bars, and columns take a stage, or a status to show the three checks apart. The two never
+ * clash: `complete` is both, with one color.
+ */
+export type StageOrStatus = Stage | Status;
+
+const isStage = (value: StageOrStatus): value is Stage => stageOrder.includes(value as Stage);
+
+/** The stage a stage or status shows as. */
+export function stageOfAny(value: StageOrStatus): Stage {
+  return isStage(value) ? value : stageOf(value);
+}
+
+/** The status, if a status was given rather than a stage. */
+export function statusOfAny(value: StageOrStatus): Status | undefined {
+  return isStage(value) ? undefined : value;
+}
+
+/** The background utility for a stage or a status. */
+export function fillOf(value: StageOrStatus): string {
+  return isStage(value) ? stageFill[value] : statusFill[value];
+}
+
+/**
+ * Stages and statuses in workflow order, each stage just before its statuses, for stacking counts
+ * that mix the two.
+ */
+export const fillOrder: readonly StageOrStatus[] = stageOrder.flatMap(stage => [
+  stage,
+  ...statusOrder.filter(status => stageOf(status) === stage && status !== stage),
+]);
+
 /** How full each of the four stages of work is, 0–1: drafting, peer, community, advanced. */
 export type RingFills = readonly [number, number, number, number];
 

@@ -3,7 +3,7 @@ title: Stage label
 description: A stage's color as a dot, alone or beside the stage's name.
 ---
 
-import { StageDotDemo, StageLabelDemo } from './stage-label.demo';
+import { StageChecksDemo, StageDotDemo, StageLabelDemo } from './stage-label.demo';
 
 <ComponentPreview>
 <Preview>
@@ -41,8 +41,12 @@ The label ships no text. Pass the stage's name as children, translated. Stage na
 uses the [stage colors](/docs/foundations/color#workflow-stages) and is hidden from screen readers,
 so the name carries the meaning.
 
+`stage` also takes a chapter's status, like `theological_check`. The three advanced checks then
+show apart, lightening from blue-700 to blue-500 to blue-300, and the element gets `data-status` beside
+`data-stage`. Every other status has its stage's color.
+
 For the color alone in your own markup, `stageFill` from Workflow gives each stage's background
-utility.
+utility, `statusFill` each status's, and `fillOf()` takes either.
 
 ## Examples
 
@@ -64,11 +68,33 @@ from screen readers, so don't let the color be the only place the stage appears.
 </Code>
 </ComponentPreview>
 
+### The three checks
+
+Pass a status to say which advanced check a chapter is in. Use the check's own name beside it.
+
+<ComponentPreview>
+<Preview>
+  <StageChecksDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-label.demo.tsx#region=StageChecksDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
   data={[
-    { name: 'stage', type: 'Stage', required: true, description: 'Which stage color to show.' },
+    {
+      name: 'stage',
+      type: 'Stage | Status',
+      required: true,
+      description: 'Which stage color to show. A status shows the three advanced checks apart.',
+    },
     {
       name: 'children',
       type: 'ReactNode',

@@ -47,14 +47,23 @@
     --sys-cat-pink: var(--cat-pink);
 
     /* A comment being recorded, over the words and the stretch of audio it covers. */
-    --sys-accent-comment: var(--comment-yellow);
+    --sys-accent-comment: var(--sys-cat-amber);
 
-    /* Workflow stages are mobile's stage colors, as category hues. They hold in every mode. */
+    /*
+     * Workflow stages, as category hues. They hold in every mode. Each phase has one hue and its
+     * stages step through it: drafting then peer check in amber, which deepens, and the three
+     * checks in blue, which lighten from the brand blue along the ramp. Darker blues vanish on the
+     * canvas surfaces, so the checks step lighter. Advanced is the three checks shown as one
+     * stage, so it stays on the first blue step.
+     */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
-    --sys-stage-peer: var(--sys-cat-orange);
+    --sys-stage-peer: var(--cat-amber-deep);
     --sys-stage-community: var(--sys-cat-purple);
     --sys-stage-advanced: var(--sys-cat-blue);
+    --sys-stage-linguist: var(--sys-cat-blue);
+    --sys-stage-theological: var(--blue-500);
+    --sys-stage-consultant: var(--blue-300);
     --sys-stage-complete: var(--sys-cat-green);
   }
 
@@ -75,6 +84,13 @@
     --sys-border-highlight: var(--white);
     --sys-border-shadow: var(--bone-400);
     --sys-border-rim: var(--bone-400);
+    --sys-progress-draft: var(--cat-amber-strong);
+    --sys-progress-review: var(--sys-cat-purple);
+    --sys-progress-check: var(--sys-cat-blue);
+    --sys-progress-complete: var(--sys-cat-green);
+    --phase-draft-fg: oklch(0.4482 0.0818 64.01);
+    --phase-draft-ink: oklch(0.4088 0.0683 66.12);
+    --tone-tint-base: initial;
     --record-weight: var(--alpha-100);
     --tactile-flat: initial;
   }
@@ -102,6 +118,13 @@
     --sys-border-highlight: var(--bone-800);
     --sys-border-shadow: var(--black);
     --sys-border-rim: var(--bone-900);
+    --sys-progress-draft: var(--sys-cat-amber);
+    --sys-progress-review: color-mix(in oklab, var(--sys-cat-purple), var(--white) var(--alpha-24));
+    --sys-progress-check: var(--sys-cat-blue);
+    --sys-progress-complete: var(--sys-cat-green);
+    --phase-draft-fg: initial;
+    --phase-draft-ink: initial;
+    --tone-tint-base: initial;
     --sys-accent-primary: var(--brand-primary);
     --sys-fg-on-accent: var(--brand-primary-fg);
     --record-weight: var(--alpha-82);
@@ -118,10 +141,12 @@
   [data-mode='accent'] {
     color-scheme: dark;
     --sys-bg-default: var(--blue-700);
-    --sys-surface-default: var(--blue-800);
-    --sys-surface-highlight: var(--blue-700);
+    --sys-surface-default: var(--blue-600);
+    --sys-surface-highlight: var(--blue-500);
     --sys-surface-raised: var(--blue-700);
-    --sys-surface-sunken: var(--blue-900);
+    --sys-surface-sunken: var(--blue-800);
+    /* Tints mix into the sunken step, so small status text on them clears AA. */
+    --tone-tint-base: var(--sys-surface-sunken);
     --sys-surface-inverse: var(--bone-100);
     --sys-surface-inverse-muted: var(--blue-400);
     --sys-fg-primary: var(--white);
@@ -131,6 +156,12 @@
     --sys-border-highlight: var(--blue-500);
     --sys-border-shadow: var(--blue-900);
     --sys-border-rim: var(--blue-400);
+    --sys-progress-draft: var(--sys-cat-amber);
+    --sys-progress-review: var(--sys-accent-primary);
+    --sys-progress-check: var(--sys-accent-primary);
+    --sys-progress-complete: var(--sys-accent-primary);
+    --phase-draft-fg: initial;
+    --phase-draft-ink: initial;
     --sys-accent-primary: var(--bone-100);
     --sys-fg-on-accent: var(--blue-800);
     --record-weight: var(--alpha-48);
@@ -206,7 +237,11 @@
     --tone-fg: var(--sys-fg-on-accent);
     --tone-ink: var(--tone-accent-ink);
     --tone-hover: color-mix(in oklab, var(--tone-solid), var(--black) var(--alpha-12));
-    --tone-tint: color-mix(in oklab, var(--tone-solid) var(--alpha-12), var(--sys-surface-default));
+    --tone-tint: color-mix(
+      in oklab,
+      var(--tone-solid) var(--alpha-12),
+      var(--tone-tint-base, var(--sys-surface-default))
+    );
   }
 
   /* Tones come after the defaults so a tone wins on the same element. */
@@ -243,6 +278,74 @@
   [data-tone='warning'],
   [data-tone='info'] {
     --tone-ink: color-mix(in oklch, var(--tone-solid) var(--alpha-40), var(--ink-gray));
+  }
+
+  /*
+   * Phases. A scope with data-phase="not-started | draft | review | check | complete" sets one
+   * workflow phase's colors, so a stage label, a chapter heading or a chart inside it reads one set
+   * of names. The solid is the phase's hue. Its three steps are the stages inside the phase, in
+   * order (a custom workflow may add a third Draft stage). Each step is the hue, a mix of it at a
+   * fixed alpha step, or, for Check, the blue ramp; Draft's deep and strong ambers are the one pair
+   * no mix reaches. Tint, border, fg and ink follow the
+   * category chip recipe. Progress is the phase's color for a progress ring, per mode.
+   */
+  [data-phase] {
+    --phase-paper: oklch(from var(--sys-bg-default) l 0 none);
+    --phase-ink-gray: oklch(from var(--sys-fg-primary) l 0 none);
+    --phase-tint: color-mix(in oklch, var(--phase-solid) var(--alpha-32), var(--phase-paper));
+    --phase-border: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-paper));
+    --phase-fg: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-ink-gray));
+    --phase-ink: color-mix(in oklch, var(--phase-solid) var(--alpha-40), var(--phase-ink-gray));
+  }
+
+  [data-phase='not-started'] {
+    --phase-solid: var(--sys-cat-gray);
+    --phase-step-1: var(--sys-cat-gray);
+    --phase-step-2: color-mix(in oklab, var(--sys-cat-gray), var(--black) var(--alpha-12));
+    --phase-step-3: var(--phase-fg);
+    --phase-progress: var(--sys-fg-secondary);
+  }
+
+  /* Draft's text on hardware is hand-tuned browner than the recipe. Other modes use the recipe. */
+  [data-phase='draft'] {
+    --phase-solid: var(--sys-cat-amber);
+    --phase-fg: var(
+      --phase-draft-fg,
+      color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-ink-gray))
+    );
+    --phase-ink: var(
+      --phase-draft-ink,
+      color-mix(in oklch, var(--phase-solid) var(--alpha-40), var(--phase-ink-gray))
+    );
+    --phase-step-1: var(--sys-cat-amber);
+    --phase-step-2: var(--cat-amber-deep);
+    --phase-step-3: var(--cat-amber-strong);
+    --phase-progress: var(--sys-progress-draft);
+  }
+
+  /* Review's later steps are purple lifted toward white, then toward the bone page. */
+  [data-phase='review'] {
+    --phase-solid: var(--sys-cat-purple);
+    --phase-step-1: var(--sys-cat-purple);
+    --phase-step-2: color-mix(in oklab, var(--sys-cat-purple), var(--white) var(--alpha-24));
+    --phase-step-3: color-mix(in oklab, var(--sys-cat-purple), var(--bone-50) var(--alpha-64));
+    --phase-progress: var(--sys-progress-review);
+  }
+
+  [data-phase='check'] {
+    --phase-solid: var(--sys-cat-blue);
+    --phase-step-1: var(--sys-cat-blue);
+    --phase-step-2: var(--blue-500);
+    --phase-step-3: var(--blue-300);
+    --phase-progress: var(--sys-progress-check);
+  }
+
+  [data-phase='complete'] {
+    --phase-solid: var(--sys-cat-green);
+    --phase-step-1: var(--sys-cat-green);
+    --phase-step-2: color-mix(in oklab, var(--sys-cat-green), var(--black) var(--alpha-16));
+    --phase-step-3: var(--phase-fg);
+    --phase-progress: var(--sys-progress-complete);
   }
 
   /*

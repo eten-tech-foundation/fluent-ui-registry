@@ -29,7 +29,7 @@ hovered row is `surface-default`, the focus ring is the accent ink, and the scri
     {
       utility: 'bg-surface-raised',
       cssVar: '--sys-surface-raised',
-      usage: 'A card floating beside the page, like the app shell aside. Lighter only in hardware',
+      usage: 'A panel floating over the page, like the app shell aside. In hardware it is a step lighter than highlight; in canvas and accent the shadow lifts it',
     },
     { utility: 'bg-surface-sunken', cssVar: '--sys-surface-sunken', usage: 'Wells and pressed fills; never under secondary text' },
     {
@@ -113,6 +113,11 @@ also the scrim.
       usage: 'The one primary action in a view',
     },
     { utility: 'bg-accent-record', cssVar: '--sys-accent-record', usage: 'The record button' },
+    {
+      utility: 'border-accent-comment',
+      cssVar: '--sys-accent-comment',
+      usage: 'A comment while it records',
+    },
   ]}
 />
 
@@ -122,9 +127,12 @@ color is too dark to read.
 
 ## Workflow stages
 
-Each workflow stage has the color Fluent Mobile gives it, taken from the category hues: gray, amber,
-orange, purple, blue, and green. Stage colors hold in every mode, like the category hues they come
-from. Pair them with a label: color alone never carries the meaning.
+Workflow stages take their colors from the category hues, one hue per
+[phase](/docs/foundations/workflow#phases): gray for not started, amber for draft, purple for
+review, blue for check, and green for complete. Inside a phase the stages step along the hue:
+drafting is amber and peer check is deep amber, and the three advanced checks lighten from the
+brand blue (blue-700) to blue-500 to blue-300, since darker blues vanish on canvas surfaces. Stage colors hold in every mode, like the category hues they come from. Pair them with a
+label: color alone never carries the meaning.
 
 <TokenSwatches
   tokens={[
@@ -132,10 +140,36 @@ from. Pair them with a label: color alone never carries the meaning.
     { utility: 'bg-stage-drafting', cssVar: '--sys-stage-drafting', usage: 'Drafting' },
     { utility: 'bg-stage-peer', cssVar: '--sys-stage-peer', usage: 'Peer check' },
     { utility: 'bg-stage-community', cssVar: '--sys-stage-community', usage: 'Community review' },
-    { utility: 'bg-stage-advanced', cssVar: '--sys-stage-advanced', usage: 'Advanced checks' },
+    { utility: 'bg-stage-advanced', cssVar: '--sys-stage-advanced', usage: 'Advanced checks, as one stage' },
+    { utility: 'bg-stage-linguist', cssVar: '--sys-stage-linguist', usage: 'Linguist check' },
+    { utility: 'bg-stage-theological', cssVar: '--sys-stage-theological', usage: 'Theological check' },
+    { utility: 'bg-stage-consultant', cssVar: '--sys-stage-consultant', usage: 'Consultant check' },
     { utility: 'bg-stage-complete', cssVar: '--sys-stage-complete', usage: 'Complete' },
   ]}
 />
+
+## Progress
+
+A progress ring takes its phase's color, picked per mode so the arc reads on the page behind it.
+Accent mode draws every phase after Draft in the accent, since purple and green vanish on blue.
+Not started reads `fg-secondary`. Inside a [phase scope](/docs/foundations/workflow#phase-scope),
+`--phase-progress` picks the right one for you.
+
+<TokenSwatches
+  tokens={[
+    { utility: 'bg-progress-draft', cssVar: '--sys-progress-draft', usage: 'Draft' },
+    { utility: 'bg-progress-review', cssVar: '--sys-progress-review', usage: 'Review' },
+    { utility: 'bg-progress-check', cssVar: '--sys-progress-check', usage: 'Check' },
+    { utility: 'bg-progress-complete', cssVar: '--sys-progress-complete', usage: 'Complete' },
+  ]}
+/>
+
+| Phase    | Hardware                                  | Canvas                                 | Accent     |
+| -------- | ----------------------------------------- | -------------------------------------- | ---------- |
+| Draft    | strong amber (amber is 1.7:1 on the page) | amber                                  | amber      |
+| Review   | purple                                    | purple lifted 25% toward white (4.5:1) | the accent |
+| Check    | blue                                      | blue                                   | the accent |
+| Complete | green                                     | green                                  | the accent |
 
 ## Status
 
@@ -151,8 +185,9 @@ so its edge is the danger ink, the same red as the error message under it.
 The record red is the red hue mixed toward the ink by a weight each mode sets: solid in hardware, 82%
 in canvas, and 48% in accent, which lands on the reds Fluent Mobile uses in each mode.
 
-The comment yellow, `accent-comment`, marks a comment while it is being recorded: the words it is
-about and its stretch of the waveform. It is mobile's yellow 400 and holds in every mode.
+The comment amber, `accent-comment`, marks a comment while it is being recorded: the words it is
+about and its stretch of the waveform. It is the amber category hue and holds in every mode, on
+both apps.
 
 ## Category colors
 
@@ -183,7 +218,11 @@ at blue, purple, green, amber, and red, so a stock shadcn chart picks them up.
 
 Primitives are the raw ramps. Only the brand and system layers read them. Bone builds the surfaces
 and ink, and blue builds the brand and the accent mode. Every other hue is a single
-category color, and its lighter and darker versions are mixes, not ramp steps.
+category color, and its lighter and darker versions are mixes, not ramp steps. A mix weighs with
+a fixed alpha step (`--alpha-24`), never an ad-hoc percentage. Blue's lighter versions come from
+its ramp, since the blue category color is `blue-700`. Amber is the one exception: deep amber
+(`--cat-amber-deep`) and strong amber (`--cat-amber-strong`) step it toward orange for the Draft
+phase, which no mix reaches. A test holds stage, phase and progress colors to these rules.
 
 <RampStrip name='bone' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />
 <RampStrip name='blue' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />
@@ -191,7 +230,11 @@ category color, and its lighter and darker versions are mixes, not ramp steps.
 ## Rules
 
 - Never use a primitive (`bg-blue-700`) or a hex value in a component.
-- `fg-primary` passes WCAG AA on every surface in every mode, and `fg-secondary` on every surface
-  but `surface-sunken`, so keep secondary text off sunken wells. `fg-inactive` is decoration only.
+- `fg-primary` passes WCAG AA on every surface in hardware and canvas, and `fg-secondary` on every
+  surface but `surface-sunken`, so keep secondary text off sunken wells. `fg-inactive` is
+  decoration only.
+- In accent, `surface-default` and `surface-highlight` are light blues, as on Fluent Mobile. They
+  carry icons, fills and large words (24px, or 19px bold) only. Put small text on the page,
+  `surface-raised` or `surface-sunken`, and keep fields, cards and menus out of accent mode.
 - One brand fill per view. Everything else is a surface or a line.
 - Build a state from a role. When mobile has no role for a state, use the role mobile uses for it.

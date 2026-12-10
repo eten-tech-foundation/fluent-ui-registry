@@ -45,7 +45,8 @@ import { SegmentedBar } from '@/components/fluent/segmented-bar';
 
 Segments draw in the order you pass them. List them from most to least complete so the bar fills
 from the start edge (the left in left-to-right pages, the right in right-to-left pages). The bar
-uses the [stage colors](/docs/foundations/color#workflow-stages).
+uses the [stage colors](/docs/foundations/color#workflow-stages). A segment's `stage` also takes a
+status, like `consultant_check`, to show the three advanced checks as their own segments.
 
 The bar ships no text. Pass each stage's name as `label`, which the legend shows, and pass the
 bar's own `label`, which screen readers announce as one summary, like “36 pericopes: 18 complete,

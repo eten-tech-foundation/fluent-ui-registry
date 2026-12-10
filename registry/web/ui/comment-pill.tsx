@@ -170,7 +170,7 @@ export interface CommentCardProps extends React.ComponentPropsWithoutRef<'div'> 
 
 /**
  * The comment being recorded, floating over the source text where its range starts. Opaque, so the
- * text under it never competes, and outlined in the comment yellow. Put the author's face beside it.
+ * text under it never competes, and outlined in the comment amber. Put the author's face beside it.
  */
 export const CommentCard = React.forwardRef<HTMLDivElement, CommentCardProps>(function CommentCard(
   { rangeLabel, levels, label = `Recording a comment on ${rangeLabel}`, className, ...props },

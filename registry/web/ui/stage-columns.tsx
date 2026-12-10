@@ -4,16 +4,26 @@ import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { type Stage, stageFill, stageOrder } from '@/registry/web/lib/workflow';
+import {
+  fillOf,
+  fillOrder,
+  type StageOrStatus,
+  stageFill,
+  stageOfAny,
+  statusOfAny,
+} from '@/registry/web/lib/workflow';
 
 export interface StageColumn {
   id: string;
-  /** How many parts sit at each stage, like a chapter's passages. Stages left out count as none. */
-  counts: Partial<Record<Stage, number>>;
+  /**
+   * How many parts sit at each stage, like a chapter's passages. Stages left out count as none.
+   * Count by status instead to show the three advanced checks apart.
+   */
+  counts: Partial<Record<StageOrStatus, number>>;
 }
 
 function totalOf(column: StageColumn): number {
-  return stageOrder.reduce((sum, stage) => sum + (column.counts[stage] ?? 0), 0);
+  return fillOrder.reduce((sum, stage) => sum + (column.counts[stage] ?? 0), 0);
 }
 
 function tallest(columns: readonly StageColumn[]): number {
@@ -32,13 +42,14 @@ function Fill({ column, max }: { column: StageColumn; max: number }) {
       {total === 0 ? (
         <span className={cn('grow', stageFill['not-started'])} />
       ) : (
-        stageOrder
+        fillOrder
           .filter(stage => (column.counts[stage] ?? 0) > 0)
           .map(stage => (
             <span
               key={stage}
-              className={stageFill[stage]}
-              data-stage={stage}
+              className={fillOf(stage)}
+              data-stage={stageOfAny(stage)}
+              data-status={statusOfAny(stage)}
               style={{ flexGrow: column.counts[stage] }}
             />
           ))

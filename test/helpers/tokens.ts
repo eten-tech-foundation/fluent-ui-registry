@@ -116,7 +116,8 @@ export function resolveColor(
 
 /**
  * Evaluate a color the way a browser would, for the forms the tokens and helpers write:
- * `var()`, `oklch(from <color> l 0 none)`, and `color-mix(in oklch, <color> <weight>, <color>)`.
+ * `var()`, `oklch(from <color> l 0 none)`, and `color-mix()` in oklch or oklab with the weight on
+ * either color and one side uncolored.
  */
 export function evaluateColor(
   vars: Map<string, string>,
@@ -130,19 +131,25 @@ export function evaluateColor(
   const gray = input.match(/^oklch\(from (.+) l 0 none\)$/);
   if (gray) return { mode: 'oklch', l: evaluateColor(vars, gray[1], scheme).l, c: 0 };
 
-  const mix = input.match(/^color-mix\( ?in oklch, (.+?) ?\)$/);
+  // With one side uncolored, an oklab mix keeps the colored side's hue, so it matches oklch here.
+  const mix = input.match(/^color-mix\( ?in ok(?:lch|lab), (.+?) ?\)$/);
   if (mix) {
     const [first, second] = splitTopLevel(mix[1]);
-    const cut = first.lastIndexOf(' ');
-    const weightToken = first.slice(cut + 1);
-    const weight =
-      parseFloat(
-        weightToken.startsWith('var(')
-          ? resolve(vars, weightToken.slice(4, -1), scheme)
-          : weightToken
-      ) / 100;
-    const a = evaluateColor(vars, first.slice(0, cut), scheme);
-    const b = evaluateColor(vars, second, scheme);
+    const split = (arg: string): [string, number | null] => {
+      const cut = arg.lastIndexOf(' ');
+      const token = cut < 0 ? '' : arg.slice(cut + 1);
+      const raw = token.startsWith('var(')
+        ? resolve(vars, token.slice(4, -1), scheme)
+        : /^[\d.]+%$/.test(token)
+          ? token
+          : null;
+      return raw === null ? [arg, null] : [arg.slice(0, cut), parseFloat(raw) / 100];
+    };
+    const [firstColor, firstWeight] = split(first);
+    const [secondColor, secondWeight] = split(second);
+    const weight = firstWeight ?? (secondWeight === null ? 0.5 : 1 - secondWeight);
+    const a = evaluateColor(vars, firstColor, scheme);
+    const b = evaluateColor(vars, secondColor, scheme);
     if (a.c > 0 && b.c > 0) throw new Error(`mix needs an uncolored side: ${value}`);
     return {
       mode: 'oklch',

@@ -126,6 +126,21 @@ describe('StageColumns', () => {
     expect(stages).toEqual(['peer', 'complete']);
     expect(third?.querySelector('.bg-stage-not-started')).not.toBeNull();
   });
+  it('stacks status counts in workflow order, the three checks apart', () => {
+    const { container } = render(
+      <StageColumns
+        columns={[
+          { id: 'c1', counts: { complete: 2, consultant_check: 1, linguist_check: 3, draft: 1 } },
+        ]}
+        label='Mark'
+      />
+    );
+    const parts = [...container.querySelectorAll('[data-slot=stage-columns] [data-stage]')];
+    expect(
+      parts.map(el => el.getAttribute('data-status') ?? el.getAttribute('data-stage'))
+    ).toEqual(['draft', 'linguist_check', 'consultant_check', 'complete']);
+    expect(parts[2]).toHaveClass('bg-stage-consultant');
+  });
 });
 
 describe('StageColumnPicker', () => {

@@ -63,7 +63,7 @@ export interface VerseMarkProps extends Omit<React.ComponentPropsWithoutRef<'spa
   selected?: boolean;
   /** Its comment or note is playing. It looks selected. */
   playing?: boolean;
-  /** A comment on it is being recorded: outlined in the comment yellow. */
+  /** A comment on it is being recorded: outlined in the comment amber. */
   recording?: boolean;
   /** Makes the phrase a button that opens its comment or note. */
   onSelect?: () => void;
