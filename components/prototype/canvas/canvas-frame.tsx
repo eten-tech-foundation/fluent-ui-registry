@@ -50,18 +50,19 @@ export const CanvasFrame = React.memo(function CanvasFrame({
       onDoubleClick={() => onOpen(box.id)}
     >
       <div
-        className='absolute start-0 bottom-full flex origin-bottom-left scale-(--frame-label) items-baseline gap-2 pb-2 whitespace-nowrap'
+        className='absolute start-0 bottom-full flex origin-bottom-left scale-(--frame-label) flex-col pb-2'
         style={{ maxWidth: `calc(${box.width}px / var(--frame-label))` }}
       >
         <span
           className={cn(
-            'max-w-full shrink-0 truncate text-label',
+            'truncate text-label',
             selected ? 'text-accent-primary' : 'text-fg-primary'
           )}
+          title={screen?.title ?? box.id}
         >
           {screen?.title ?? box.id}
         </span>
-        <span className='min-w-0 truncate font-meta text-meta text-fg-secondary'>
+        <span className='truncate font-meta text-meta text-fg-secondary'>
           {box.id}
           {screen?.presentation ? ` · ${screen.presentation}` : null}
         </span>

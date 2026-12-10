@@ -14,20 +14,11 @@ import {
   SelectValue,
 } from '@/registry/web/ui/select';
 import { Switch } from '@/registry/web/ui/switch';
-import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 
-import type { Display } from './bridge';
 import { edgeStyles } from './canvas/edges';
 import { noteTones } from './canvas/notes';
-import {
-  type ColorMode,
-  deviceSizes,
-  type Direction,
-  type Flow,
-  type FlowState,
-  type LinkKind,
-  linkKinds,
-} from './define';
+import { deviceSizes, type Flow, type FlowState, type LinkKind, linkKinds } from './define';
 import { findGaps, linksFrom, linksTo, notesOn } from './graph';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -63,8 +54,6 @@ interface KnobsPanelProps {
   view: 'prototype' | 'canvas';
   state: FlowState;
   onStateChange: (state: FlowState) => void;
-  display: Display;
-  onDisplayChange: (display: Display) => void;
   sizeId: string;
   onSizeChange: (sizeId: string) => void;
   kinds: ReadonlySet<LinkKind>;
@@ -77,14 +66,18 @@ interface KnobsPanelProps {
   onCopyBrief: (id: string) => Promise<void>;
 }
 
-/** Scenario knobs, display settings, and, on the canvas, the selected frame and the gaps. */
+type PanelTab = 'scenario' | 'screen' | 'gaps';
+
+/**
+ * Three tabs: the scenario (knobs, device size, and on the canvas which links show), the screen
+ * that's selected or on the stage, and the flow's gaps. Picking a frame on the canvas opens the
+ * screen tab.
+ */
 export function KnobsPanel({
   flow,
   view,
   state,
   onStateChange,
-  display,
-  onDisplayChange,
   sizeId,
   onSizeChange,
   kinds,
@@ -98,112 +91,114 @@ export function KnobsPanel({
 }: KnobsPanelProps) {
   const id = React.useId();
   const sizes = deviceSizes[flow.device];
+  const gapCount = React.useMemo(() => {
+    const gaps = findGaps(flow);
+    return (
+      gaps.stubs.length +
+      gaps.orphans.length +
+      gaps.notes.length +
+      gaps.related.length +
+      gaps.conditional.length
+    );
+  }, [flow]);
+  const [tab, setTab] = React.useState<PanelTab>(
+    selected && view === 'canvas' ? 'screen' : 'scenario'
+  );
+
+  // A frame picked on the canvas opens its details; clicking through the prototype doesn't.
+  const [lastSelected, setLastSelected] = React.useState(selected);
+  if (selected !== lastSelected) {
+    setLastSelected(selected);
+    if (selected && view === 'canvas') setTab('screen');
+  }
 
   return (
-    <div className='flex flex-col'>
-      {flow.knobs?.length ? (
-        <Section title='Scenario'>
-          {flow.knobs.map(knob =>
-            knob.kind === 'toggle' ? (
-              <Row htmlFor={`${id}-${knob.key}`} key={knob.key} label={knob.label}>
-                <Switch
-                  checked={state[knob.key] === true}
-                  id={`${id}-${knob.key}`}
-                  onCheckedChange={checked => onStateChange({ ...state, [knob.key]: checked })}
-                />
-              </Row>
-            ) : (
-              <div className='flex flex-col gap-1.5' key={knob.key}>
-                <span className='text-body-sm text-fg-primary' id={`${id}-${knob.key}`}>
-                  {knob.label}
-                </span>
-                <Select
-                  value={String(state[knob.key] ?? '')}
-                  onValueChange={value => onStateChange({ ...state, [knob.key]: value })}
-                >
-                  <SelectTrigger aria-labelledby={`${id}-${knob.key}`} size='sm'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {knob.options.map(option => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )
-          )}
-          <Button
-            className='self-start'
-            size='sm'
-            variant='ghost'
-            onClick={() => onStateChange({ ...flow.state })}
-          >
-            Reset scenario
-          </Button>
+    <Tabs
+      className='flex min-h-full flex-col'
+      value={tab}
+      onValueChange={next => setTab(next as PanelTab)}
+    >
+      <TabsList aria-label='Panel' className='sticky top-0 z-10 shrink-0 bg-surface-default px-5'>
+        <TabsTrigger value='scenario'>Scenario</TabsTrigger>
+        <TabsTrigger value='screen'>Screen</TabsTrigger>
+        <TabsTrigger value='gaps'>Gaps · {gapCount}</TabsTrigger>
+      </TabsList>
+
+      <TabsContent className='mt-0 flex flex-col' value='scenario'>
+        {flow.description ? (
+          <p className='border-b border-border-subtle px-5 py-4 text-body-sm text-fg-secondary'>
+            {flow.description}
+          </p>
+        ) : null}
+        {flow.knobs?.length ? (
+          <Section title='Scenario'>
+            {flow.knobs.map(knob =>
+              knob.kind === 'toggle' ? (
+                <Row htmlFor={`${id}-${knob.key}`} key={knob.key} label={knob.label}>
+                  <Switch
+                    checked={state[knob.key] === true}
+                    id={`${id}-${knob.key}`}
+                    onCheckedChange={checked => onStateChange({ ...state, [knob.key]: checked })}
+                  />
+                </Row>
+              ) : (
+                <div className='flex flex-col gap-1.5' key={knob.key}>
+                  <span className='text-body-sm text-fg-primary' id={`${id}-${knob.key}`}>
+                    {knob.label}
+                  </span>
+                  <Select
+                    value={String(state[knob.key] ?? '')}
+                    onValueChange={value => onStateChange({ ...state, [knob.key]: value })}
+                  >
+                    <SelectTrigger aria-labelledby={`${id}-${knob.key}`} size='sm'>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {knob.options.map(option => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )
+            )}
+            <Button
+              className='self-start'
+              size='sm'
+              variant='ghost'
+              onClick={() => onStateChange({ ...flow.state })}
+            >
+              Reset scenario
+            </Button>
+          </Section>
+        ) : null}
+
+        <Section title='Device'>
+          <div className='flex flex-col gap-1.5'>
+            <span className='text-body-sm text-fg-primary' id={`${id}-size`}>
+              Size
+            </span>
+            <Select value={sizeId} onValueChange={onSizeChange}>
+              <SelectTrigger aria-labelledby={`${id}-size`} size='sm'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {flow.device === 'desktop' ? (
+                  <SelectItem value='fill'>Fill the stage</SelectItem>
+                ) : null}
+                {sizes.map(size => (
+                  <SelectItem key={size.id} value={size.id}>
+                    {size.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </Section>
-      ) : null}
 
-      <Section title='Display'>
-        <div className='flex flex-col gap-1.5'>
-          <span className='text-body-sm text-fg-primary' id={`${id}-size`}>
-            Size
-          </span>
-          <Select value={sizeId} onValueChange={onSizeChange}>
-            <SelectTrigger aria-labelledby={`${id}-size`} size='sm'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {flow.device === 'desktop' ? (
-                <SelectItem value='fill'>Fill the stage</SelectItem>
-              ) : null}
-              {sizes.map(size => (
-                <SelectItem key={size.id} value={size.id}>
-                  {size.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <Tabs
-          aria-label='Color mode'
-          value={display.mode}
-          variant='segmented'
-          onValueChange={mode => onDisplayChange({ ...display, mode: mode as ColorMode })}
-        >
-          <TabsList className='w-full'>
-            <TabsTrigger className='flex-1' value='hardware'>
-              Hardware
-            </TabsTrigger>
-            <TabsTrigger className='flex-1' value='canvas'>
-              Canvas
-            </TabsTrigger>
-            <TabsTrigger className='flex-1' value='accent'>
-              Accent
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Tabs
-          aria-label='Direction'
-          value={display.dir}
-          variant='segmented'
-          onValueChange={dir => onDisplayChange({ ...display, dir: dir as Direction })}
-        >
-          <TabsList className='w-full'>
-            <TabsTrigger className='flex-1' value='ltr'>
-              Left to right
-            </TabsTrigger>
-            <TabsTrigger className='flex-1' value='rtl'>
-              Right to left
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </Section>
-
-      {view === 'canvas' ? (
-        <>
+        {view === 'canvas' ? (
           <Section title='Links'>
             {linkKinds.map(kind => (
               <Row htmlFor={`${id}-kind-${kind}`} key={kind} label={edgeStyles[kind].label}>
@@ -226,19 +221,30 @@ export function KnobsPanel({
               <Switch checked={showNotes} id={`${id}-notes`} onCheckedChange={onShowNotesChange} />
             </Row>
           </Section>
-          {selected ? (
-            <Inspector
-              flow={flow}
-              screenId={selected}
-              onCopyBrief={onCopyBrief}
-              onOpen={onOpen}
-              onSelect={onSelect}
-            />
-          ) : null}
-          <GapsSection flow={flow} onSelect={onSelect} />
-        </>
-      ) : null}
-    </div>
+        ) : null}
+      </TabsContent>
+
+      <TabsContent className='mt-0 flex flex-col' value='screen'>
+        {selected ? (
+          <Inspector
+            flow={flow}
+            screenId={selected}
+            view={view}
+            onCopyBrief={onCopyBrief}
+            onOpen={onOpen}
+            onSelect={onSelect}
+          />
+        ) : (
+          <p className='px-5 py-4 text-body-sm text-fg-secondary'>
+            Pick a screen on the canvas to see where it leads, its notes and its Figma frame.
+          </p>
+        )}
+      </TabsContent>
+
+      <TabsContent className='mt-0 flex flex-col' value='gaps'>
+        <GapsSection flow={flow} onSelect={onSelect} />
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -283,12 +289,14 @@ function ScreenButton({
 function Inspector({
   flow,
   screenId,
+  view,
   onSelect,
   onOpen,
   onCopyBrief,
 }: {
   flow: Flow;
   screenId: string;
+  view: 'prototype' | 'canvas';
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
   onCopyBrief: (id: string) => Promise<void>;
@@ -302,7 +310,7 @@ function Inspector({
   const notes = notesOn(flow, screenId);
 
   return (
-    <Section title='Selected'>
+    <Section title={view === 'canvas' ? 'Selected' : 'On the stage'}>
       <div className='flex flex-col gap-1'>
         <p className='text-label text-fg-primary'>{screen.title}</p>
         <p className='font-meta text-meta text-fg-secondary'>{screenId}</p>
@@ -316,10 +324,12 @@ function Inspector({
         ) : null}
       </div>
       <div className='flex flex-wrap gap-2'>
-        <Button size='sm' onClick={() => onOpen(screenId)}>
-          <PlayIcon weight='fill' />
-          Open in prototype
-        </Button>
+        {view === 'canvas' ? (
+          <Button size='sm' onClick={() => onOpen(screenId)}>
+            <PlayIcon weight='fill' />
+            Open in prototype
+          </Button>
+        ) : null}
         <Button
           size='sm'
           variant='outline'
@@ -397,7 +407,7 @@ function GapsSection({ flow, onSelect }: { flow: Flow; onSelect: (id: string) =>
     gaps.conditional.length;
 
   return (
-    <Section title={`Gaps · ${total}`}>
+    <Section title={total ? `${total} to look at` : 'Nothing to look at'}>
       <GapGroup empty='Every screen is built.' title='Not built'>
         {gaps.stubs.map(id => (
           <li key={id}>

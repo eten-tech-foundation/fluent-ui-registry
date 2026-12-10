@@ -45,7 +45,7 @@ interface BoardProps {
 }
 
 /** Rendered heights of a frame label and a row title at 100%, padding included. */
-const frameLabelPx = 28;
+const frameLabelPx = 44;
 const rowLabelPx = 40;
 const minZoom = 0.03;
 const maxZoom = 2;
@@ -296,14 +296,26 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
   const initialized = React.useRef(false);
   React.useEffect(() => {
     if (!active) return;
-    const current = selectedRef.current;
-    if (!initialized.current) {
-      initialized.current = true;
-      if (current) focusFrame(current, false);
-      else fitAll(false);
-    } else if (current) {
-      center(current);
-    }
+    const settle = () => {
+      const current = selectedRef.current;
+      if (!initialized.current) {
+        initialized.current = true;
+        if (current) focusFrame(current, false);
+        else fitAll(false);
+      } else if (current) {
+        center(current);
+      }
+    };
+    const element = container.current;
+    if (viewport().width || !element) return settle();
+    // The board has no size until the page lays out; fit once it does, not at 100%.
+    const observer = new ResizeObserver(() => {
+      if (!viewport().width) return;
+      observer.disconnect();
+      settle();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [active, center, fitAll, focusFrame]);
 
   React.useEffect(() => {
@@ -457,10 +469,14 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
             key={row.id}
             style={{ left: row.x, top: row.y }}
           >
-            <span className='text-overline text-fg-secondary'>
-              {row.id === unsortedRow ? 'Not in a flow' : 'Flow'}
-            </span>
-            <span className='text-title text-fg-primary'>{row.title}</span>
+            {row.id === unsortedRow ? (
+              <span className='text-title text-fg-secondary'>Not in a flow yet</span>
+            ) : (
+              <>
+                <span className='text-overline text-fg-secondary'>Flow</span>
+                <span className='text-title text-fg-primary'>{row.title}</span>
+              </>
+            )}
           </div>
         ))}
         {frames.map(box => (
