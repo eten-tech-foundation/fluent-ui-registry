@@ -1,0 +1,101 @@
+---
+title: Comment pill
+description: A saved comment in a reviewer's stack, and the card for the comment being recorded.
+---
+
+import { CommentCardDemo, CommentPillDemo } from './comment-pill.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Review › Range Review). Fluent's
+  web app uses [Audio clip](/docs/components/passage/audio-clip)'s bubble instead.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <CommentPillDemo />
+</Preview>
+<Code>
+
+```tsx file=./comment-pill.demo.tsx#region=CommentPillDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+A saved comment is a pill of its bars. Tap it to open it: it grows, rings in the ink, and shows a play
+button at its end. While it plays, the button shows Pause inside a progress ring, and the bars fill
+in.
+
+## Installation
+
+<InstallTabs item='comment-pill'>
+
+```tsx title="components/fluent/comment-pill.tsx" file=../../../../registry/web/ui/comment-pill.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { CommentPill } from '@/components/fluent/comment-pill';
+
+<CommentPill
+  label="Naomi's comment, 0:36 to 0:46"
+  levels={comment.levels}
+  onPlay={toggle}
+  onSelect={() => select(comment.id)}
+  playing={playing}
+  progress={progress}
+  selected={selectedId === comment.id}
+/>
+```
+
+## Examples
+
+### Recording a comment
+
+`CommentCard` floats over the review while a comment records. It shows the locked range and the
+comment's bars as they come in.
+
+<ComponentPreview>
+<Preview>
+  <CommentCardDemo />
+</Preview>
+<Code>
+
+```tsx file=./comment-pill.demo.tsx#region=CommentCardDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'levels', type: 'number[]', description: 'The comment’s levels, 0–1.' },
+    { name: 'label', type: 'string', description: 'Like "Naomi’s comment, 0:36 to 0:46".' },
+    { name: 'selected', type: 'boolean', default: 'false', description: 'Open: taller, ringed, with play.' },
+    { name: 'onSelect', type: '() => void' },
+    { name: 'onPlay', type: '() => void', description: 'Plays the open comment.' },
+    { name: 'playing', type: 'boolean', default: 'false' },
+    { name: 'progress', type: 'number', default: '0', description: 'How far it has played, 0–1.' },
+    { name: 'playLabel', type: 'string', default: "'Play the comment'" },
+    { name: 'pauseLabel', type: 'string', default: "'Pause the comment'" },
+    { name: 'playedLabel', type: 'string', default: "'Comment played'", description: 'The progress ring’s name.' },
+  ]}
+/>
+
+### CommentCard
+
+<PropsTable
+  data={[
+    { name: 'rangeLabel', type: 'string', description: 'The locked range, like "0:36 – 0:46".' },
+    { name: 'levels', type: 'number[]', description: 'The comment so far. It grows as the reviewer speaks.' },
+    { name: 'label', type: 'string', default: "'Recording a comment on 0:36 – 0:46'" },
+  ]}
+/>

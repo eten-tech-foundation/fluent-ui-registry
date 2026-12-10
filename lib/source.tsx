@@ -1,9 +1,9 @@
 import { type LoaderPlugin, llms, loader } from 'fumadocs-core/source';
 
 import { docs } from '@/.source/server';
-import { StatusChip } from '@/components/docs/status-chip';
+import { PlatformChip, StatusChip } from '@/components/docs/status-chip';
 
-import { getItemStatus } from './registry';
+import { getItemPlatform, getItemStatus } from './registry';
 import { docsRoute } from './shared';
 
 function registryStatusPlugin(): LoaderPlugin {
@@ -17,11 +17,15 @@ function registryStatusPlugin(): LoaderPlugin {
           .pop()
           ?.replace(/\.mdx?$/, '');
         const status = itemName ? getItemStatus(itemName) : undefined;
-        if (!status) return node;
+        const platform = itemName ? getItemPlatform(itemName) : undefined;
+        if (!status && !platform) return node;
         node.name = (
           <>
             {node.name}
-            <StatusChip status={status} />
+            <span className='ms-auto flex shrink-0 gap-1'>
+              {platform ? <PlatformChip platform={platform} /> : null}
+              {status ? <StatusChip status={status} /> : null}
+            </span>
           </>
         );
         return node;

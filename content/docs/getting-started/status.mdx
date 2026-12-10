@@ -1,17 +1,18 @@
 ---
 title: Status chips
-description: What the Beta and New labels in the sidebar mean.
+description: What the Beta, New, and Mobile labels in the sidebar mean.
 ---
 
 Some components carry a chip next to their name in the sidebar.
 
-| Chip     | Meaning                                                                                         |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| **Beta** | Ready to use, but the props may still change. Breaking changes are called out in the changelog. |
-| **New**  | Recently added or substantially changed. Worth a look even if you've used it before.            |
+| Chip       | Meaning                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| **Beta**   | Ready to use, but the props may still change. Breaking changes are called out in the changelog. |
+| **New**    | Recently added or substantially changed. Worth a look even if you've used it before.            |
+| **Mobile** | Built for Fluent Mobile's screens only, like the hardware keys. Don't use it in the web app.    |
 
-A chip shows for 60 days after the date in the item's `meta.statusSince`, then disappears on its
-own. Components with no chip are stable.
+A Beta or New chip shows for 60 days after the date in the item's `meta.statusSince`, then
+disappears on its own. Components with no chip are stable. The Mobile chip stays.
 
 ## Setting a status
 
@@ -23,3 +24,17 @@ Status lives in `registry.json`, on the item:
   "meta": { "status": "beta", "statusSince": "2026-11-23" }
 }
 ```
+
+Mark a mobile-only item with `platform`:
+
+```json
+{
+  "name": "key",
+  "meta": { "status": "beta", "statusSince": "2026-12-10", "platform": "mobile" }
+}
+```
+
+Its docs page opens with a **Mobile only** callout, and lives under
+[Mobile](/docs/components/mobile/key) in the sidebar, in the order of Fluent Mobile's component
+gallery. A web component with one mobile-only option, like Switch's `hardware` variant, says so on
+that option instead.

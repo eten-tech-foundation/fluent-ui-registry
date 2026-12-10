@@ -1,0 +1,20 @@
+{
+  "title": "Mobile",
+  "defaultOpen": true,
+  "pages": [
+    "---Controls---",
+    "key",
+    "round-button",
+    "hardware-panel",
+    "---Player---",
+    "take-fan",
+    "---Review---",
+    "range-waveform",
+    "reviewer-avatar",
+    "word",
+    "comment-pill",
+    "pass-button",
+    "---Cards---",
+    "attention-card"
+  ]
+}

@@ -3,7 +3,7 @@ title: Switch
 description: A setting that takes effect the moment it's flipped.
 ---
 
-import { SwitchDemo } from './switch.demo';
+import { SwitchDemo, SwitchHardwareDemo } from './switch.demo';
 
 <ComponentPreview>
 <Preview>
@@ -39,6 +39,32 @@ import { Switch } from '@/components/fluent/switch';
 </Field>
 ```
 
+## Examples
+
+### Mode toggle
+
+<Callout type='info' title='Mobile only'>
+  `variant='hardware'` is Fluent Mobile's Mode toggle, from its component gallery (Controls › Switch
+  and Mode toggle). Fluent's web app doesn't use it.
+</Callout>
+
+A wide, sunken slider between Listen and Record on the player's
+[Hardware panel](/docs/components/mobile/hardware-panel). It fills red in Record. Disable it while a
+take records, so the mode can't change mid-take.
+
+<ComponentPreview>
+<Preview>
+  <SwitchHardwareDemo />
+</Preview>
+<Code>
+
+```tsx file=./switch.demo.tsx#region=SwitchHardwareDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
@@ -51,5 +77,11 @@ import { Switch } from '@/components/fluent/switch';
       description: 'Called on change.',
     },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks interaction.' },
+    {
+      name: 'variant',
+      type: "'default' | 'hardware'",
+      default: "'default'",
+      description: '`hardware` is Fluent Mobile’s Mode toggle. Mobile only.',
+    },
   ]}
 />

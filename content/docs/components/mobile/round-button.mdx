@@ -1,0 +1,95 @@
+---
+title: Round button
+description: A 48px round button, soft or flat, and the progress ring that goes around it.
+---
+
+import { ProgressRingDemo, RoundButtonDemo } from './round-button.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Controls › Round button and
+  Progress ring). Fluent's web app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <RoundButtonDemo />
+</Preview>
+<Code>
+
+```tsx file=./round-button.demo.tsx#region=RoundButtonDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+`soft` is tactile, raised on a light screen and pressed in when held. `flat` is for the dark canvas
+and blue accent screens, so put it inside a canvas or accent scope. `selected` turns it inverse, for
+a toggle that's on, like Review's text pane, or the main action on a blue screen. Give it `text` and
+the circle stretches into a pill at the same height.
+
+## Installation
+
+<InstallTabs item='round-button'>
+
+```tsx title="components/fluent/round-button.tsx" file=../../../../registry/web/ui/round-button.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { RoundButton } from '@/components/fluent/round-button';
+
+<RoundButton label='Close review' variant='flat'>
+  <XIcon />
+</RoundButton>
+```
+
+## Examples
+
+### Progress ring
+
+`ProgressRing` is a 56px ring around a round button, for how far a comment has played. It doesn't
+show at 0.
+
+<ComponentPreview>
+<Preview>
+  <ProgressRingDemo />
+</Preview>
+<Code>
+
+```tsx file=./round-button.demo.tsx#region=ProgressRingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', description: 'The button’s name for screen readers.' },
+    { name: 'variant', type: "'soft' | 'flat'", default: "'soft'" },
+    { name: 'selected', type: 'boolean', default: 'false', description: 'Inverse, for a toggle that’s on or the main action.' },
+    {
+      name: 'announceSelected',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set false when selected only marks the main action.',
+    },
+    { name: 'text', type: 'string', description: 'A word after the icon. The circle becomes a pill.' },
+  ]}
+/>
+
+### ProgressRing
+
+<PropsTable
+  data={[
+    { name: 'value', type: 'number', description: '0–1. At 0 the ring doesn’t show.' },
+    { name: 'label', type: 'string', description: 'What’s in progress, like "Comment played".' },
+  ]}
+/>

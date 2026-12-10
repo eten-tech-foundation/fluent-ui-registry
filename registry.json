@@ -320,7 +320,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "An instant on/off setting.",
+      "description": "An instant on/off setting, plus Fluent Mobile's mode toggle.",
       "dependencies": ["radix-ui"],
       "registryDependencies": ["@fluent/cn", "@fluent/field"],
       "files": [
@@ -798,6 +798,207 @@
       "meta": {
         "status": "beta",
         "statusSince": "2026-11-23"
+      }
+    },
+    {
+      "name": "key",
+      "type": "registry:ui",
+      "title": "Key",
+      "description": "A Fluent Mobile hardware key, raised at rest and sunk while pressed or latched, plus the dark deck keys sit in.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/key.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/key.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "round-button",
+      "type": "registry:ui",
+      "title": "Round button",
+      "description": "Fluent Mobile's 48px round button, soft or flat, and the progress ring that goes around it.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/round-button.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/round-button.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "hardware-panel",
+      "type": "registry:ui",
+      "title": "Hardware panel",
+      "description": "The player panel on Fluent Mobile: the key deck, the Listen and Record mode toggle, and the speaker grill.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/key", "@fluent/switch"],
+      "files": [
+        {
+          "path": "registry/web/ui/hardware-panel.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/hardware-panel.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "take-fan",
+      "type": "registry:ui",
+      "title": "Take fan",
+      "description": "A verse's takes as a fanned stack, and the card for the take in front: wave, length, and the official toggle.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/motion", "@fluent/waveform"],
+      "files": [
+        {
+          "path": "registry/web/ui/take-fan.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/take-fan.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "reviewer-avatar",
+      "type": "registry:ui",
+      "title": "Reviewer avatar",
+      "description": "A generated face for a reviewer, the same on every device, colored by turn order.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/reviewer-avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/reviewer-avatar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "word",
+      "type": "registry:ui",
+      "title": "Word",
+      "description": "One token of the script, with the reading and Range Review states.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/word.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/word.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "range-waveform",
+      "type": "registry:ui",
+      "title": "Range waveform",
+      "description": "Range Review's waveform: the take scrolling under a fixed window, with comment bands, markers, the play knob, and the range chip.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/reviewer-avatar",
+        "@fluent/round-button",
+        "@fluent/waveform"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/range-waveform.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/range-waveform.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "comment-pill",
+      "type": "registry:ui",
+      "title": "Comment pill",
+      "description": "A saved comment in a reviewer's stack, and the card for the comment being recorded.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/round-button"],
+      "files": [
+        {
+          "path": "registry/web/ui/comment-pill.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/comment-pill.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "pass-button",
+      "type": "registry:ui",
+      "title": "Pass button",
+      "description": "Hold to hand Range Review to the next reviewer on a shared phone.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/reviewer-avatar"],
+      "files": [
+        {
+          "path": "registry/web/ui/pass-button.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/pass-button.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "attention-card",
+      "type": "registry:ui",
+      "title": "Attention card",
+      "description": "Something on Home that needs me, told as a sentence, with what to do about it.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/avatar"],
+      "files": [
+        {
+          "path": "registry/web/ui/attention-card.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/attention-card.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
       }
     },
     {

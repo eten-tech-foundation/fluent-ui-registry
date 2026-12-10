@@ -1,0 +1,65 @@
+---
+title: Attention card
+description: Home's card for the one thing that needs me now.
+---
+
+import { AttentionCardDemo } from './attention-card.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Cards › Attention card).
+  Fluent's web app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <AttentionCardDemo />
+</Preview>
+<Code>
+
+```tsx file=./attention-card.demo.tsx#region=AttentionCardDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+The card sits at the top of Home when something is waiting on me, like changes a peer checker
+requested. It says what kind of thing it is, who or what it's about, and what to do. The whole card is
+one button, read as one sentence: "Changes requested. Ravi left 3 notes on your Mark 14. Make
+changes." Faces show the people involved, and the title names them for screen readers.
+
+## Installation
+
+<InstallTabs item='attention-card'>
+
+```tsx title="components/fluent/attention-card.tsx" file=../../../../registry/web/ui/attention-card.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { AttentionCard } from '@/components/fluent/attention-card';
+
+<AttentionCard
+  actionLabel='Make changes'
+  eyebrow='Changes requested'
+  faces={['RK']}
+  onClick={openChanges}
+  title='Ravi left 3 notes on your Mark 14'
+/>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'eyebrow', type: 'string', description: 'What kind of thing needs me, like "Changes requested".' },
+    { name: 'title', type: 'string', description: 'Who or what, as a sentence.' },
+    { name: 'actionLabel', type: 'string', description: 'What to do about it, like "Make changes".' },
+    { name: 'faces', type: 'string[]', description: 'Initials of the people involved.' },
+    { name: 'label', type: 'string', description: 'The card’s name. Defaults to eyebrow, title, and action as sentences.' },
+  ]}
+/>

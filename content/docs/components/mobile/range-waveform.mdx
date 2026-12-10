@@ -1,0 +1,95 @@
+---
+title: Range waveform
+description: Range Review's waveform, scrolling under a fixed window, with comment bands and markers.
+---
+
+import { RangeWaveformDemo } from './range-waveform.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Review › Range Review). Fluent's
+  web app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <RangeWaveformDemo />
+</Preview>
+<Code>
+
+```tsx file=./range-waveform.demo.tsx#region=RangeWaveformDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+In Range Review a peer checker picks 3–30 seconds of a take, plays it, and records a comment on it.
+The window stays centered and the take scrolls under it. Drag the waveform to move the range, or drag
+an edge of the window to resize it. At its shortest or longest the window thickens and a chip shows
+the length. The play knob under the window plays just the range.
+
+While a comment records, the window locks in comment yellow and the waveform outside it dims. Saved
+comments sit behind the waveform as bands, with the author's face on a marker above. Markers that
+overlap stack into lanes. Tap a marker to select its comment.
+
+With a keyboard, the waveform is a slider: the arrow keys move the range a second at a time,
+Shift with an arrow resizes it, and Home and End jump to the ends of the take. The take is laid out
+left to right in every language, like a timeline.
+
+## Installation
+
+<InstallTabs item='range-waveform'>
+
+```tsx title="components/fluent/range-waveform.tsx" file=../../../../registry/web/ui/range-waveform.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { RangeWaveform } from '@/components/fluent/range-waveform';
+
+<RangeWaveform
+  comments={comments}
+  duration={take.duration}
+  levels={take.levels}
+  mode={mode}
+  onPlay={playRange}
+  onRangeChange={setRange}
+  onSelectComment={select}
+  playhead={currentTime}
+  range={range}
+  selectedId={selectedId}
+/>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'levels', type: 'number[]', description: 'The take’s loudness, 0–1, two values per second.' },
+    { name: 'duration', type: 'number', description: 'The take’s length, in seconds.' },
+    { name: 'range', type: '{ start: number; end: number }', description: 'In seconds.' },
+    { name: 'onRangeChange', type: '(range) => void', description: 'Kept 3–30 seconds long and inside the take.' },
+    {
+      name: 'mode',
+      type: "'idle' | 'playingRange' | 'playing' | 'recording'",
+      default: "'idle'",
+      description: 'Playing scrolls the take under a centered playhead. Recording locks the window.',
+    },
+    { name: 'playhead', type: 'number', description: 'Seconds into the take, while playing.' },
+    { name: 'comments', type: '{ id; author; start; end }[]', description: 'A band and a marker each.' },
+    { name: 'selectedId', type: 'string | null' },
+    { name: 'onSelectComment', type: '(id: string) => void' },
+    { name: 'onPlay', type: '() => void', description: 'The play knob under the window.' },
+    { name: 'label', type: 'string', default: "'Range'", description: 'The slider’s name.' },
+    { name: 'hint', type: 'string', description: 'How to work the slider from a keyboard.' },
+    { name: 'valueText', type: '(range, duration) => string', description: 'Defaults to "0:10 to 0:17 of 0:52".' },
+    { name: 'commentLabel', type: '(comment) => string', description: 'Defaults to "Naomi’s comment, 0:12 to 0:19".' },
+    { name: 'playLabel', type: 'string', default: "'Play the range'" },
+    { name: 'pauseLabel', type: 'string', default: "'Pause'" },
+    { name: 'playedLabel', type: 'string', default: "'Range played'", description: 'The knob’s progress ring.' },
+  ]}
+/>
