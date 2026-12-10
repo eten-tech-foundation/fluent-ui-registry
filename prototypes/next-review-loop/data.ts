@@ -1,9 +1,13 @@
 import type { Stage } from '@/registry/web/lib/workflow';
 
-export const project = { name: 'Living Water Initiative', milestone: 'Gospels Phase 1' };
+export const project = {
+  name: 'Living Water Initiative',
+  language: 'Spanish',
+  milestone: 'Gospels Phase 1',
+};
 
-export const joseph = { name: 'Joseph', initials: 'JS' };
-export const ravi = { name: 'Ravi', initials: 'RK' };
+export const joseph = { name: 'Joseph', initials: 'JS', chapters: 3 };
+export const ravi = { name: 'Ravi', initials: 'RK', chapters: 2 };
 
 export const initials: Record<string, string> = {
   Joseph: 'JS',
@@ -18,10 +22,29 @@ export const reviewRounds = {
   group: ['Ravi', 'Naomi', 'Grace'],
 } as const;
 
+/** Home's books. Art is seeded as the app seeds it: `${book}:book`, grouped by book. */
 export const books = [
-  { name: 'Mark', seed: 'mark', progress: 0.42, linked: true },
-  { name: 'Ruth', seed: 'ruth', progress: 0.62, linked: false },
-  { name: 'Jonah', seed: 'jonah', progress: 1, linked: false },
+  {
+    name: 'Mark',
+    milestone: project.milestone,
+    counts: '3 yours · 2 with others · 11 open',
+    recorded: 0.42,
+    linked: true,
+  },
+  {
+    name: 'Ruth',
+    milestone: 'Old Testament stories',
+    counts: '2 yours · 2 open',
+    recorded: 0.62,
+    linked: false,
+  },
+  {
+    name: 'Jonah',
+    milestone: 'Old Testament stories',
+    counts: '4 peer checked',
+    recorded: 1,
+    linked: false,
+  },
 ];
 
 export interface Passage {
@@ -32,7 +55,10 @@ export interface Passage {
   current?: boolean;
 }
 
-export const chapter = { name: 'Mark 14', number: 14 };
+export const chapter = { name: 'Mark 14', book: 'Mark', number: 14 };
+
+/** The verse range a cover sets large, like "17–21". */
+export const versesOf = (passage: Passage) => passage.heading.split(':')[1] ?? passage.heading;
 
 export const passages: Passage[] = [
   { reference: 'Mark 14:1–11', heading: '14:1–11', title: 'The anointing at Bethany' },

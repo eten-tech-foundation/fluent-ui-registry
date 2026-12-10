@@ -215,12 +215,12 @@ function Review({ round }: { round: readonly string[] }) {
   const rangeLabel = `${formatTime(range.start)} – ${formatTime(range.end)}`;
 
   return (
-    <div className='flex h-full flex-col bg-bg-default' data-slot='mobile-screen'>
+    <div className='flex h-full flex-col bg-bg-default' data-skin='next' data-slot='next-screen'>
       <div
         className='flex min-h-0 flex-1 flex-col bg-bg-default text-fg-primary'
         data-mode='accent'
       >
-        <header className='flex shrink-0 items-center gap-3 px-6 pt-4'>
+        <header className='flex shrink-0 items-center gap-3 px-5 py-3'>
           <h1 className='flex-1 truncate text-overline'>Review · Take 2</h1>
           <RoundButton
             label='Show the text'
@@ -246,7 +246,7 @@ function Review({ round }: { round: readonly string[] }) {
         >
           {textOn ? (
             <div
-              className='relative pt-6 transition-transform duration-release ease-standard motion-reduce:transition-none'
+              className='relative transition-transform duration-release ease-standard motion-reduce:transition-none'
               style={{ transform: `translateY(${scroll}px)` }}
             >
               <div className='ms-[76px] me-6 flex flex-wrap gap-y-1' ref={wordsRef}>

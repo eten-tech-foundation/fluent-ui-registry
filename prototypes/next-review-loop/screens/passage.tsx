@@ -1,34 +1,35 @@
 'use client';
 
 import {
-  ArrowLeftIcon,
+  BooksIcon,
   CaretDownIcon,
   CircleIcon,
   EjectIcon,
   PauseIcon,
   PlayIcon,
+  RecordIcon,
   SkipBackIcon,
   SkipForwardIcon,
   StopIcon,
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { BackButton, SyncCloud } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
+import { cn } from '@/registry/web/lib/cn';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
-import { IconButton } from '@/registry/web/ui/icon-button';
 import { Key } from '@/registry/web/ui/key';
+import { RoundButton } from '@/registry/web/ui/round-button';
 import { type FanTake, TAKE_UNDO_MS, TakeCard, TakeFan } from '@/registry/web/ui/take-fan';
-import { toast } from '@/registry/web/ui/toaster';
 import { Waveform } from '@/registry/web/ui/waveform';
-import { Word } from '@/registry/web/ui/word';
 
 import {
   earlierTakes,
+  script as scriptWords,
   fit,
   LEVELS_PER_SECOND,
   passages,
-  script,
   speech,
   TAKE_SECONDS,
   verses,
@@ -38,9 +39,10 @@ import { useTicker } from '../parts';
 const current = passages.find(p => p.current)!;
 const BARS = 56;
 const source = fit(speech(TAKE_SECONDS * LEVELS_PER_SECOND, 9), BARS * 1.5);
-const verseStarts = script.filter(w => w.verse).map(w => w.at);
+const verseStarts = scriptWords.filter(w => w.verse).map(w => w.at);
 const MAX_TAKES = 5;
-const takeLabel = (n: number) => `v. 17–21 · Take ${n}`;
+/** The passage is recorded whole here, so a take is the passage's, as in the app's passage mode. */
+const takeLabel = (n: number) => `Passage take ${n}`;
 
 interface Take {
   id: string;
@@ -48,24 +50,115 @@ interface Take {
   levels: number[];
 }
 
-function Script({ verse, playing }: { verse: number; playing: boolean }) {
+/**
+ * The script as the app sets it: one run-on paragraph, verse numbers raised in title type. While
+ * the source plays, the other verses dim. `size` is the hero's body or the open player's lead.
+ */
+function Script({
+  size,
+  verse,
+  playing,
+}: {
+  size: 'hero' | 'player';
+  verse: number;
+  playing: boolean;
+}) {
   return (
-    <div className='flex flex-wrap gap-y-1.5 px-5'>
-      {script.map((w, i) => (
-        <Word
-          key={i}
-          variant={w.verse ? 'verse' : playing && w.number === verse ? 'current' : 'plain'}
+    <p className={cn('px-5', size === 'hero' ? 'line-clamp-4 text-body' : 'text-lead')}>
+      {verses.map(v => (
+        <span
+          className={cn(
+            'transition-colors duration-release ease-standard',
+            playing && v.number !== verse ? 'text-fg-secondary' : 'text-fg-primary'
+          )}
+          key={v.number}
         >
-          {w.text}
-        </Word>
+          <span
+            className={cn(
+              'text-title leading-none text-fg-secondary',
+              size === 'player' && 'align-super'
+            )}
+          >
+            {v.number}
+          </span>{' '}
+          {v.text}{' '}
+        </span>
       ))}
+    </p>
+  );
+}
+
+/** Record on the hero: a flat round button with a red dot, ringed in accent/record. */
+function RecordAction({ onClick }: { onClick: () => void }) {
+  return (
+    <span className='rounded-full border-2 border-accent-record p-0.5'>
+      <RoundButton label='Record a take' variant='flat' onClick={onClick}>
+        <RecordIcon className='text-accent-record' weight='fill' />
+      </RoundButton>
+    </span>
+  );
+}
+
+/** The grip that opens the player, and the takes line above the actions. */
+function Grip({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      aria-label='Open the full player'
+      className='flex w-full cursor-pointer justify-center py-3 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
+      type='button'
+      onClick={onClick}
+    >
+      <span className='h-1 w-9 rounded-full bg-fg-secondary' />
+    </button>
+  );
+}
+
+/** The Resources card, docked at the bottom of the page under the closed hero. */
+function ResourcesCard() {
+  return (
+    <div
+      className='absolute inset-x-3 bottom-0 rounded-t-[24px] bg-bg-default shadow-floating'
+      data-slot='resources-card'
+    >
+      <span aria-hidden className='flex justify-center pt-2'>
+        <span className='h-1 w-9 rounded-full bg-fg-inactive' />
+      </span>
+      <div className='flex items-center gap-4 px-4 pt-2 pb-4'>
+        <span className='flex flex-1 items-center gap-2'>
+          <BooksIcon className='size-6 text-fg-secondary' />
+          <span className='text-body text-fg-primary'>Resources</span>
+        </span>
+        <span aria-hidden className='flex gap-1'>
+          {[0, 1, 2].map(index => (
+            <span className='size-9 rounded-[8px] bg-surface-sunken' key={index} />
+          ))}
+        </span>
+      </div>
     </div>
   );
 }
 
+/** The centred title on the hero, or the start-aligned one in the open player. Opens the title sheet. */
+function Title({ align }: { align: 'center' | 'start' }) {
+  return (
+    <ProtoLink link='passage.title'>
+      <button
+        className={cn(
+          'min-w-0 cursor-pointer truncate rounded-[8px] text-overline text-fg-primary outline-none focus-visible:ring-2 focus-visible:ring-tone-ink',
+          align === 'center' ? 'absolute inset-x-[80px] text-center' : 'flex-1 text-start'
+        )}
+        type='button'
+      >
+        {current.title}
+      </button>
+    </ProtoLink>
+  );
+}
+
 export function PassageScreen() {
-  const { state, setState, stack, back } = useProto();
+  const { state, setState } = useProto();
   const changes = state.send === 'changes';
+  const [open, setOpen] = React.useState(false);
 
   const [recordMode, setRecordMode] = React.useState(false);
   const [playing, setPlaying] = React.useState(false);
@@ -121,19 +214,13 @@ export function PassageScreen() {
     setProgress(0);
     setFrontId(id);
   };
-  const seekVerse = (index: number) => setPosition(verseStarts[index]!);
   const finishTake = () => {
     const take = { id: `take-${nextNumber}`, number: nextNumber, levels: live };
     setTakes(ts => [...ts, take]);
     setHeld('none');
     bringForward(take.id);
     if (officialId === null) setOfficialId(take.id);
-    if (state.recorded !== true) {
-      setState({ recorded: true });
-      toast.info('Mark 14 is recorded. Send it from Home or the book page.');
-    } else if (changes) {
-      toast.info(`Take ${nextNumber} saved. Send Mark 14 again from Home or the book page.`);
-    }
+    if (state.recorded !== true) setState({ recorded: true });
   };
 
   const fan: FanTake[] = takes.map(t => ({
@@ -149,40 +236,79 @@ export function PassageScreen() {
     fan.push({ id: 'placeholder', takeNumber: nextNumber, placeholder: true });
   }
 
+  const takesLine = `${takes.length} ${takes.length === 1 ? 'take' : 'takes'}`;
+  const openPlayer = (mode: 'listen' | 'record') => {
+    setRecordMode(mode === 'record');
+    setPlaying(false);
+    setOpen(true);
+  };
+
+  if (!open) {
+    return (
+      <div
+        className='relative flex h-full flex-col bg-bg-default text-fg-primary'
+        data-skin='next'
+        data-slot='next-screen'
+      >
+        <div className='bg-bg-default pb-1 text-fg-primary' data-mode='canvas'>
+          <header className='relative flex items-center justify-between gap-3 px-5 py-3'>
+            <BackButton variant='flat' />
+            <Title align='center' />
+            <SyncCloud variant='flat' />
+          </header>
+          <div className='relative'>
+            <Script playing={false} size='hero' verse={0} />
+            <span
+              aria-hidden
+              className='pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-bg-default'
+            />
+          </div>
+          <div className='flex flex-col items-center gap-3 px-5 pt-4'>
+            <p className='text-meta text-fg-secondary'>{takesLine}</p>
+            <div className='flex items-center justify-center gap-3'>
+              <RoundButton
+                className='px-5'
+                label='Listen'
+                text='Listen'
+                variant='flat'
+                onClick={() => openPlayer('listen')}
+              >
+                <PlayIcon weight='fill' />
+              </RoundButton>
+              <RecordAction onClick={() => openPlayer('record')} />
+            </div>
+          </div>
+          <Grip onClick={() => openPlayer('listen')} />
+        </div>
+        <ResourcesCard />
+      </div>
+    );
+  }
+
   return (
-    <div className='flex h-full flex-col bg-bg-default' data-slot='mobile-screen'>
+    <div className='flex h-full flex-col bg-bg-default' data-skin='next' data-slot='next-screen'>
       <div
         className='flex min-h-0 flex-1 flex-col bg-bg-default text-fg-primary'
         data-mode='canvas'
       >
-        <header className='flex min-h-14 shrink-0 items-center gap-1 px-2'>
-          {stack.length > 1 ? (
-            <IconButton label='Back' tooltip={false} onClick={back}>
-              <ArrowLeftIcon className='rtl:-scale-x-100' />
-            </IconButton>
-          ) : null}
-          <ProtoLink link='passage.title'>
-            <button
-              className='flex min-w-0 flex-1 cursor-pointer flex-col rounded-box px-1 text-start focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
-              type='button'
-            >
-              <span className='truncate text-meta text-fg-secondary'>{current.reference}</span>
-              <span className='flex items-center gap-1 text-title'>
-                <span className='truncate'>{current.title}</span>
-                <CaretDownIcon aria-hidden className='size-4 shrink-0 text-fg-secondary' />
-              </span>
-            </button>
-          </ProtoLink>
+        <header className='flex shrink-0 items-center justify-between gap-3 px-5 py-3'>
+          <Title align='start' />
+          <RoundButton label='Close the player' variant='flat' onClick={() => setOpen(false)}>
+            <CaretDownIcon />
+          </RoundButton>
         </header>
+        <div className='min-h-0 flex-1 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)] pb-8'>
+          <Script
+            playing={playing && !recordMode}
+            size='player'
+            verse={verses[verseIndex]!.number}
+          />
+        </div>
         {changes ? (
-          <p className='mx-5 mb-3 rounded-box bg-surface-highlight px-4 py-3 text-body-sm'>
-            <span className='text-label'>Changes requested.</span> Re-record where the comments
-            point, then send Mark 14 again.
+          <p className='shrink-0 px-5 pb-3 text-meta text-fg-secondary'>
+            Changes requested · Re-record where the comments point
           </p>
         ) : null}
-        <div className='min-h-0 flex-1 overflow-y-auto pb-4'>
-          <Script playing={playing && !recordMode} verse={verses[verseIndex]!.number} />
-        </div>
         {recordMode ? (
           <div className='flex shrink-0 flex-col gap-3 px-4 pb-4'>
             <TakeFan
@@ -223,15 +349,17 @@ export function PassageScreen() {
             )}
           </div>
         ) : (
-          <Waveform
-            bars={source}
-            className='mx-5 mb-4 shrink-0'
-            duration={TAKE_SECONDS}
-            label='Source audio'
-            marks={verses.map((v, i) => ({ at: verseStarts[i]!, label: String(v.number) }))}
-            onSeek={setPosition}
-            position={position}
-          />
+          <div className='flex shrink-0 flex-col gap-2 px-5 pb-4'>
+            <Waveform
+              bars={source}
+              duration={TAKE_SECONDS}
+              label={`${current.reference} playback`}
+              marks={verses.map((v, i) => ({ at: verseStarts[i]!, label: String(v.number) }))}
+              onSeek={setPosition}
+              position={position}
+            />
+            <p className='text-center text-meta text-fg-secondary'>{current.reference}</p>
+          </div>
         )}
       </div>
       <HardwarePanel
@@ -294,24 +422,11 @@ export function PassageScreen() {
             >
               {playing ? <PauseIcon weight='fill' /> : <PlayIcon weight='fill' />}
             </Key>
-            <Key
-              disabled={verseIndex === 0}
-              label={
-                verseIndex === 0 ? 'Previous' : `Previous: verse ${verses[verseIndex - 1]!.number}`
-              }
-              onClick={() => seekVerse(verseIndex - 1)}
-            >
+            {/* The passage is recorded whole, so there's no verse to step to, as in the app. */}
+            <Key disabled label='Previous'>
               <SkipBackIcon weight='fill' />
             </Key>
-            <Key
-              disabled={verseIndex === verses.length - 1}
-              label={
-                verseIndex === verses.length - 1
-                  ? 'Next'
-                  : `Next: verse ${verses[verseIndex + 1]!.number}`
-              }
-              onClick={() => seekVerse(verseIndex + 1)}
-            >
+            <Key disabled label='Next'>
               <SkipForwardIcon weight='fill' />
             </Key>
           </>

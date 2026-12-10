@@ -1,8 +1,8 @@
 'use client';
 
+import { DialogAction } from '@/components/prototype/mobile/dialog';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { Button } from '@/registry/web/ui/button';
 import { toast } from '@/registry/web/ui/toaster';
 
 import { chapter, joseph } from '../data';
@@ -11,15 +11,16 @@ export function FinishReviewScreen() {
   const { state, setState, back } = useProto();
   const comments = typeof state.comments === 'number' ? state.comments : 0;
   return (
-    <div className='flex flex-col gap-4 pb-2'>
-      <p className='text-body-sm text-fg-secondary'>
+    <div className='flex flex-col gap-4 px-4'>
+      <p className='text-body text-fg-secondary'>
         {comments === 0
           ? `No comments yet. Record one on a range to send ${chapter.name} back.`
           : `${comments} ${comments === 1 ? 'comment' : 'comments'} on Take 2.`}
       </p>
-      <div className='flex flex-col gap-2'>
+      <div className='flex flex-col gap-1'>
         <ProtoLink link='finish.back'>
-          <Button
+          <DialogAction
+            className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
             disabled={comments === 0}
             onClick={() => {
               setState({ send: 'changes' });
@@ -27,14 +28,16 @@ export function FinishReviewScreen() {
             }}
           >
             Send back to {joseph.name}
-          </Button>
+          </DialogAction>
         </ProtoLink>
         <ProtoLink link='finish.on'>
-          <Button variant='outline'>Send to Community Review</Button>
+          <DialogAction className='bg-surface-default text-fg-primary active:bg-surface-sunken'>
+            Send to Community Review
+          </DialogAction>
         </ProtoLink>
-        <Button variant='ghost' onClick={back}>
+        <DialogAction quiet onClick={back}>
           Keep reviewing
-        </Button>
+        </DialogAction>
       </div>
     </div>
   );

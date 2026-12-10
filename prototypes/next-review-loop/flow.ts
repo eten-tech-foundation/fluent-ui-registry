@@ -58,9 +58,11 @@ export const nextReviewLoopFlow = defineFlow({
     },
     passage: {
       title: 'Mark 14:17–21',
-      description: 'The player: Listen to the source, then Record takes on the fan.',
+      description:
+        'The passage page opens on the dark hero. Listen or Record opens the player: the source on its waveform, takes on the fan.',
       route: '(app)/(stack)/passage',
       figma: figma('2555-743'),
+      statusBarMode: 'canvas',
     },
     'title-sheet': {
       title: 'One of you will betray me',
