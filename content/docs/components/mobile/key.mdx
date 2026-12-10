@@ -1,0 +1,71 @@
+---
+title: Key
+description: A hardware key, raised at rest and sunk while pressed or latched.
+---
+
+import { KeyDemo } from './key.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Controls › Key). Fluent's web
+  app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <KeyDemo />
+</Preview>
+<Code>
+
+```tsx file=./key.demo.tsx#region=KeyDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Keys are the player's transport: Play, Previous and Next in Listen, and Record, Play and Eject in
+Record. A key is 96px tall and stretches to fill its slot in a `KeyDeck`, the dark strip keys sit in
+with a 2px gap between them.
+
+A pressed key drops 4px onto its sunken face and its lip narrows. `active` holds it there, for Play
+while it plays or Record while it records. When the label already says what pressing does next, like
+Play turning into Pause, set `announceLatched={false}` so the key isn't also read out as pressed.
+
+## Installation
+
+<InstallTabs item='key'>
+
+```tsx title="components/fluent/key.tsx" file=../../../../registry/web/ui/key.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Key, KeyDeck } from '@/components/fluent/key';
+
+<KeyDeck>
+  <Key active={playing} announceLatched={false} label={playing ? 'Pause' : 'Play'} onClick={toggle}>
+    {playing ? <PauseIcon weight='fill' /> : <PlayIcon weight='fill' />}
+  </Key>
+</KeyDeck>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', description: 'The key’s name for screen readers, like "Record".' },
+    { name: 'active', type: 'boolean', default: 'false', description: 'Latched: held down while on.' },
+    {
+      name: 'announceLatched',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set false when the label already names the next action.',
+    },
+    { name: 'lip', type: 'boolean', default: 'true', description: 'The highlight lip along the bottom edge.' },
+    { name: 'disabled', type: 'boolean', default: 'false' },
+  ]}
+/>

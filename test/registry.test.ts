@@ -10,7 +10,7 @@ interface Item {
   type: string;
   files: { path: string; type: string; target?: string }[];
   registryDependencies?: string[];
-  meta?: { status?: string; statusSince?: string };
+  meta?: { status?: string; statusSince?: string; platform?: string };
 }
 
 const items = registry.items as Item[];
@@ -78,6 +78,16 @@ describe('registry.json', () => {
     for (const item of components) {
       expect(item.meta?.status, item.name).toBeDefined();
       expect(docs, item.name).toContain(`${item.name}.mdx`);
+    }
+  });
+
+  it('documents mobile-only items under Mobile, flagged at the top of the page', () => {
+    for (const item of items.filter(item => item.meta?.platform === 'mobile')) {
+      const page = path.join(root, 'content/docs/components/mobile', `${item.name}.mdx`);
+      expect(existsSync(page), item.name).toBe(true);
+      const body = readFileSync(page, 'utf8').split(/^---$/m)[2] ?? '';
+      expect(body.match(/<Callout|<ComponentPreview/)?.[0], item.name).toBe('<Callout');
+      expect(body, item.name).toContain("title='Mobile only'");
     }
   });
 });

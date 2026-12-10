@@ -2,6 +2,17 @@
 
 Entries group by month. Each line names the registry item that changed.
 
+## December 2026
+
+- Mobile, in beta and mobile only: `key`, `round-button`, `hardware-panel`, `take-fan`,
+  `reviewer-avatar`, `word`, `range-waveform`, `comment-pill`, `pass-button`, `attention-card`.
+  Ported from Fluent Mobile's component gallery, for its player, Range Review, and Home. Their docs
+  live under Mobile and open with a Mobile only callout.
+- `switch`: a `hardware` variant, Fluent Mobile's Mode toggle between Listen and Record. Mobile
+  only.
+- Registry: `meta.platform: "mobile"` marks an item built for Fluent Mobile's screens only. The docs
+  sidebar shows it as a Mobile chip, which doesn't expire like Beta and New.
+
 ## November 2026
 
 - `tokens`: first release. Primitives, brand, and system layers, with hardware, canvas, and accent

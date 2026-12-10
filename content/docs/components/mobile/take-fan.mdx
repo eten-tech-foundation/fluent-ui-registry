@@ -1,0 +1,108 @@
+---
+title: Take fan
+description: A verse's takes as a fanned stack, and the card for the take in front.
+---
+
+import { TakeFanDemo } from './take-fan.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Player › Take fan and Take
+  card). Fluent's web app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <TakeFanDemo />
+</Preview>
+<Code>
+
+```tsx file=./take-fan.demo.tsx#region=TakeFanDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Takes fan out either side of the one in front, oldest first, smaller and lower the further back they
+sit. Tap a take to bring it forward. The take being recorded comes to the front with a red edge, and
+a dashed slot shows where the next take lands.
+
+`TakeCard` is the take in front: its wave, its length, and the official toggle. The official take is
+blue, and its tile carries a check. Deleting a take leaves it in place for five seconds, dashed, with
+an Undo that runs down. Mobile deletes by dragging a take to the bin; here a focused take deletes with
+Delete or Backspace.
+
+## Installation
+
+<InstallTabs item='take-fan'>
+
+```tsx title="components/fluent/take-fan.tsx" file=../../../../registry/web/ui/take-fan.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { TakeCard, TakeFan } from '@/components/fluent/take-fan';
+
+<TakeFan frontId={frontId} onDelete={remove} onSelect={setFrontId} takes={takes} />
+<TakeCard
+  bars={take.bars}
+  duration={take.duration}
+  label='v. 23 · Take 3'
+  official={take.official}
+  onMakeOfficial={() => makeOfficial(take.id)}
+  verse={23}
+/>
+```
+
+## Props
+
+### TakeFan
+
+<PropsTable
+  data={[
+    { name: 'takes', type: 'FanTake[]', description: 'In order, oldest first.' },
+    { name: 'frontId', type: 'string | null', description: 'The take in front.' },
+    { name: 'onSelect', type: '(id: string) => void', description: 'Brings a take forward. A deleted take’s tap undoes.' },
+    { name: 'onDelete', type: '(id: string) => void', description: 'Delete or Backspace on a take. Omit to turn deleting off.' },
+    { name: 'takeLabel', type: '(take: FanTake) => string', description: 'Defaults to "Take 3, official, selected".' },
+  ]}
+/>
+
+### FanTake
+
+<PropsTable
+  data={[
+    { name: 'id', type: 'string' },
+    { name: 'takeNumber', type: 'number' },
+    { name: 'official', type: 'boolean', description: 'Blue, with a check.' },
+    { name: 'selected', type: 'boolean', description: 'The chapter’s picked take, which may not be in front.' },
+    { name: 'recording', type: 'boolean', description: 'In front with a red edge.' },
+    { name: 'paused', type: 'boolean', description: 'Being recorded, paused, and not saved yet.' },
+    { name: 'placeholder', type: 'boolean', description: 'The dashed slot for the next take.' },
+    { name: 'deleted', type: 'boolean', description: 'Deleted, with the undo window open.' },
+    { name: 'passage', type: 'string', description: 'A passage take over this verse, like "v. 22–25".' },
+  ]}
+/>
+
+### TakeCard
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', description: 'Like "v. 23 · Take 3".' },
+    { name: 'verse', type: 'number | string', description: 'The verse chip at the start of the wave.' },
+    { name: 'bars', type: 'number[]' },
+    { name: 'duration', type: 'number', description: 'In seconds. Leave it out before the take exists.' },
+    { name: 'progress', type: 'number', default: '0', description: 'How much has played, 0–1.' },
+    { name: 'recording', type: 'boolean', default: 'false' },
+    { name: 'official', type: 'boolean', default: 'false' },
+    { name: 'onMakeOfficial', type: '() => void', description: 'Shows the official toggle.' },
+    { name: 'onUndo', type: '() => void', description: 'The take is deleted: the card offers Undo.' },
+    { name: 'blockedReason', type: 'string', description: 'Why recording is off, in place of the label.' },
+    { name: 'officialLabel', type: 'string', description: 'Defaults to "Make v. 23 · Take 3 official".' },
+    { name: 'undoLabel', type: 'string', description: 'Defaults to "Undo deleting v. 23 · Take 3".' },
+  ]}
+/>

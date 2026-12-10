@@ -1,0 +1,87 @@
+---
+title: Word
+description: One word of the script, marked for reading, a note, or review.
+---
+
+import { WordDemo, WordPhraseDemo } from './word.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Review › Word). Fluent's web
+  app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <WordDemo />
+</Preview>
+<Code>
+
+```tsx file=./word.demo.tsx#region=WordDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Words sit inline in the script. In Range Review they follow the take: words already played are
+`read`, the range or the word playing now is `current`, the rest of the range while it plays is
+`ahead`, words inside a saved comment are `marked`, and the range locks in comment yellow while a
+comment records. Verse numbers are `verse`. Use `size='lead'` for Review's source-text pane.
+
+## Installation
+
+<InstallTabs item='word'>
+
+```tsx title="components/fluent/word.tsx" file=../../../../registry/web/ui/word.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Word } from '@/components/fluent/word';
+
+<Word size='lead' variant='current'>
+  evening
+</Word>
+```
+
+## Examples
+
+### Phrases and notes
+
+In the player, a phrase with a translation note is outlined. The phrase in focus fills in. Words in
+one phrase join with `joinStart` and `joinEnd`. Give a word `onClick` and it becomes a button, like a
+phrase that opens its note. `dimmed` shows a note that can't open here.
+
+<ComponentPreview>
+<Preview>
+  <WordPhraseDemo />
+</Preview>
+<Code>
+
+```tsx file=./word.demo.tsx#region=WordPhraseDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'plain' | 'note' | 'phrase' | 'verse' | 'read' | 'current' | 'ahead' | 'marked' | 'recording'",
+      default: "'plain'",
+    },
+    { name: 'size', type: "'reading' | 'lead'", default: "'reading'" },
+    { name: 'joinStart', type: 'boolean', default: 'false', description: 'Joins the word before it in a phrase.' },
+    { name: 'joinEnd', type: 'boolean', default: 'false', description: 'Joins the word after it.' },
+    { name: 'dimmed', type: 'boolean', default: 'false', description: 'A note that can’t open here.' },
+    { name: 'onClick', type: '() => void', description: 'Renders a button instead of a span.' },
+  ]}
+/>
