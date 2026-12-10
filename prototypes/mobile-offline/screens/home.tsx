@@ -1,99 +1,120 @@
 'use client';
 
-import { CloudSlashIcon, GearIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 
-import { MobileScreen } from '@/components/prototype/mobile/screen';
+import {
+  AvatarButton,
+  CoverRing,
+  NextHeader,
+  NextScreen,
+  SyncCloud,
+} from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
-import { useProto } from '@/components/prototype/provider';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
-import { BookCover, PassageCover } from '@/registry/web/ui/cover';
-import { IconButton } from '@/registry/web/ui/icon-button';
+import { BookCover, CoverFace, PassageCover } from '@/registry/web/ui/cover';
 
-import { books, me, passage, project } from '../data';
+import { books, me, myChapters, nextUp, passage } from '../data';
 
+/** After Fluent Mobile Next's Home: My work, then Books, then Next up. */
 export function HomeScreen() {
-  const { state } = useProto();
   const header = (
-    <header className='flex shrink-0 items-center gap-2 px-5 pt-4 pb-3'>
-      <div className='flex min-w-0 flex-1 flex-col'>
-        <span className='truncate text-meta text-fg-secondary'>{project.name}</span>
-        <h1 className='truncate text-heading'>Hi, {me.first}</h1>
-      </div>
-      <ProtoLink link='home.settings'>
-        <IconButton label='Settings' tooltip={false}>
-          <GearIcon />
-        </IconButton>
-      </ProtoLink>
+    <NextHeader>
       <ProtoLink link='home.accounts'>
-        <button
-          aria-label='Accounts'
-          className='cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
-          type='button'
-        >
-          <Avatar size='lg'>
-            <AvatarFallback>{me.initials}</AvatarFallback>
-          </Avatar>
-        </button>
+        <AvatarButton initials={me.initials} label={`${me.name}. Accounts`} />
       </ProtoLink>
-    </header>
+      <SyncCloud />
+    </NextHeader>
   );
 
   return (
-    <MobileScreen className='flex flex-col gap-7' header={header}>
-      {state.online === false ? (
-        <p
-          className='flex items-center gap-2.5 rounded-box bg-tone-tint px-4 py-3 text-body-sm text-tone-ink'
-          data-tone='warning'
-        >
-          <CloudSlashIcon className='size-5 shrink-0' />
-          You’re offline. Passages on your phone still work.
-        </p>
-      ) : null}
-      <section className='flex flex-col gap-3'>
-        <h2 className='text-overline text-fg-secondary'>Next up</h2>
-        <ProtoLink link='home.next-up'>
-          <PassageCover
-            asChild
-            eyebrow={passage.book}
-            heading='1:1–8'
-            meta='Drafting · 0 of 8 verses'
-            progress={0.05}
-            seed='mark-1-1'
-            groupSeed='mark'
-            title={passage.title}
-          >
-            <button className='w-40' type='button' />
-          </PassageCover>
-        </ProtoLink>
-      </section>
-      <section className='flex flex-col gap-3'>
-        <h2 className='text-overline text-fg-secondary'>Your books</h2>
-        <div className='grid grid-cols-3 gap-3'>
+    <NextScreen header={header}>
+      <div className='flex flex-col gap-1 px-5 pt-4 pb-2'>
+        <h1 className='text-heading text-fg-primary'>My work</h1>
+        <p className='text-meta text-fg-secondary'>{myChapters} chapters</p>
+      </div>
+
+      {/* Books come first in the app: they're on screen as soon as they're read. */}
+      <section>
+        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Books</h2>
+        <div className='flex flex-wrap justify-between gap-y-5 px-5'>
           {books.map(book => {
-            const cover = (
-              <BookCover
-                eyebrow='Book'
-                heading={book.name}
-                progress={book.progress}
-                seed={book.seed}
-              />
+            const content = (
+              <>
+                <BookCover
+                  badge={<CoverRing value={book.recorded} />}
+                  eyebrow='Book'
+                  groupSeed={book.groupSeed}
+                  heading={book.name}
+                  progress={book.recorded}
+                  seed={book.seed}
+                />
+                <span className='truncate text-meta text-fg-secondary'>{book.milestone}</span>
+                <span className='text-meta text-fg-secondary'>{book.counts}</span>
+              </>
             );
+            const className = 'flex w-[47%] flex-col gap-1 text-start';
             return book.linked ? (
               <ProtoLink key={book.name} link='home.book'>
                 <button
-                  aria-label={book.name}
-                  className='cursor-pointer rounded-card text-start focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
+                  aria-label={`${book.name}, ${book.milestone}, ${book.counts}. Open book page.`}
+                  className={`${className} cursor-pointer rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-tone-ink active:opacity-70`}
                   type='button'
                 >
-                  {cover}
+                  {content}
                 </button>
               </ProtoLink>
             ) : (
-              <div key={book.name}>{cover}</div>
+              <div className={className} key={book.name}>
+                {content}
+              </div>
             );
           })}
         </div>
       </section>
-    </MobileScreen>
+
+      <section>
+        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
+        <ProtoLink link='home.next-up'>
+          <button
+            aria-label={`${passage.title}, ${passage.reference}, ${nextUp.status}. ${nextUp.action}.`}
+            className='mx-5 flex w-[calc(100%-40px)] cursor-pointer gap-4 rounded-[16px] bg-surface-default p-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-tone-ink active:opacity-70'
+            type='button'
+          >
+            <CoverFace
+              badge={<CoverRing value={0} />}
+              className='w-30 shrink-0'
+              eyebrow={passage.chapterLabel}
+              groupSeed={passage.groupSeed}
+              heading={passage.verseRange}
+              progress={0}
+              seed={passage.seed}
+            />
+            <span className='flex min-w-0 flex-1 flex-col justify-center gap-0.5'>
+              <span className='line-clamp-2 text-body text-fg-primary'>{passage.title}</span>
+              <span className='line-clamp-2 text-meta text-fg-secondary'>{nextUp.status}</span>
+              <span className='flex items-center gap-1 pt-2 text-label text-accent-primary'>
+                {nextUp.action}
+                <ArrowRightIcon className='size-5 rtl:-scale-x-100' />
+              </span>
+            </span>
+          </button>
+        </ProtoLink>
+        <h3 className='px-5 pt-5 pb-3 text-label text-fg-secondary'>Then</h3>
+        <div className='flex [scrollbar-width:none] gap-4 overflow-x-auto px-5'>
+          {nextUp.after.map(tile => (
+            <PassageCover
+              badge={<CoverRing value={tile.recorded} />}
+              className='w-35 shrink-0'
+              eyebrow={passage.chapterLabel}
+              groupSeed={passage.groupSeed}
+              heading={tile.verses}
+              key={tile.seed}
+              progress={tile.recorded}
+              seed={tile.seed}
+              title={tile.title}
+            />
+          ))}
+        </div>
+      </section>
+    </NextScreen>
   );
 }

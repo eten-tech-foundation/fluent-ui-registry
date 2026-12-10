@@ -1,45 +1,47 @@
 'use client';
 
-import { CheckIcon, PlusIcon } from '@phosphor-icons/react';
+import { GearIcon, SignOutIcon, UserPlusIcon } from '@phosphor-icons/react';
 
+import { Avatar, ListRow, RowCheck } from '@/components/prototype/mobile/next-skin';
+import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
-import { Button } from '@/registry/web/ui/button';
-import { toast } from '@/registry/web/ui/toaster';
 
-import { accounts } from '../data';
+import { accounts, maxAccounts } from '../data';
 
+/**
+ * After Fluent Mobile's Accounts sheet: this phone's accounts, then Add account, Settings, the legal
+ * pages and Log out. Only Settings goes anywhere in this prototype.
+ */
 export function AccountsScreen() {
   const { back } = useProto();
+  const [active] = accounts;
   return (
-    <div className='flex flex-col gap-1 pb-2'>
-      {accounts.map((account, index) => (
-        <button
-          className='flex cursor-pointer items-center gap-3 rounded-box px-2 py-3 text-start hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
-          key={account.project}
-          type='button'
-          onClick={() =>
-            index === 0 ? back() : toast.info('Switching accounts isn’t in this prototype')
+    <div className='flex flex-col gap-2'>
+      {accounts.map(account => (
+        <ListRow
+          aria-label={
+            account === active ? `${account.name}, signed in` : `Switch to ${account.name}`
           }
-        >
-          <Avatar>
-            <AvatarFallback>{account.initials}</AvatarFallback>
-          </Avatar>
-          <span className='flex min-w-0 flex-1 flex-col'>
-            <span className='truncate text-label'>{account.name}</span>
-            <span className='truncate text-body-sm text-fg-secondary'>{account.project}</span>
-          </span>
-          {index === 0 ? <CheckIcon className='size-5 text-accent-primary' /> : null}
-        </button>
+          aria-pressed={account === active}
+          key={account.email}
+          leading={<Avatar initials={account.initials} />}
+          subtitle={account.email}
+          title={account.name}
+          trailing={account === active ? <RowCheck /> : null}
+          onClick={back}
+        />
       ))}
-      <Button
-        className='mt-2 self-start'
-        variant='ghost'
-        onClick={() => toast.info('Adding an account isn’t in this prototype')}
-      >
-        <PlusIcon />
-        Add an account
-      </Button>
+      <ListRow
+        icon={UserPlusIcon}
+        subtitle={`${accounts.length} of ${maxAccounts} on this device`}
+        title='Add account'
+      />
+      <ProtoLink link='accounts.settings'>
+        <ListRow icon={GearIcon} title='Settings' trailing='chevron' />
+      </ProtoLink>
+      <ListRow title='Privacy Policy' trailing='chevron' />
+      <ListRow title='Terms of Use' trailing='chevron' />
+      <ListRow icon={SignOutIcon} subtitle={active?.name} title='Log out' />
     </div>
   );
 }

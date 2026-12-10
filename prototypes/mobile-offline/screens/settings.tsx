@@ -1,77 +1,104 @@
 'use client';
 
-import {
-  ArrowsClockwiseIcon,
-  CaretRightIcon,
-  CloudArrowDownIcon,
-  TextAaIcon,
-} from '@phosphor-icons/react';
+import { HardDriveIcon, SignOutIcon, TrashIcon, UserPlusIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { MobileScreen, ScreenHeader } from '@/components/prototype/mobile/screen';
+import {
+  LegacyDestructiveRow,
+  LegacyHairline,
+  LegacyNavigationRow,
+  LegacyScreen,
+  LegacySectionLabel,
+  LegacySegmentedRow,
+  LegacyStackHeader,
+  LegacyToggleRow,
+} from '@/components/prototype/mobile/legacy';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { cn } from '@/registry/web/lib/cn';
-import { Switch } from '@/registry/web/ui/switch';
 
-const rowStyles =
-  'flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start [&>svg:first-child]:size-5 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-fg-secondary';
+/*
+ * fluent-mobile src/app/screens/SettingsScreen.tsx, still on the Legacy look. Clear cache, Add
+ * user and Log out leave the prototype (a system alert, the sign-in flow), so they do nothing here.
+ */
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className='flex flex-col gap-2'>
-      <h2 className='text-overline text-fg-secondary'>{title}</h2>
-      <div className='flex flex-col divide-y divide-border-subtle overflow-hidden rounded-box bg-surface-highlight'>
-        {children}
-      </div>
-    </section>
-  );
-}
+const sectionCard =
+  'w-full overflow-hidden rounded-[24px] border border-border-rim bg-surface-default';
+
+type DraftingUnit = 'verse' | 'pericope';
+
+const draftingUnits = [
+  { label: 'Verse', value: 'verse' },
+  { label: 'Pericope', value: 'pericope' },
+] as const;
 
 export function SettingsScreen() {
-  const { state } = useProto();
-  const largeText = React.useId();
+  const { stack, back, goRoot } = useProto();
+  const [overCellular, setOverCellular] = React.useState(false);
+  const [draftingUnit, setDraftingUnit] = React.useState<DraftingUnit>('verse');
+
   return (
-    <MobileScreen className='flex flex-col gap-6' header={<ScreenHeader title='Settings' />}>
-      <Group title='Offline'>
-        <ProtoLink link='settings.prepare'>
-          <button
-            className={cn(
-              rowStyles,
-              'cursor-pointer hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none focus-visible:ring-inset'
-            )}
-            type='button'
-          >
-            <CloudArrowDownIcon />
-            <span className='flex min-w-0 flex-1 flex-col'>
-              <span className='text-label'>Prepare for offline</span>
-              <span className='text-body-sm text-fg-secondary'>
-                {state.preparedForOffline === true ? 'Mark 1–3 ready' : 'Nothing downloaded yet'}
-              </span>
-            </span>
-            <CaretRightIcon className='size-5 text-fg-secondary rtl:-scale-x-100' />
-          </button>
-        </ProtoLink>
-        <div className={rowStyles}>
-          <ArrowsClockwiseIcon />
-          <span className='flex min-w-0 flex-1 flex-col'>
-            <span className='text-label'>Sync</span>
-            <span className='text-body-sm text-fg-secondary'>
-              {state.online === false ? 'Waiting for a connection' : 'Synced 2 minutes ago'}
-            </span>
-          </span>
+    <LegacyScreen
+      className='flex flex-col gap-4 p-4'
+      header={
+        <LegacyStackHeader
+          title='Settings'
+          // Mobile always lands on Home: Settings is a drawer sibling of the stack.
+          onBack={() => (stack.length > 1 ? back() : goRoot('home'))}
+        />
+      }
+    >
+      <section className='flex flex-col gap-2'>
+        <LegacySectionLabel>Offline</LegacySectionLabel>
+        <div className='-mx-4 bg-surface-default'>
+          <LegacyHairline />
+          <ProtoLink link='settings.prepare'>
+            <LegacyNavigationRow
+              icon={<HardDriveIcon className='text-fg-primary' />}
+              subtitle='Download resources and manage device storage'
+              title='Prepare for Offline'
+            />
+          </ProtoLink>
+          <LegacyHairline />
+          <div className='flex flex-col gap-3 px-4 py-3'>
+            <div className={sectionCard}>
+              <LegacyToggleRow
+                checked={overCellular}
+                label='Upload/Download over cellular'
+                subtitle="Use mobile data to upload recordings when WiFi isn't available."
+                title='Upload/Download over cellular'
+                onCheckedChange={setOverCellular}
+              />
+            </div>
+            <div className={sectionCard}>
+              <LegacySegmentedRow
+                options={draftingUnits}
+                subtitle='Choose whether a passage is recorded one verse at a time or as a whole pericope.'
+                title='Drafting unit'
+                value={draftingUnit}
+                onValueChange={setDraftingUnit}
+              />
+            </div>
+          </div>
+          <LegacyHairline />
         </div>
-      </Group>
-      <Group title='Display'>
-        <div className={rowStyles}>
-          <TextAaIcon />
-          <label className='min-w-0 flex-1 text-label' htmlFor={largeText}>
-            Large text
-          </label>
-          <Switch id={largeText} />
+        <div className='mt-3 overflow-hidden rounded-[24px] bg-surface-default'>
+          <LegacyDestructiveRow icon={<TrashIcon />} title='Clear cache' />
         </div>
-      </Group>
-      <p className='text-center text-meta text-fg-secondary'>Fluent 3.2 · Next</p>
-    </MobileScreen>
+      </section>
+      <section className='flex flex-col gap-2'>
+        <LegacySectionLabel>Account</LegacySectionLabel>
+        <div className={sectionCard}>
+          <LegacyNavigationRow
+            icon={<UserPlusIcon className='text-fg-primary' />}
+            subtitle='Sign in with another account on this device'
+            title='Add user'
+          />
+          <LegacyDestructiveRow
+            icon={<SignOutIcon className='rtl:-scale-x-100' />}
+            title='Log out'
+          />
+        </div>
+      </section>
+    </LegacyScreen>
   );
 }

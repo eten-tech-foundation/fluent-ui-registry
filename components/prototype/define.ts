@@ -39,6 +39,8 @@ export interface ScreenDef {
   route?: string;
   /** Pins the frame on the canvas, in canvas units, instead of its auto-layout spot. */
   position?: { x: number; y: number };
+  /** The phone status bar's color mode on this screen, like canvas over a dark hero. */
+  statusBarMode?: ColorMode;
 }
 
 export interface FlowDef {

@@ -18,24 +18,26 @@ export const mobileOfflineFlow = defineFlow({
   screens: {
     home: {
       title: 'Home',
-      description: 'Next up, and the books assigned to you.',
+      description: 'My work: the books you’re in, then the passage to record next.',
       route: '(app)/(stack)/index',
     },
     accounts: {
-      title: 'Accounts',
-      description: 'Switch between the accounts signed in on this phone.',
+      title: 'Accounts on this device',
+      description: 'Switch accounts, add one, or open Settings. The avatar on Home opens it.',
       presentation: 'sheet',
       over: 'home',
     },
     book: {
       title: 'Book',
-      description: 'One book’s passages, with the stage each is in.',
+      description: 'A book’s passages as covers, grouped by chapter, with each chapter’s stage.',
       route: '(app)/(stack)/chapters',
     },
     passage: {
       title: 'Passage',
-      description: 'The passage to draft. Download it to work without a connection.',
+      description:
+        'The passage page: the script on a dark hero, Listen and Record, and Download while the text isn’t on the phone. Online, the text downloads on its own.',
       route: '(app)/(stack)/passage',
+      statusBarMode: 'canvas',
     },
     'offline-dialog': {
       title: 'You’re offline',
@@ -58,19 +60,18 @@ export const mobileOfflineFlow = defineFlow({
   },
   flows: [
     {
+      id: 'prepare',
+      title: 'Prepare for offline',
+      steps: ['home', 'accounts', 'settings', 'prepare-for-offline', 'manage-storage'],
+    },
+    {
       id: 'draft',
       title: 'Download a passage to draft',
       steps: ['home', 'book', 'passage', 'offline-dialog'],
     },
-    {
-      id: 'prepare',
-      title: 'Prepare for offline',
-      steps: ['home', 'settings', 'prepare-for-offline', 'manage-storage'],
-    },
   ],
   links: [
     { id: 'home.accounts', from: 'home', to: 'accounts', kind: 'overlay' },
-    { id: 'home.settings', from: 'home', to: 'settings', kind: 'navigate' },
     { id: 'home.next-up', from: 'home', to: 'passage', kind: 'navigate' },
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
     { id: 'book.passage', from: 'book', to: 'passage', kind: 'navigate' },
@@ -82,6 +83,7 @@ export const mobileOfflineFlow = defineFlow({
       when: 'offline',
     },
     { id: 'offline.prepare', from: 'offline-dialog', to: 'prepare-for-offline', kind: 'navigate' },
+    { id: 'accounts.settings', from: 'accounts', to: 'settings', kind: 'navigate' },
     { id: 'settings.prepare', from: 'settings', to: 'prepare-for-offline', kind: 'navigate' },
     { id: 'prepare.storage', from: 'prepare-for-offline', to: 'manage-storage', kind: 'navigate' },
     {
@@ -101,7 +103,7 @@ export const mobileOfflineFlow = defineFlow({
     {
       on: 'offline-dialog',
       kind: 'decision',
-      text: 'Offer Prepare for offline from here: it’s the fix for next time.',
+      text: 'Proposal, not in the app: there, an offline Download only says “The text didn’t download.” Offer Prepare for offline from here: it’s the fix for next time.',
     },
     {
       on: 'manage-storage',

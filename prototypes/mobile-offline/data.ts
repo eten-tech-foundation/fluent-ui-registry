@@ -1,73 +1,95 @@
-import type { Stage } from '@/registry/web/lib/workflow';
-
 export const project = { name: 'Living Water Initiative', target: 'Spanish' };
 
 export const me = { initials: 'AR', name: 'Ana Ruiz', first: 'Ana' };
 
+/** This phone's accounts, as the Accounts sheet lists them: a name, and an email under it. */
 export const accounts = [
-  { initials: 'AR', name: 'Ana Ruiz', project: 'Living Water Initiative' },
-  { initials: 'AR', name: 'Ana Ruiz', project: 'Río de Vida' },
+  { initials: 'AR', name: 'Ana Ruiz', email: 'ana.ruiz@livingwater.org' },
+  { initials: 'TV', name: 'Tomás Vega', email: 'tomas.vega@livingwater.org' },
 ];
 
+/** Accounts a phone can hold, as Fluent Mobile's MAX_DEVICE_ACCOUNTS. */
+export const maxAccounts = 3;
+
+/** Home's Books: the cover, then the milestone and everyone's chapters under it. */
 export const books = [
-  { name: 'Mark', seed: 'mark', progress: 0.18, linked: true },
-  { name: 'Ruth', seed: 'ruth', progress: 0.62, linked: false },
-  { name: 'Jonah', seed: 'jonah', progress: 1, linked: false },
+  {
+    name: 'Mark',
+    seed: 'Mark:book',
+    groupSeed: 'Mark',
+    recorded: 0.18,
+    milestone: 'Gospels phase 1',
+    counts: '3 yours · 2 with others · 11 open',
+    linked: true,
+  },
+  {
+    name: 'Ruth',
+    seed: 'Ruth:book',
+    groupSeed: 'Ruth',
+    recorded: 0.5,
+    milestone: 'Old Testament stories',
+    counts: '2 yours · 2 open',
+    linked: false,
+  },
 ];
 
-export interface PassageRow {
-  reference: string;
+/** How many chapters are mine, for "My work". */
+export const myChapters = 5;
+
+export interface PassageTile {
+  /** The verse range set large on the cover, like "1–8". */
+  verses: string;
   title: string;
-  stage: Stage;
-  stageLabel: string;
+  seed: string;
+  /** Verses recorded of the total, for the cover's ring. */
+  recorded: number;
   /** The passage the prototype opens. */
   linked?: boolean;
 }
 
-export const markPassages: { chapter: number; passages: PassageRow[] }[] = [
+/** Mark on the book page: each chapter's passages, with the chapter's meta line. */
+export const markChapters: { chapter: number; meta: string; passages: PassageTile[] }[] = [
   {
     chapter: 1,
+    meta: 'Draft · Yours',
     passages: [
       {
-        reference: '1:1–8',
+        verses: '1–8',
         title: 'John prepares the way',
-        stage: 'drafting',
-        stageLabel: 'Drafting',
+        seed: 'mark-1-1',
+        recorded: 0,
         linked: true,
       },
-      {
-        reference: '1:9–13',
-        title: 'The baptism of Jesus',
-        stage: 'not-started',
-        stageLabel: 'Not started',
-      },
-      {
-        reference: '1:14–20',
-        title: 'Jesus calls the first disciples',
-        stage: 'not-started',
-        stageLabel: 'Not started',
-      },
+      { verses: '9–13', title: 'The baptism of Jesus', seed: 'mark-1-9', recorded: 0 },
+      { verses: '14–20', title: 'Jesus calls the first disciples', seed: 'mark-1-14', recorded: 0 },
+      { verses: '21–28', title: 'Jesus drives out an evil spirit', seed: 'mark-1-21', recorded: 0 },
     ],
   },
   {
     chapter: 2,
+    meta: 'Peer Check · Someone else’s',
     passages: [
-      {
-        reference: '2:1–12',
-        title: 'Jesus heals a paralytic',
-        stage: 'peer',
-        stageLabel: 'Peer check',
-      },
-      { reference: '2:13–17', title: 'Jesus calls Levi', stage: 'peer', stageLabel: 'Peer check' },
+      { verses: '1–12', title: 'Jesus heals a paralytic', seed: 'mark-2-1', recorded: 1 },
+      { verses: '13–17', title: 'Jesus calls Levi', seed: 'mark-2-13', recorded: 1 },
     ],
   },
 ];
 
+/** Next up: the passage to record now, then the few after it. */
+export const nextUp = {
+  status: 'Draft · Gospels phase 1',
+  action: 'Start recording',
+  after: markChapters[0]!.passages.slice(1, 4),
+};
+
 export const passage = {
   book: 'Mark',
+  chapterLabel: 'Mark 1',
+  verseRange: '1–8',
   reference: 'Mark 1:1–8',
   title: 'John prepares the way',
-  size: '6 MB',
+  seed: 'mark-1-1',
+  groupSeed: 'Mark',
   verses: [
     { number: 1, text: 'The beginning of the gospel of Jesus Christ, the Son of God.' },
     {

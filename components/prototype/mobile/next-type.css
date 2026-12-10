@@ -1,0 +1,78 @@
+/*
+ * Fluent Mobile Next's type, for phone screens drawn with the registry kit (data-skin='next').
+ * The registry's text-* sizes are tuned for the web and inlined by @theme, so they can't be
+ * re-pointed with variables; this restates each style at the phone's metrics instead. Unlayered,
+ * so it wins over the utilities. Values: fluent-mobile src/theme/typeStyles.ts and
+ * nextFoundation.ts (meta and overline in Jakarta, sentence case).
+ */
+
+[data-skin='next'] {
+  font-family: var(--brand-font-text);
+}
+
+[data-skin='next'] .text-heading {
+  font-size: 42px;
+  line-height: 54px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+[data-skin='next'] .text-lead {
+  font-size: 32px;
+  line-height: 40px;
+}
+
+[data-skin='next'] .text-reading {
+  font-size: 42px;
+  line-height: 52px;
+}
+
+[data-skin='next'] .text-title {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+[data-skin='next'] .text-body {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+[data-skin='next'] .text-label {
+  font-family: var(--brand-font-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+[data-skin='next'] .text-overline {
+  font-family: var(--brand-font-display);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-skin='next'] .text-meta {
+  font-family: var(--brand-font-display);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+/* Mobile's covers: a fixed 8 radius and Jakarta on the art. */
+[data-skin='next'] [data-slot='cover-face'] {
+  border-radius: 8px;
+  font-family: var(--brand-font-display);
+}
+
+/* No web hover lift on covers; a phone dims what's pressed. */
+[data-skin='next'] [data-slot='passage-cover'] [data-slot='cover-face'] {
+  translate: none !important;
+  box-shadow: none !important;
+}
+
+[data-skin='next'] button[data-slot='passage-cover']:active {
+  opacity: 0.7;
+}
