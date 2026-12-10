@@ -37,15 +37,17 @@ plus `/llms.txt` and `/llms-full.txt`, remain available.
 
 ## Layout
 
-| Path                  | What lives there                                                             |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `registry/web/tokens` | Token layers: `primitives`, `brand`, `system`, `bindings`, plus `fonts`      |
-| `registry/web/ui`     | Components, each with a colocated `.config.ts` for variants                  |
-| `registry/web/lib`    | Shared helpers: `cn`, `scope` (FluentScope), `motion`, `tone`                |
-| `registry.json`       | The registry manifest. Every shipped file is listed here                     |
-| `content/docs`        | MDX docs. Demos (`*.demo.tsx`) sit next to the page that shows them          |
-| `components/docs`     | Docs-only components (previews, install tabs, props tables). Never shipped   |
-| `test`                | Guard tests (theme collisions, contrast, registry build) and component tests |
+| Path                   | What lives there                                                             |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `registry/web/tokens`  | Token layers: `primitives`, `brand`, `system`, `bindings`, plus `fonts`      |
+| `registry/web/ui`      | Components, each with a colocated `.config.ts` for variants                  |
+| `registry/web/lib`     | Shared helpers: `cn`, `scope` (FluentScope), `motion`, `tone`                |
+| `registry.json`        | The registry manifest. Every shipped file is listed here                     |
+| `content/docs`         | MDX docs. Demos (`*.demo.tsx`) sit next to the page that shows them          |
+| `components/docs`      | Docs-only components (previews, install tabs, props tables). Never shipped   |
+| `prototypes`           | Clickable flows at `/prototype/<id>`, built from the kit. Never shipped      |
+| `components/prototype` | The prototype harness: viewer, canvas, frames, and the Android frame         |
+| `test`                 | Guard tests (theme collisions, contrast, registry build) and component tests |
 
 ## Install in an app
 
