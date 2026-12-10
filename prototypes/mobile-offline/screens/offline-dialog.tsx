@@ -1,20 +1,23 @@
 'use client';
 
+import { DialogAction } from '@/components/prototype/mobile/dialog';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { Button } from '@/registry/web/ui/button';
-import { DialogFooter } from '@/registry/web/ui/dialog';
 
+/**
+ * A proposal: the app has no such dialog. Offline, its Download only says “The text didn’t download.”
+ * Drawn with mobile's Dialog: the confirm on top, the way out under it.
+ */
 export function OfflineDialogScreen() {
   const { back } = useProto();
   return (
-    <DialogFooter>
-      <Button variant='ghost' onClick={back}>
-        OK
-      </Button>
+    <>
       <ProtoLink link='offline.prepare'>
-        <Button variant='soft'>Prepare for offline</Button>
+        <DialogAction>Prepare for offline</DialogAction>
       </ProtoLink>
-    </DialogFooter>
+      <DialogAction quiet onClick={back}>
+        Not now
+      </DialogAction>
+    </>
   );
 }

@@ -23,6 +23,7 @@ import {
 
 import type { Direction, Prototype } from './define';
 import { BottomSheet } from './mobile/bottom-sheet';
+import { MobileDialog } from './mobile/dialog';
 import { useProto } from './provider';
 import { StubScreen } from './stub-screen';
 
@@ -58,7 +59,20 @@ function Presentation({
   const describedBy = screen.description ? {} : { 'aria-describedby': undefined };
 
   let overlay: React.ReactNode;
-  if (screen.presentation === 'dialog') {
+  if (screen.presentation === 'dialog' && flow.device === 'phone') {
+    overlay = (
+      <MobileDialog
+        message={screen.description}
+        modal={modal}
+        open
+        title={screen.title}
+        onOpenAutoFocus={onOpenAutoFocus}
+        onOpenChange={onOpenChange}
+      >
+        {children}
+      </MobileDialog>
+    );
+  } else if (screen.presentation === 'dialog') {
     overlay = (
       <Dialog modal={modal} open onOpenChange={onOpenChange}>
         <DialogContent closeLabel='Close' onOpenAutoFocus={onOpenAutoFocus} {...describedBy}>

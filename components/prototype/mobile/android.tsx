@@ -15,12 +15,14 @@ import { useProto } from '../provider';
 
 /** Android's status bar, with the camera cutout. Connection icons follow `statusBar.onlineKey`. */
 export function AndroidStatusBar() {
-  const { flow, state } = useProto();
+  const { flow, state, base } = useProto();
   const onlineKey = flow.statusBar?.onlineKey;
   const online = onlineKey ? state[onlineKey] !== false : true;
+  const mode = flow.screens[base]?.statusBarMode;
   return (
     <div
       className='relative flex h-8 shrink-0 items-center justify-between bg-bg-default px-6 text-label text-fg-primary tabular-nums'
+      data-mode={mode}
       data-slot='android-status-bar'
       dir='ltr'
     >

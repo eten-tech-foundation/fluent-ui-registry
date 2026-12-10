@@ -1,60 +1,71 @@
 'use client';
 
-import { CaretRightIcon } from '@phosphor-icons/react';
-
-import { MobileScreen, ScreenHeader } from '@/components/prototype/mobile/screen';
+import {
+  BackButton,
+  CoverRing,
+  NextHeader,
+  NextScreen,
+  SyncCloud,
+} from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
-import { cn } from '@/registry/web/lib/cn';
-import { StageLabel } from '@/registry/web/ui/stage-label';
+import { PassageCover } from '@/registry/web/ui/cover';
 
-import { markPassages, type PassageRow, project } from '../data';
+import { markChapters, type PassageTile, passage, project } from '../data';
 
-function Row({ row }: { row: PassageRow }) {
-  const content = (
-    <>
-      <span className='flex min-w-0 flex-1 flex-col gap-1'>
-        <span className='text-meta text-fg-secondary tabular-nums'>{row.reference}</span>
-        <span className='truncate text-label'>{row.title}</span>
-        <StageLabel className='text-fg-secondary' stage={row.stage}>
-          {row.stageLabel}
-        </StageLabel>
-      </span>
-      {row.linked ? <CaretRightIcon className='size-5 text-fg-secondary rtl:-scale-x-100' /> : null}
-    </>
+function Tile({ chapter, tile }: { chapter: number; tile: PassageTile }) {
+  const cover = (
+    <PassageCover
+      asChild={tile.linked}
+      badge={<CoverRing value={tile.recorded} />}
+      className='w-[47%]'
+      eyebrow={`${passage.book} ${chapter}`}
+      groupSeed={passage.groupSeed}
+      heading={tile.verses}
+      progress={tile.recorded}
+      seed={tile.seed}
+      title={tile.title}
+    >
+      {tile.linked ? <button type='button' /> : null}
+    </PassageCover>
   );
-  const className =
-    'flex w-full items-center gap-3 rounded-box bg-surface-highlight px-4 py-3 text-start';
-  return row.linked ? (
-    <ProtoLink link='book.passage'>
-      <button
-        className={cn(
-          className,
-          'cursor-pointer hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
-        )}
-        type='button'
-      >
-        {content}
-      </button>
-    </ProtoLink>
-  ) : (
-    <div className={className}>{content}</div>
-  );
+  return tile.linked ? <ProtoLink link='book.passage'>{cover}</ProtoLink> : cover;
 }
 
+/** After Fluent Mobile Next's book page: the book, then its passages as covers by chapter. */
 export function BookScreen() {
+  const all = markChapters.flatMap(({ passages }) => passages);
+  const recorded = all.filter(tile => tile.recorded >= 1).length;
   return (
-    <MobileScreen
-      className='flex flex-col gap-6'
-      header={<ScreenHeader eyebrow={project.name} title='Mark' />}
+    <NextScreen
+      header={
+        <NextHeader>
+          <BackButton />
+          <SyncCloud />
+        </NextHeader>
+      }
     >
-      {markPassages.map(({ chapter, passages }) => (
-        <section className='flex flex-col gap-2' key={chapter}>
-          <h2 className='text-overline text-fg-secondary'>Chapter {chapter}</h2>
-          {passages.map(row => (
-            <Row key={row.reference} row={row} />
-          ))}
+      <div className='flex flex-col gap-1 px-5 pt-2 pb-3'>
+        <h1 className='text-heading text-fg-primary'>{passage.book}</h1>
+        <p className='text-meta text-fg-secondary'>
+          {project.name} · {project.target}
+        </p>
+        <p className='text-meta text-fg-secondary'>
+          {recorded} of {all.length} pericopes recorded
+        </p>
+      </div>
+      {markChapters.map(({ chapter, meta, passages }) => (
+        <section className='flex flex-col gap-3 pt-6' key={chapter}>
+          <div className='flex flex-col gap-0.5 px-5'>
+            <h2 className='text-title text-fg-primary'>Chapter {chapter}</h2>
+            <p className='text-meta text-fg-secondary'>{meta}</p>
+          </div>
+          <div className='flex flex-wrap justify-between gap-y-5 px-5'>
+            {passages.map(tile => (
+              <Tile chapter={chapter} key={tile.seed} tile={tile} />
+            ))}
+          </div>
         </section>
       ))}
-    </MobileScreen>
+    </NextScreen>
   );
 }
