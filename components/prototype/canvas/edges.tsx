@@ -143,7 +143,7 @@ export const Edges = React.memo(function Edges({
         return (
           <span
             className={cn(
-              'pointer-events-none absolute max-w-64 -translate-1/2 scale-(--frame-label) truncate rounded-chip px-2 py-0.5 text-meta whitespace-nowrap shadow-soft transition-opacity duration-release',
+              'pointer-events-none absolute w-max max-w-56 -translate-1/2 scale-(--frame-label) rounded-chip px-2 py-0.5 text-center text-meta text-balance shadow-soft transition-opacity duration-release',
               link.kind === 'related'
                 ? 'bg-accent-primary text-fg-on-accent'
                 : 'bg-tone-tint text-tone-ink',

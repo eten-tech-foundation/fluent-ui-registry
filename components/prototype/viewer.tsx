@@ -6,8 +6,10 @@ import {
   ArrowSquareOutIcon,
   CornersOutIcon,
   MinusIcon,
+  MoonIcon,
   PlusIcon,
   SidebarSimpleIcon,
+  SunIcon,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -25,12 +27,53 @@ import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 import { briefFor } from './brief';
 import { type Display, frameUrl } from './bridge';
 import { Board, type BoardHandle } from './canvas/board';
-import { type Flow, type FlowState, type LinkKind, linkKinds, sizeOf } from './define';
+import {
+  type ColorMode,
+  type Flow,
+  type FlowState,
+  type LinkKind,
+  linkKinds,
+  sizeOf,
+} from './define';
 import { KnobsPanel } from './knobs-panel';
 import { layoutFlow } from './layout';
 import { Stage, type StageRequest } from './stage';
 
 type View = 'prototype' | 'canvas';
+
+/**
+ * The viewer's own look: the toolbar, panel, stage and canvas behind the screens. It never
+ * changes the screens, which take the color mode their app gives them.
+ */
+type ViewerTheme = 'light' | 'dark';
+const viewerThemes: { theme: ViewerTheme; label: string; Icon: typeof SunIcon }[] = [
+  { theme: 'light', label: 'Light', Icon: SunIcon },
+  { theme: 'dark', label: 'Dark', Icon: MoonIcon },
+];
+const themeKey = 'fluent-prototype-theme';
+const themeModes: Record<ViewerTheme, ColorMode> = { light: 'hardware', dark: 'canvas' };
+const themeListeners = new Set<() => void>();
+
+/** The viewer theme, kept in local storage so every prototype opens the way you left it. */
+function useViewerTheme(): [ViewerTheme, (theme: ViewerTheme) => void] {
+  const theme = React.useSyncExternalStore<ViewerTheme>(
+    listener => {
+      themeListeners.add(listener);
+      window.addEventListener('storage', listener);
+      return () => {
+        themeListeners.delete(listener);
+        window.removeEventListener('storage', listener);
+      };
+    },
+    () => (window.localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light'),
+    () => 'light'
+  );
+  const setTheme = React.useCallback((next: ViewerTheme) => {
+    window.localStorage.setItem(themeKey, next);
+    themeListeners.forEach(listener => listener());
+  }, []);
+  return [theme, setTheme];
+}
 
 export function PrototypeViewer({ id }: { id: string }) {
   const flow = flows.find(candidate => candidate.id === id);
@@ -51,10 +94,12 @@ function Viewer({ flow }: { flow: Flow }) {
   const screen = requested && flow.screens[requested] ? requested : null;
 
   const [state, setState] = React.useState<FlowState>(() => ({ ...flow.state }));
-  const [display, setDisplay] = React.useState<Display>({
-    mode: flow.mode ?? 'hardware',
-    dir: 'ltr',
-  });
+  // Screens always render in the prototype's own color mode, as the app draws them.
+  const display = React.useMemo<Display>(
+    () => ({ mode: flow.mode ?? 'hardware', dir: 'ltr' }),
+    [flow.mode]
+  );
+  const [theme, setTheme] = useViewerTheme();
   const [sizeId, setSizeId] = React.useState(
     flow.device === 'desktop' ? 'fill' : sizeOf('phone').id
   );
@@ -110,9 +155,10 @@ function Viewer({ flow }: { flow: Flow }) {
   const onSelect = React.useCallback((id: string | null) => setParams({ screen: id }), [setParams]);
 
   const size = sizeOf(flow.device, sizeId);
+  // The map always reads left to right. Direction is a property of a screen's text, not of the map.
   const layout = React.useMemo(
-    () => layoutFlow(flow, { width: size.width, height: size.height, dir: display.dir }),
-    [flow, size.width, size.height, display.dir]
+    () => layoutFlow(flow, { width: size.width, height: size.height }),
+    [flow, size.width, size.height]
   );
 
   const copyBrief = React.useCallback(
@@ -128,10 +174,11 @@ function Viewer({ flow }: { flow: Flow }) {
       if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'p' && view !== 'prototype') switchTo('prototype');
       else if (event.key === 'c' && view !== 'canvas') switchTo('canvas');
+      else if (event.key === 't') setTheme(theme === 'light' ? 'dark' : 'light');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [switchTo, view]);
+  }, [setTheme, switchTo, theme, view]);
 
   const restart = () => {
     setState({ ...flow.state });
@@ -139,7 +186,7 @@ function Viewer({ flow }: { flow: Flow }) {
   };
 
   return (
-    <FluentScope data-mode='hardware'>
+    <FluentScope data-mode={themeModes[theme]}>
       <div className='flex h-svh flex-col bg-bg-default text-fg-primary' data-slot='proto-viewer'>
         <header className='grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-border-subtle bg-surface-default px-3'>
           <div className='flex min-w-0 items-center gap-2'>
@@ -167,6 +214,26 @@ function Viewer({ flow }: { flow: Flow }) {
             </TabsList>
           </Tabs>
           <div className='flex items-center justify-end gap-1'>
+            <Tabs
+              className='max-md:hidden'
+              value={theme}
+              variant='segmented'
+              onValueChange={next => setTheme(next as ViewerTheme)}
+            >
+              <TabsList aria-label='Viewer theme'>
+                {viewerThemes.map(({ theme: value, label, Icon }) => (
+                  <TabsTrigger
+                    aria-label={`${label} viewer`}
+                    key={value}
+                    title={`${label} viewer (T). Screens keep their own colors.`}
+                    value={value}
+                  >
+                    <Icon />
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <span aria-hidden className='mx-1 h-5 w-px bg-border-subtle max-md:hidden' />
             {view === 'prototype' ? (
               <>
                 <Button size='sm' variant='ghost' onClick={restart}>
@@ -276,13 +343,7 @@ function Viewer({ flow }: { flow: Flow }) {
               aria-label='Prototype settings'
               className='w-80 shrink-0 overflow-y-auto border-s border-border-subtle bg-surface-default'
             >
-              {flow.description ? (
-                <p className='border-b border-border-subtle px-5 py-4 text-body-sm text-fg-secondary'>
-                  {flow.description}
-                </p>
-              ) : null}
               <KnobsPanel
-                display={display}
                 flow={flow}
                 kinds={kinds}
                 selected={screen}
@@ -291,10 +352,11 @@ function Viewer({ flow }: { flow: Flow }) {
                 state={state}
                 view={view}
                 onCopyBrief={copyBrief}
-                onDisplayChange={setDisplay}
                 onKindsChange={setKinds}
                 onOpen={openInPrototype}
                 onSelect={id => {
+                  // In the prototype, a screen named in the panel is a place to go.
+                  if (view === 'prototype') return openInPrototype(id);
                   onSelect(id);
                   board.current?.center(id);
                 }}
