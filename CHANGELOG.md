@@ -4,6 +4,14 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- Registry: `meta.platform` is now `web`, `mobile` or `shared`, and every component sets it,
+  following the Figma file's Foundations › Components. Shared items carry a Shared chip and open
+  with a callout saying how Fluent Mobile draws them. A new Platforms page lists every component by
+  app, what's still to merge, and open parity questions.
+- `key`: now shared, so its docs moved from Mobile to Actions.
+- Docs: the Mobile section is gone. Each mobile-only page moved to the group for what it does
+  (Actions, Data display or Passage) and keeps its Mobile chip. Passage is split into Audio, Script
+  and Comments. Old `/docs/components/mobile/…` links redirect.
 - Mobile, in beta and mobile only: `key`, `round-button`, `hardware-panel`, `take-fan`,
   `reviewer-avatar`, `word`, `range-waveform`, `comment-pill`, `pass-button`, `attention-card`.
   Ported from Fluent Mobile's component gallery, for its player, Range Review, and Home. Their docs

@@ -14,7 +14,7 @@ import {
 import { ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 import { formatTime } from '@/registry/web/ui/waveform';
 
-import { reviewers, speech, useTicker } from './sample';
+import { reviewers, speech, useTicker } from '../mobile-sample';
 
 const DURATION = 52;
 const levels = speech(DURATION * BARS_PER_SECOND);

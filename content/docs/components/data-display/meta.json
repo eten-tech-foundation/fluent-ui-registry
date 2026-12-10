@@ -3,10 +3,12 @@
   "defaultOpen": true,
   "pages": [
     "card",
+    "attention-card",
     "cover",
     "badge",
     "category-tag",
     "avatar",
+    "reviewer-avatar",
     "segmented-bar",
     "stage-ring",
     "stage-columns",

@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Key, KeyDeck } from '@/registry/web/ui/key';
 import { type FanTake, TAKE_UNDO_MS, TakeCard, TakeFan } from '@/registry/web/ui/take-fan';
 
-import { speech, useTicker } from './sample';
+import { speech, useTicker } from '../mobile-sample';
 
 interface Take {
   id: string;

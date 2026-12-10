@@ -200,7 +200,7 @@ function Viewer({ flow }: { flow: Flow }) {
             </Link>
             <h1 className='truncate text-label'>{flow.title}</h1>
             <Badge className='max-sm:hidden' variant='outline'>
-              {flow.device === 'phone' ? 'Android' : 'Desktop'}
+              {flow.device === 'phone' ? 'Fluent Mobile · Android' : 'Fluent web'}
             </Badge>
           </div>
           <Tabs value={view} variant='segmented' onValueChange={next => switchTo(next as View)}>
