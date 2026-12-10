@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 
+import { Avatar, AvatarTurnOrder } from '@/registry/web/ui/avatar';
 import { PassButton } from '@/registry/web/ui/pass-button';
-import { ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 
 import { reviewers } from '../mobile-sample';
 
@@ -14,13 +14,13 @@ export function PassButtonDemo() {
   const reviewer = reviewers[turn % reviewers.length];
   const next = reviewers[(turn + 1) % reviewers.length];
   return (
-    <ReviewerTurnOrder.Provider value={reviewers}>
+    <AvatarTurnOrder.Provider value={reviewers}>
       <div
         className='flex w-full max-w-sm flex-col gap-3 rounded-card bg-bg-default p-5'
         data-mode='accent'
       >
         <div className='flex items-center gap-3'>
-          <ReviewerAvatar label={`${reviewer} is reviewing`} name={reviewer} size={44} />
+          <Avatar label={`${reviewer} is reviewing`} name={reviewer} size={44} />
           <span className='flex-1 text-body text-fg-primary'>{reviewer} is reviewing</span>
           <PassButton
             nextReviewer={next}
@@ -39,7 +39,7 @@ export function PassButtonDemo() {
           {nudge ? 'Clear the nudge' : 'Save a comment (nudges Pass)'}
         </button>
       </div>
-    </ReviewerTurnOrder.Provider>
+    </AvatarTurnOrder.Provider>
   );
 }
 // #endregion PassButtonDemo

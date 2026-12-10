@@ -41,7 +41,7 @@ export function SheetDemo() {
           <SheetClose asChild>
             <Button variant='outline'>Close</Button>
           </SheetClose>
-          <Button>Open review</Button>
+          <Button variant='solid'>Open review</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

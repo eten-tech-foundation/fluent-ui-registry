@@ -131,3 +131,16 @@ describe('Select', () => {
     expect(screen.getByRole('combobox', { name: 'Stage' })).toHaveTextContent('Peer check');
   });
 });
+
+describe('Input and Textarea sizes', () => {
+  it('has a large touch size and a reading size', () => {
+    render(
+      <>
+        <Input aria-label='Email' size='lg' />
+        <Textarea aria-label='Verse' size='reading' />
+      </>
+    );
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveClass('h-12');
+    expect(screen.getByRole('textbox', { name: 'Verse' })).toHaveClass('text-reading');
+  });
+});

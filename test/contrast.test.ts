@@ -135,7 +135,7 @@ describe('contrast', () => {
   // Stage fills sit beside a legend and a text summary over neutral surfaces, so the bar only has to
   // read as shape: no segment may vanish into the surface, and neighbors must differ in hue.
   describe.each(['hardware', 'canvas'] as Mode[])('%s stages', mode => {
-    const stages = ['not-started', 'drafting', 'peer', 'community', 'advanced', 'complete'];
+    const stages = ['not-started', 'drafting', 'peer', 'community', 'linguist', 'complete'];
     const visible = 1.2;
     const delta = differenceCiede2000();
     const color = (name: string) => resolveColor(modeVars(mode), name, schemeFor[mode]);
@@ -159,7 +159,7 @@ describe('contrast', () => {
       }
     );
 
-    // The three advanced checks, shown apart by status, lighten along the blue ramp.
+    // The three checks lighten along the blue ramp.
     const checks = ['community', 'linguist', 'theological', 'consultant', 'complete'];
 
     it.each(checks.slice(1, -1))('%s shows on every surface the bar sits on', stage => {

@@ -2,13 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AttentionCard } from '@/registry/web/ui/attention-card';
-import { CommentPill } from '@/registry/web/ui/comment-pill';
+import { Avatar, avatarFace, AvatarTurnOrder } from '@/registry/web/ui/avatar';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { Key, KeyDeck } from '@/registry/web/ui/key';
+import { NoteCard } from '@/registry/web/ui/note-card';
 import { HOLD_TO_PASS_MS, PassButton } from '@/registry/web/ui/pass-button';
 import { clampRange, markerLanes, RangeWaveform } from '@/registry/web/ui/range-waveform';
-import { beamFace, ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
-import { ProgressRing, RoundButton } from '@/registry/web/ui/round-button';
 import { fanPlacement, TakeCard, TakeFan } from '@/registry/web/ui/take-fan';
 import { Word } from '@/registry/web/ui/word';
 
@@ -51,40 +50,6 @@ describe('HardwarePanel', () => {
       </HardwarePanel>
     );
     expect(screen.getByRole('switch')).toBeDisabled();
-  });
-});
-
-describe('RoundButton', () => {
-  it('only announces selected when asked to', () => {
-    render(
-      <>
-        <RoundButton label='Show the text' selected variant='flat'>
-          T
-        </RoundButton>
-        <RoundButton announceSelected={false} label='Play the range' selected variant='flat'>
-          ▶
-        </RoundButton>
-      </>
-    );
-    expect(screen.getByRole('button', { name: 'Show the text' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(screen.getByRole('button', { name: 'Play the range' })).not.toHaveAttribute(
-      'aria-pressed'
-    );
-  });
-
-  it('reads the progress ring out as a percent', () => {
-    render(
-      <ProgressRing label='Comment played' value={0.25}>
-        <span />
-      </ProgressRing>
-    );
-    expect(screen.getByRole('progressbar', { name: 'Comment played' })).toHaveAttribute(
-      'aria-valuenow',
-      '25'
-    );
   });
 });
 
@@ -135,10 +100,10 @@ describe('TakeFan', () => {
   });
 });
 
-describe('ReviewerAvatar', () => {
+describe('Avatar faces', () => {
   it('colors faces by turn: green, then pink, purple, and yellow', () => {
     expect(
-      ['Naomi', 'Joseph', 'Grace', 'Amani'].map((name, turn) => beamFace(name, turn).face)
+      ['Naomi', 'Joseph', 'Grace', 'Amani'].map((name, turn) => avatarFace(name, turn).face)
     ).toEqual([
       'var(--sys-cat-green)',
       'var(--sys-cat-pink)',
@@ -149,15 +114,30 @@ describe('ReviewerAvatar', () => {
 
   it('draws the same face for the same name, and names it only when labelled', () => {
     const { container } = render(
-      <ReviewerTurnOrder.Provider value={['Naomi', 'Joseph']}>
-        <ReviewerAvatar label='Joseph' name='Joseph' />
-        <ReviewerAvatar name='Joseph' />
-      </ReviewerTurnOrder.Provider>
+      <AvatarTurnOrder.Provider value={['Naomi', 'Joseph']}>
+        <Avatar label='Joseph' name='Joseph' />
+        <Avatar name='Joseph' />
+      </AvatarTurnOrder.Provider>
     );
     expect(screen.getAllByRole('img', { name: 'Joseph' })).toHaveLength(1);
     const [a, b] = container.querySelectorAll('svg');
     const face = (svg: Element) => svg.innerHTML.replace(/face-[^"#)]+/g, 'face');
     expect(face(a)).toBe(face(b));
+  });
+
+  it('rings at every size: a gap, then the ink or amber outside it', () => {
+    const { container } = render(
+      <>
+        <Avatar name='Naomi' ring='gap' size='sm' />
+        <Avatar name='Naomi' ring='selected' size={132} />
+        <Avatar name='Naomi' ring='recording' size='xl' />
+      </>
+    );
+    const [gap, selected, recording] = container.querySelectorAll('[data-slot="avatar"]');
+    expect(gap).toHaveClass('ring-2', 'ring-bg-default');
+    expect(selected).toHaveClass('ring-fg-primary', 'ring-offset-2', 'ring-offset-bg-default');
+    expect(selected).toHaveStyle({ width: '132px' });
+    expect(recording).toHaveClass('ring-accent-comment', 'ring-offset-bg-default');
   });
 });
 
@@ -241,20 +221,27 @@ describe('RangeWaveform', () => {
   });
 });
 
-describe('CommentPill', () => {
+describe('NoteCard compact', () => {
   it('shows play only once it is open', async () => {
     const onSelect = vi.fn();
     const onPlay = vi.fn();
     const label = "Naomi's comment, 0:12 to 0:19";
     const { rerender } = render(
-      <CommentPill label={label} levels={levels} onPlay={onPlay} onSelect={onSelect} />
+      <NoteCard label={label} levels={levels} onPlay={onPlay} onSelect={onSelect} size='compact' />
     );
     expect(screen.queryByRole('button', { name: /play/i })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: label }));
     expect(onSelect).toHaveBeenCalled();
 
     rerender(
-      <CommentPill label={label} levels={levels} onPlay={onPlay} onSelect={onSelect} selected />
+      <NoteCard
+        label={label}
+        levels={levels}
+        onPlay={onPlay}
+        onSelect={onSelect}
+        selected
+        size='compact'
+      />
     );
     expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: /play/i }));

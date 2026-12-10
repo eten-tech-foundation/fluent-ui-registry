@@ -9,7 +9,7 @@ import type { Tone } from '@/registry/web/lib/tone';
 import { type ButtonVariantProps, buttonVariants } from '@/registry/web/ui/button-variants';
 
 export interface ButtonProps extends React.ComponentPropsWithoutRef<'button'>, ButtonVariantProps {
-  /** Status color. Leave unset for the brand color. */
+  /** Status color for `solid` and `soft`. Leave unset for the brand color. */
   tone?: Tone;
   /** Shows a spinner, keeps the width, and blocks clicks. */
   isLoading?: boolean;

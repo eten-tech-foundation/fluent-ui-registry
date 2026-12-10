@@ -71,6 +71,7 @@ export function AssignScreen() {
           Cancel
         </Button>
         <Button
+          variant='solid'
           disabled={picked.size === 0 || !drafter}
           onClick={() => {
             toast.success(`Assigned ${picked.size} ${picked.size === 1 ? 'chapter' : 'chapters'}`, {

@@ -8,10 +8,10 @@
     "badge",
     "category-tag",
     "avatar",
-    "reviewer-avatar",
     "segmented-bar",
     "stage-ring",
     "stage-columns",
-    "stage-label"
+    "stage-label",
+    "table"
   ]
 }

@@ -1,13 +1,18 @@
 ---
 title: Note card
-description: One note on a passage, with who left it, what they said, and what to do about it.
+description: One note on a passage, as a card with who left it, what they said, and what to do about it, or a compact recording in a reviewer's stack.
 ---
 
-import { NoteCardDemo } from './note-card.demo';
+import {
+  NoteCardCompactDemo,
+  NoteCardDemo,
+  NoteCardRecordingDemo,
+  NoteCardStatesDemo,
+} from './note-card.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  Figma draws one Note: this Card size on web, and mobile's [Comment
-  pill](/docs/components/passage/comment-pill) as its Compact size. Change them together.
+  One note for both apps. Web floats the Card size beside the text; Fluent Mobile's Range Review
+  stacks the Compact size beside each reviewer. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -23,9 +28,10 @@ import { NoteCardDemo } from './note-card.demo';
 </Code>
 </ComponentPreview>
 
-Floats beside the verse a note is about. Build it from the parts, in this order: header, the
-recording, a caption, the transcript and its translation, replies, actions, and the footer for
-stepping through notes. Leave out what a note doesn't have.
+The card floats beside the verse a note is about. Build it from the parts, in this order: header,
+the recording, a caption, the transcript and its translation, replies, actions, and the footer for
+stepping through notes. Leave out what a note doesn't have: a typed note has no recording, and a
+recording may have no transcript yet.
 
 Give the card an `aria-label` that names the note, so screen readers announce which one opened. When
 the card moves to the next note on its own, after Resolve for example, keep focus inside it.
@@ -51,7 +57,7 @@ import {
   NoteCardTranscript,
 } from '@/components/fluent/note-card';
 
-<NoteCard aria-label={`${note.author}’s note`}>
+<NoteCard aria-label={`${note.author}’s note`} selected={isOpen}>
   <NoteCardHeader author={note.author} avatar={avatar} meta='V22 · 0:03–0:05' status='New' statusEmphasis />
   <NoteCardTranscript lang={note.language}>{note.transcript}</NoteCardTranscript>
   <NoteCardActions>
@@ -61,14 +67,97 @@ import {
 </NoteCard>
 ```
 
+## Examples
+
+### States
+
+`selected` rings the card in the ink, for the note whose place in the take is selected too; its
+meta line turns the accent ink. `resolved` steps the transcript back to the secondary ink.
+
+<ComponentPreview>
+<Preview>
+  <NoteCardStatesDemo />
+</Preview>
+<Code>
+
+```tsx file=./note-card.demo.tsx#region=NoteCardStatesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Compact
+
+`size="compact"` is one saved recording, a pill of its bars, with the author's avatar beside it.
+Tap it to open it: it grows, rings in the ink, and shows a play button at its end. While it plays,
+the button shows Pause inside a progress ring, and the bars fill in.
+
+<ComponentPreview>
+<Preview>
+  <NoteCardCompactDemo />
+</Preview>
+<Code>
+
+```tsx file=./note-card.demo.tsx#region=NoteCardCompactDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Recording
+
+`NoteCardRecording` floats over the review while a note records, beside the author's avatar with
+its recording ring. It shows the locked range and the bars as they come in.
+
+<ComponentPreview>
+<Preview>
+  <NoteCardRecordingDemo />
+</Preview>
+<Code>
+
+```tsx file=./note-card.demo.tsx#region=NoteCardRecordingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
+
+### NoteCard
+
+<PropsTable
+  data={[
+    { name: 'size', type: "'card' | 'compact'", default: "'card'", description: 'A whole note, or one recording in a stack.' },
+    { name: 'selected', type: 'boolean', default: 'false', description: 'Ringed in the ink. A compact note opens, with play.' },
+    { name: 'resolved', type: 'boolean', default: 'false', description: 'Card only. The transcript steps back.' },
+  ]}
+/>
+
+Compact notes also take:
+
+<PropsTable
+  data={[
+    { name: 'levels', type: 'number[]', description: 'The recording’s levels, 0–1.' },
+    { name: 'label', type: 'string', description: 'Like "Naomi’s comment, 0:36 to 0:46".' },
+    { name: 'onSelect', type: '() => void' },
+    { name: 'onPlay', type: '() => void', description: 'Plays the open note.' },
+    { name: 'playing', type: 'boolean', default: 'false' },
+    { name: 'progress', type: 'number', default: '0', description: 'How far it has played, 0–1.' },
+    { name: 'playLabel', type: 'string', default: "'Play the comment'" },
+    { name: 'pauseLabel', type: 'string', default: "'Pause the comment'" },
+    { name: 'playedLabel', type: 'string', default: "'Comment played'", description: 'The progress ring’s name.' },
+  ]}
+/>
 
 ### NoteCardHeader
 
 <PropsTable
   data={[
     { name: 'author', type: 'ReactNode', description: 'Who left the note.' },
-    { name: 'avatar', type: 'ReactNode' },
+    { name: 'avatar', type: 'ReactNode', description: 'An Avatar at `md`.' },
     { name: 'status', type: 'ReactNode', description: 'A short state after the name, like "New".' },
     {
       name: 'statusEmphasis',
@@ -91,5 +180,15 @@ import {
     { name: 'onNext', type: '() => void' },
     { name: 'previousLabel', type: 'string', default: '"Previous note"' },
     { name: 'nextLabel', type: 'string', default: '"Next note"' },
+  ]}
+/>
+
+### NoteCardRecording
+
+<PropsTable
+  data={[
+    { name: 'rangeLabel', type: 'string', description: 'The locked range, like "0:36 – 0:46".' },
+    { name: 'levels', type: 'number[]', description: 'The recording so far. It grows as the reviewer speaks.' },
+    { name: 'label', type: 'string', default: "'Recording a comment on 0:36 – 0:46'" },
   ]}
 />

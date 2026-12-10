@@ -4,8 +4,8 @@ import { ArrowsHorizontalIcon, LockSimpleIcon, PauseIcon, PlayIcon } from '@phos
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { ReviewerAvatar } from '@/registry/web/ui/reviewer-avatar';
-import { ProgressRing, RoundButton } from '@/registry/web/ui/round-button';
+import { Avatar } from '@/registry/web/ui/avatar';
+import { IconButton, ProgressRing } from '@/registry/web/ui/icon-button';
 import { formatTime } from '@/registry/web/ui/waveform';
 
 /** 12px of waveform per second of the take. */
@@ -160,8 +160,8 @@ export const RangeMarker = React.forwardRef<HTMLButtonElement, RangeMarkerProps>
         type='button'
         {...props}
       >
-        <ReviewerAvatar
-          className='relative z-1 -me-3.5'
+        <Avatar
+          className='z-1 -me-3.5'
           name={author}
           ring={selected ? 'selected' : 'gap'}
           size={MARKER}
@@ -520,15 +520,16 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
             style={{ top: waveTop + ROW - RING / 2, left: center - RING / 2 }}
             value={(playhead - range.start) / Math.max(length, 0.001)}
           >
-            <RoundButton
+            <IconButton
               announceSelected={false}
               label={pauseLabel}
               onClick={onPlay}
               selected
+              size='xl'
               variant='flat'
             >
               <PauseIcon weight='fill' />
-            </RoundButton>
+            </IconButton>
           </ProgressRing>
         ) : editable && onPlay ? (
           <span
@@ -540,15 +541,16 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
               height: KNOB,
             }}
           >
-            <RoundButton
+            <IconButton
               announceSelected={false}
               label={playLabel}
               onClick={onPlay}
               selected
+              size='xl'
               variant='flat'
             >
               <PlayIcon weight='fill' />
-            </RoundButton>
+            </IconButton>
           </span>
         ) : null}
       </div>

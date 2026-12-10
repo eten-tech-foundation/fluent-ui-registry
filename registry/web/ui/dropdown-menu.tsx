@@ -56,12 +56,25 @@ export const DropdownMenuItem = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
     variant?: 'default' | 'danger';
+    /**
+     * A second line under the label, for menus where each choice needs a reason, like Export. It
+     * lines up with the label when the item leads with an icon.
+     */
+    description?: React.ReactNode;
   }
->(function DropdownMenuItem({ className, variant = 'default', ...props }, ref) {
+>(function DropdownMenuItem(
+  { className, variant = 'default', description, children, ...props },
+  ref
+) {
+  const id = React.useId();
+  const hasDescription = description != null && description !== false;
   return (
     <DropdownMenuPrimitive.Item
+      aria-describedby={hasDescription ? `${id}-description` : undefined}
+      aria-labelledby={hasDescription ? `${id}-label` : undefined}
       className={cn(
         itemBase,
+        hasDescription && 'h-auto flex-col items-stretch gap-0 pb-2',
         variant === 'danger' && 'text-tone-ink data-highlighted:bg-tone-tint [&_svg]:text-tone-ink',
         className
       )}
@@ -69,7 +82,29 @@ export const DropdownMenuItem = React.forwardRef<
       data-tone={variant === 'danger' ? 'danger' : undefined}
       ref={ref}
       {...props}
-    />
+    >
+      {hasDescription ? (
+        <>
+          <span
+            className='flex h-8 items-center gap-2'
+            data-slot='dropdown-menu-item-label'
+            id={`${id}-label`}
+          >
+            {children}
+          </span>
+          {/* Past a leading icon (16px and the 8px gap), so it lines up with the label. */}
+          <span
+            className='text-body-sm text-fg-secondary [[data-slot=dropdown-menu-item-label]:has(>svg:first-child)+&]:ps-6'
+            data-slot='dropdown-menu-item-description'
+            id={`${id}-description`}
+          >
+            {description}
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </DropdownMenuPrimitive.Item>
   );
 });
 

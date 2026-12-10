@@ -11,16 +11,13 @@ import { SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
 
 function Cover({ passage }: { passage: Passage }) {
   const { state } = useProto();
-  const stage = useStageLabel();
   const recorded = !passage.current || state.recorded === true;
-  const meta = stage !== 'Draft' ? stage : recorded ? 'Draft · Recorded' : 'Draft · 3 of 5 verses';
   const cover = (
     <PassageCover
       asChild={passage.current}
       eyebrow={chapter.name}
       groupSeed='mark-14'
       heading={passage.heading}
-      meta={meta}
       progress={recorded ? 1 : 0.6}
       seed={passage.reference}
       title={passage.title}
@@ -50,7 +47,9 @@ export function BookScreen() {
         </span>
         {canSend ? (
           <ProtoLink link='book.send'>
-            <Button size='sm'>Send</Button>
+            <Button variant='solid' size='sm'>
+              Send
+            </Button>
           </ProtoLink>
         ) : null}
       </div>

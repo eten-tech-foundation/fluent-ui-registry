@@ -25,7 +25,7 @@ export function SelectDemo() {
           <SelectItem value='drafting'>Drafting</SelectItem>
           <SelectItem value='peer'>Peer check</SelectItem>
           <SelectItem value='community'>Community review</SelectItem>
-          <SelectItem value='advanced'>Advanced checks</SelectItem>
+          <SelectItem value='linguist'>Linguist check</SelectItem>
         </SelectContent>
       </Select>
     </Field>

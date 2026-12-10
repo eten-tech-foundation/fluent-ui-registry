@@ -17,7 +17,7 @@ export interface StageColumn {
   id: string;
   /**
    * How many parts sit at each stage, like a chapter's passages. Stages left out count as none.
-   * Count by status instead to show the three advanced checks apart.
+   * Count by status instead, like `{ linguist_check: 2 }`.
    */
   counts: Partial<Record<StageOrStatus, number>>;
 }

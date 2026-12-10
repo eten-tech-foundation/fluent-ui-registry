@@ -13,7 +13,7 @@ import { StageDot } from '@/registry/web/ui/stage-label';
 export type { Stage, StageOrStatus };
 
 export interface Segment {
-  /** A stage, or a status to show the three advanced checks apart. */
+  /** A stage, or the status it stands for. */
   stage: StageOrStatus;
   value: number;
   /** The stage's name in the reader's language, shown in the legend. */
@@ -64,7 +64,50 @@ export const SegmentedBar = React.forwardRef<HTMLDivElement, SegmentedBarProps>(
   }
 );
 
-/** The key under a SegmentedBar: a dot, the stage name, and its count. */
+export interface CountBarProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'children' | 'aria-label'
+> {
+  /** How many are done, like verses drafted. */
+  value: number;
+  /** How many there are in all. */
+  total: number;
+  size?: 'sm' | 'md';
+  /** What the bar shows, read to screen readers, like "312 of 678 verses drafted". */
+  label: string;
+}
+
+/**
+ * A count as a bar: the share done in the text color, the rest at 32%. For a count, like verses
+ * drafted, where stage colors would say something else.
+ */
+export const CountBar = React.forwardRef<HTMLDivElement, CountBarProps>(function CountBar(
+  { value, total, size = 'md', label, className, ...props },
+  ref
+) {
+  const share = total > 0 ? Math.min(1, Math.max(0, value / total)) : 0;
+  return (
+    <div
+      aria-label={label}
+      className={cn(
+        'flex w-full overflow-hidden rounded-full bg-fg-primary/32',
+        size === 'sm' ? 'h-1.5' : 'h-2.5',
+        className
+      )}
+      data-slot='count-bar'
+      ref={ref}
+      role='img'
+      {...props}
+    >
+      <span className='h-full rounded-full bg-fg-primary' style={{ width: `${share * 100}%` }} />
+    </div>
+  );
+});
+
+/**
+ * The key under a SegmentedBar: a dot, the stage name, and its count. Stages with none are muted,
+ * so the stages with work lead.
+ */
 export const SegmentedBarLegend = React.forwardRef<
   HTMLUListElement,
   Omit<React.ComponentPropsWithoutRef<'ul'>, 'children'> & { segments: Segment[] }
@@ -77,7 +120,11 @@ export const SegmentedBarLegend = React.forwardRef<
       {...props}
     >
       {segments.map(segment => (
-        <li key={segment.stage} className='inline-flex items-center gap-1.5'>
+        <li
+          key={segment.stage}
+          className={cn('inline-flex items-center gap-1.5', segment.value === 0 && 'opacity-40')}
+          data-empty={segment.value === 0 || undefined}
+        >
           <StageDot stage={segment.stage} />
           {segment.label}
           <span className='text-meta text-fg-primary'>{segment.value}</span>

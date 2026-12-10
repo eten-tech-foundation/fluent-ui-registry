@@ -22,11 +22,32 @@ describe('StageRing', () => {
     expect(screen.getByRole('img').querySelectorAll('path:not([data-fill])')).toHaveLength(4);
   });
 
-  it('turns into a check once every stage is done', () => {
+  it('shows a check inside the full ring once every segment is done', () => {
     render(<StageRing fills={[1, 1, 1, 1]} label='Complete' />);
     const ring = screen.getByRole('img', { name: 'Complete' });
     expect(ring).toHaveAttribute('data-state', 'complete');
-    expect(ring.querySelector('mask')).not.toBeNull();
+    expect(ring.querySelector('[data-slot=stage-ring-check]')).not.toBeNull();
+    expect(ring.querySelectorAll('path[data-fill="1"]')).toHaveLength(4);
+  });
+
+  it('draws one segment per fill, up to 12', () => {
+    render(<StageRing fills={Array.from({ length: 16 }, () => 0)} label='0 of 16' size='xs' />);
+    const ring = screen.getByRole('img', { name: '0 of 16' });
+    expect(ring).toHaveAttribute('data-segments', '12');
+    expect(ring).toHaveClass('size-4');
+  });
+
+  it('fills as one arc when given a value', () => {
+    render(<StageRing label='40 of 160 chapters' size='xl' value={0.25} />);
+    const ring = screen.getByRole('img', { name: '40 of 160 chapters' });
+    expect(ring).toHaveAttribute('data-segments', 'continuous');
+    expect(ring.querySelector('path[data-fill]')).toHaveAttribute('data-fill', '0.25');
+  });
+
+  it('is hidden from screen readers without a label', () => {
+    const { container } = render(<StageRing fills={[1, 0, 0, 0]} />);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(container.firstElementChild).not.toHaveAttribute('role');
   });
 
   it('forwards its ref', () => {
@@ -80,17 +101,23 @@ describe('covers', () => {
     expect(book?.querySelectorAll(':scope > [aria-hidden]')).toHaveLength(2);
   });
 
-  it('become a focusable link with asChild, with the title and status under the cover', async () => {
+  it('become a focusable link with asChild, with the title under the cover', async () => {
     render(
-      <PassageCover {...face} asChild meta='Drafting · 5 of 11 verses' title='The Last Supper'>
+      <PassageCover {...face} asChild title='The Last Supper'>
         <a href='#mark-14-22' />
       </PassageCover>
     );
     const link = screen.getByRole('link', { name: /The Last Supper/ });
     expect(link).toHaveAttribute('data-slot', 'passage-cover');
-    expect(link).toHaveTextContent('Drafting · 5 of 11 verses');
     await userEvent.tab();
     expect(link).toHaveFocus();
+  });
+
+  it('set the badge bare on the art, with no plate', () => {
+    const { container } = render(<CoverFace {...face} badge={<StageRing fills={[1, 1, 0]} />} />);
+    const badge = container.querySelector('[data-slot=cover-badge]');
+    expect(badge).not.toHaveClass('rounded-full');
+    expect(badge?.className).not.toMatch(/bg-/);
   });
 
   it('ring the cover of a pressed button, the one selected', () => {

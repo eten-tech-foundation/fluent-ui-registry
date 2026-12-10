@@ -10,7 +10,14 @@ import {
 } from '@phosphor-icons/react';
 
 import { FluentMark } from '@/components/docs/fluent-mark';
-import { fillsTotal, ringFills, type Stage, type WorkUnit } from '@/registry/web/lib/workflow';
+import {
+  countFills,
+  fillsTotal,
+  MAX_SEGMENTS,
+  ringFills,
+  type Stage,
+  type WorkUnit,
+} from '@/registry/web/lib/workflow';
 import {
   AppShell,
   AppShellAside,
@@ -143,7 +150,9 @@ export function AppShellDemo() {
               <h2 className='font-display text-heading'>Living Water Initiative</h2>
               <p className='text-body-sm text-fg-secondary'>2 milestones · 6 books</p>
             </div>
-            <Button size='sm'>Add milestone</Button>
+            <Button variant='solid' size='sm'>
+              Add milestone
+            </Button>
           </div>
         </AppShellMain>
       </AppShellBody>
@@ -165,16 +174,16 @@ const passages: {
     id: 'mat-25-1',
     verses: '1–13',
     title: 'The Parable of the Ten Virgins',
-    status: 'Advanced checks',
-    stage: 'advanced',
+    status: 'Linguist check',
+    stage: 'linguist',
     unit: { status: 'linguist_check' },
   },
   {
     id: 'mat-25-14',
     verses: '14–30',
     title: 'The Parable of the Talents',
-    status: 'Advanced checks',
-    stage: 'advanced',
+    status: 'Theological check',
+    stage: 'theological',
     unit: { status: 'theological_check' },
   },
   {
@@ -186,6 +195,15 @@ const passages: {
     unit: { status: 'peer_check' },
   },
 ];
+
+/** One segment per verse drafted, or one arc past 12 verses. */
+function verseRing({ verses, unit }: { verses: string; unit: WorkUnit }) {
+  const [start = 0, end = start] = verses.split('–').map(Number);
+  const total = end - start + 1;
+  const done =
+    unit.status === 'not_started' ? 0 : unit.status === 'draft' ? (unit.versesDone ?? 0) : total;
+  return total > MAX_SEGMENTS ? { value: done / total } : { fills: countFills(done, total) };
+}
 
 export function AppShellAsideDemo() {
   const [selectedId, setSelectedId] = React.useState<string | null>('mat-25-14');
@@ -216,11 +234,10 @@ export function AppShellAsideDemo() {
                 <PassageCover
                   key={passage.id}
                   asChild
-                  badge={<StageRing fills={fills} label={passage.status} />}
+                  badge={<StageRing label={passage.status} {...verseRing(passage)} />}
                   eyebrow='Matt 25'
                   groupSeed='Matthew 25'
                   heading={passage.verses}
-                  meta={passage.status}
                   progress={fillsTotal(fills)}
                   seed={passage.id}
                   title={passage.title}

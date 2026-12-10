@@ -82,6 +82,7 @@ export function ExportDialog({ chapters, book }: { chapters: Chapter[]; book?: s
             Cancel
           </Button>
           <Button
+            variant='solid'
             disabled={picked.size === 0}
             onClick={() => {
               toast.success(

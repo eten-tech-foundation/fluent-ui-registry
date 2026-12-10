@@ -1,4 +1,6 @@
 import {
+  countFills,
+  MAX_SEGMENTS,
   type RingFills,
   ringFills,
   type Stage,
@@ -401,11 +403,13 @@ export const stageLabels: Record<Stage, string> = {
   drafting: 'Drafting',
   peer: 'Peer check',
   community: 'Community review',
-  advanced: 'Advanced checks',
+  linguist: 'Linguist check',
+  theological: 'Theological check',
+  consultant: 'Consultant check',
   complete: 'Complete',
 };
 
-/** A chapter's status by name; the advanced checks each get their own. */
+/** A chapter's status by name. */
 export const statusLabels: Record<Status, string> = {
   not_started: 'Not started',
   draft: 'Drafting',
@@ -507,6 +511,20 @@ export function passageFills(chapter: Chapter, passage: Passage): RingFills {
     versesDone: passage.recorded,
     totalVerses: passageVerses(passage),
   });
+}
+
+/**
+ * The count ring on a passage's cover: one segment per verse drafted, or one arc past 12 verses.
+ * Verses count while the chapter is in draft; after that, all of them are done.
+ */
+export function passageRing(
+  chapter: Chapter,
+  passage: Passage
+): { fills: number[] } | { value: number } {
+  const total = passageVerses(passage);
+  const done =
+    chapter.status === 'not_started' ? 0 : chapter.status === 'draft' ? passage.recorded : total;
+  return total > MAX_SEGMENTS ? { value: done / total } : { fills: countFills(done, total) };
 }
 
 export function fillsOf(chapter: Chapter): RingFills {
