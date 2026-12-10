@@ -5,7 +5,7 @@ import * as React from 'react';
 import { PassButton } from '@/registry/web/ui/pass-button';
 import { ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 
-import { reviewers } from './sample';
+import { reviewers } from '../mobile-sample';
 
 // #region PassButtonDemo
 export function PassButtonDemo() {

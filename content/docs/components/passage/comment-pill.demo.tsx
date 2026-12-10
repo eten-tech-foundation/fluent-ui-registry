@@ -5,7 +5,7 @@ import * as React from 'react';
 import { CommentCard, CommentPill } from '@/registry/web/ui/comment-pill';
 import { ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 
-import { reviewers, speech, useTicker } from './sample';
+import { reviewers, speech, useTicker } from '../mobile-sample';
 
 const comments = [
   { id: 'c1', author: 'Naomi', levels: speech(24, 1), label: "Naomi's comment, 0:12 to 0:19" },

@@ -81,11 +81,32 @@ describe('registry.json', () => {
     }
   });
 
-  it('documents mobile-only items under Mobile, flagged at the top of the page', () => {
+  it('says which app every component is for', () => {
+    const unmarked = items
+      .filter(item => item.type === 'registry:ui')
+      .filter(item => !['web', 'mobile', 'shared'].includes(item.meta?.platform ?? ''))
+      .map(item => item.name);
+    expect(unmarked).toEqual([]);
+  });
+
+  it('flags shared items at the top of their page, naming the Fluent Mobile counterpart', () => {
+    const pages = walk(path.join(root, 'content/docs/components'));
+    for (const item of items.filter(item => item.meta?.platform === 'shared')) {
+      const page = pages.find(file => file.endsWith(`/${item.name}.mdx`));
+      expect(page, item.name).toBeDefined();
+      const body = readFileSync(page!, 'utf8').split(/^---$/m)[2] ?? '';
+      expect(body.match(/<Callout|<ComponentPreview/)?.[0], item.name).toBe('<Callout');
+      expect(body, item.name).toContain("title='Shared with Fluent Mobile'");
+    }
+  });
+
+  it('flags mobile-only items at the top of their page, in the group for what they do', () => {
+    expect(existsSync(path.join(root, 'content/docs/components/mobile'))).toBe(false);
+    const pages = walk(path.join(root, 'content/docs/components'));
     for (const item of items.filter(item => item.meta?.platform === 'mobile')) {
-      const page = path.join(root, 'content/docs/components/mobile', `${item.name}.mdx`);
-      expect(existsSync(page), item.name).toBe(true);
-      const body = readFileSync(page, 'utf8').split(/^---$/m)[2] ?? '';
+      const page = pages.find(file => file.endsWith(`/${item.name}.mdx`));
+      expect(page, item.name).toBeDefined();
+      const body = readFileSync(page!, 'utf8').split(/^---$/m)[2] ?? '';
       expect(body.match(/<Callout|<ComponentPreview/)?.[0], item.name).toBe('<Callout');
       expect(body, item.name).toContain("title='Mobile only'");
     }

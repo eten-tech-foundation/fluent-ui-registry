@@ -25,6 +25,7 @@ export function briefFor(flow: Flow, screenId: string, url: string): string {
     screen.description ?? '',
     '',
     `- Prototype: \`${flow.id}\`, screen \`${screenId}\`${screen.stub ? ' (stub, not built yet)' : ''}`,
+    `- App: ${flow.device === 'phone' ? 'Fluent Mobile (Android)' : 'Fluent web'}`,
     `- Flow file: \`${flowFile(flow.id)}\``,
     screen.stub ? null : `- Screen file: \`${screenFile(flow.id, screenId)}\``,
     screen.route ? `- Route in the real app: \`${screen.route}\`` : null,

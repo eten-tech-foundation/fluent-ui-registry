@@ -2,7 +2,7 @@
 
 import { ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 
-import { reviewers } from './sample';
+import { reviewers } from '../mobile-sample';
 
 // #region ReviewerAvatarDemo
 export function ReviewerAvatarDemo() {

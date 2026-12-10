@@ -1,6 +1,6 @@
 ---
 title: Status chips
-description: What the Beta, New, and Mobile labels in the sidebar mean.
+description: What the Beta, New, Mobile and Shared labels in the sidebar mean.
 ---
 
 Some components carry a chip next to their name in the sidebar.
@@ -9,10 +9,12 @@ Some components carry a chip next to their name in the sidebar.
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | **Beta**   | Ready to use, but the props may still change. Breaking changes are called out in the changelog. |
 | **New**    | Recently added or substantially changed. Worth a look even if you've used it before.            |
-| **Mobile** | Built for Fluent Mobile's screens only, like the hardware keys. Don't use it in the web app.    |
+| **Mobile** | Built for Fluent Mobile's screens only, like the Hardware panel. Don't use it in the web app.   |
+| **Shared** | One component for both apps, like Button or Cover. Change it with Fluent Mobile's version.      |
 
 A Beta or New chip shows for 60 days after the date in the item's `meta.statusSince`, then
-disappears on its own. Components with no chip are stable. The Mobile chip stays.
+disappears on its own. Components with no chip are stable. The Mobile and Shared chips stay; see
+[Platforms](/docs/getting-started/platforms) for what each app uses.
 
 ## Setting a status
 
@@ -34,7 +36,7 @@ Mark a mobile-only item with `platform`:
 }
 ```
 
-Its docs page opens with a **Mobile only** callout, and lives under
-[Mobile](/docs/components/mobile/key) in the sidebar, in the order of Fluent Mobile's component
-gallery. A web component with one mobile-only option, like Switch's `hardware` variant, says so on
+Its docs page opens with a **Mobile only** callout. It sits in the sidebar group for what it does,
+next to the web components you'd reach for in the same place: Round button under Actions, Reviewer
+avatar under Data display, the player and Range Review parts under Passage. A web component with one mobile-only option, like Switch's `hardware` variant, says so on
 that option instead.

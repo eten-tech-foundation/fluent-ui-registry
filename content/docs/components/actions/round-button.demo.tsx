@@ -12,7 +12,7 @@ import * as React from 'react';
 
 import { ProgressRing, RoundButton } from '@/registry/web/ui/round-button';
 
-import { useTicker } from './sample';
+import { useTicker } from '../mobile-sample';
 
 // #region RoundButtonDemo
 export function RoundButtonDemo() {

@@ -1,5 +1,19 @@
 {
   "title": "Passage",
   "defaultOpen": true,
-  "pages": ["waveform", "audio-clip", "verse-text", "note-card", "passage-pager"]
+  "pages": [
+    "---Audio---",
+    "waveform",
+    "range-waveform",
+    "audio-clip",
+    "take-fan",
+    "hardware-panel",
+    "---Script---",
+    "verse-text",
+    "word",
+    "passage-pager",
+    "---Comments---",
+    "note-card",
+    "comment-pill"
+  ]
 }
