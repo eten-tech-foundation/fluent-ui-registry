@@ -257,7 +257,7 @@
     --card: var(--sys-surface-highlight);
     --card-foreground: var(--sys-fg-primary);
     --card-hover: var(--sys-surface-default);
-    --popover: var(--sys-surface-highlight);
+    --popover: var(--sys-surface-raised);
     --popover-foreground: var(--sys-fg-primary);
     --popover-hover: var(--sys-surface-default);
     --primary: var(--sys-accent-primary);

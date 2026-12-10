@@ -35,10 +35,12 @@ layer without specificity tricks.
 - **Tactile only where the hand is.** Raised and inset shadows belong to things you push or slide:
   switches, segmented tabs, audio and record controls. Menus, dialogs, sheets, and toasts use
   `shadow-floating`.
+- **Floating means raised.** Anything on `shadow-floating` fills with `surface-raised`: menus,
+  selects, dialogs, sheets, note cards, and the app shell aside. Toasts stay `surface-inverse`.
 - **Mobile's roles, plus what desktop needs.** The system colors are Fluent Mobile's roles one for
   one. A state mobile has no role for uses the role mobile uses for it. The web adds a role only
-  when dense desktop screens need one, and lists it in the parity test: today that is
-  `border-subtle`, the quiet line between things.
+  when dense desktop screens need one, and lists it in the parity test: today those are
+  `border-subtle`, the quiet line between things, and `surface-raised`, the floating panel fill.
 - **Readable first.** Body text uses Atkinson Hyperlegible Next. Primary text meets WCAG AA on
   every surface in every mode, and secondary text on every surface but sunken wells, so secondary
   text stays off them. The contrast test enforces both.
