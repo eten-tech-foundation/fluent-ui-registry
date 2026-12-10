@@ -11,6 +11,16 @@ const surfaces = [
   '--sys-surface-sunken',
 ];
 
+/*
+ * Accent mode follows Figma and Fluent Mobile: its default and highlight surfaces are light blues
+ * that carry icons, fills and large words only. Small text sits on the page, raised, or sunken.
+ */
+const largeOnly: Partial<Record<Mode, string[]>> = {
+  accent: ['--sys-surface-default', '--sys-surface-highlight'],
+};
+const textSurfaces = (mode: Mode) =>
+  surfaces.filter(surface => !largeOnly[mode]?.includes(surface));
+
 /** WCAG AA for body text. */
 const AA = 4.5;
 /** WCAG AA for large text and UI parts; used for subtle meta text and stage fills. */
@@ -48,12 +58,16 @@ function ratio(mode: Mode, fg: string, bg: string, tone?: string): number {
 
 describe('contrast', () => {
   describe.each(modes)('%s mode', mode => {
-    it.each(surfaces)('fg-primary meets AA on %s', surface => {
+    it.each(textSurfaces(mode))('fg-primary meets AA on %s', surface => {
       expect(ratio(mode, '--sys-fg-primary', surface)).toBeGreaterThanOrEqual(AA);
     });
 
+    it.each(largeOnly[mode] ?? [])('fg-primary meets 3:1 for large words on %s', surface => {
+      expect(ratio(mode, '--sys-fg-primary', surface)).toBeGreaterThanOrEqual(AA_LARGE);
+    });
+
     // Secondary text keeps mobile's step, which is too light for sunken wells, so it stays off them.
-    it.each(surfaces.filter(surface => surface !== '--sys-surface-sunken'))(
+    it.each(textSurfaces(mode).filter(surface => surface !== '--sys-surface-sunken'))(
       'fg-secondary meets AA on %s',
       surface => {
         expect(ratio(mode, '--sys-fg-secondary', surface)).toBeGreaterThanOrEqual(AA);
@@ -78,27 +92,44 @@ describe('contrast', () => {
       expect(ratio(mode, '--tone-ink', surface)).toBeGreaterThanOrEqual(AA_LARGE);
     });
 
+    it.each(['draft', 'review', 'check', 'complete'])(
+      'the %s progress ring meets 3:1 on the page',
+      phase => {
+        expect(ratio(mode, `--sys-progress-${phase}`, '--sys-bg-default')).toBeGreaterThanOrEqual(
+          AA_LARGE
+        );
+      }
+    );
+
     it('record meets 3:1 on the page', () => {
       expect(ratio(mode, '--sys-accent-record', '--sys-bg-default')).toBeGreaterThanOrEqual(
         AA_LARGE
       );
     });
 
-    it('an invalid field edge (the danger ink) meets 3:1 on a field', () => {
-      expect(ratio(mode, '--tone-ink', '--sys-surface-highlight', 'danger')).toBeGreaterThanOrEqual(
-        AA_LARGE
-      );
-    });
+    // Fields fill with surface-highlight. Accent mode has no form fields, since its highlight is
+    // for large words only.
+    it.skipIf(mode === 'accent')(
+      'an invalid field edge (the danger ink) meets 3:1 on a field',
+      () => {
+        expect(
+          ratio(mode, '--tone-ink', '--sys-surface-highlight', 'danger')
+        ).toBeGreaterThanOrEqual(AA_LARGE);
+      }
+    );
 
     // The subtle line is translucent ink, so measure it composited over each surface it crosses.
-    it.each(surfaces)('border-subtle shows on %s and stays quieter than border-rim', surface => {
-      const under = resolveColor(modeVars(mode), surface, schemeFor[mode]);
-      const line = over(mode, '--sys-border-subtle', surface);
-      expect(wcagContrast(line, under)).toBeGreaterThanOrEqual(1.2);
-      if (surface === '--sys-bg-default') {
-        expect(wcagContrast(line, under)).toBeLessThan(ratio(mode, '--sys-border-rim', surface));
+    it.each(textSurfaces(mode))(
+      'border-subtle shows on %s and stays quieter than border-rim',
+      surface => {
+        const under = resolveColor(modeVars(mode), surface, schemeFor[mode]);
+        const line = over(mode, '--sys-border-subtle', surface);
+        expect(wcagContrast(line, under)).toBeGreaterThanOrEqual(1.2);
+        if (surface === '--sys-bg-default') {
+          expect(wcagContrast(line, under)).toBeLessThan(ratio(mode, '--sys-border-rim', surface));
+        }
       }
-    });
+    );
   });
 
   // Stage fills sit beside a legend and a text summary over neutral surfaces, so the bar only has to

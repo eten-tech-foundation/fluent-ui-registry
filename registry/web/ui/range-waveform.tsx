@@ -84,7 +84,7 @@ export function laneCount(lanes: ReadonlyMap<string, number>): number {
 export interface RangeWindowProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
    * `idle` is a 2px ink outline. `adjusting` is 3px, while resizing or held at a limit.
-   * `recording` is 3px comment yellow, locked until the comment saves.
+   * `recording` is 3px comment amber, locked until the comment saves.
    */
   state?: 'idle' | 'adjusting' | 'recording';
 }
@@ -247,7 +247,7 @@ export interface RangeWaveformProps extends React.ComponentPropsWithoutRef<'div'
    * `idle`: drag to move the range, or drag an edge of the window to resize it.
    * `playingRange`: a playhead runs through the window and the knob pauses.
    * `playing`: the take plays on from the range, and the waveform scrolls under a centered playhead.
-   * `recording`: the window locks in comment yellow and the waveform outside it dims.
+   * `recording`: the window locks in comment amber and the waveform outside it dims.
    */
   mode?: RangeWaveformMode;
   /** Seconds into the take, while playing. */

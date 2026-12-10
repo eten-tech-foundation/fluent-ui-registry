@@ -4,6 +4,20 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `tokens`: shared tokens now follow the Figma file's variables for both apps.
+  - `--cat-amber-strong`, a new primitive: the third Draft step, and Draft progress on hardware.
+  - `accent-comment` is now the amber category hue in every mode, not mobile's yellow 400.
+    `--comment-yellow` is removed.
+  - Progress roles per mode: `--sys-progress-{draft,review,check,complete}` and
+    `bg-progress-*`. Accent mode draws everything after Draft in the accent.
+  - A phase scope: `data-phase="not-started | draft | review | check | complete"` sets
+    `--phase-solid`, `-tint`, `-border`, `-fg`, `-ink`, `-step-1` to `-3` and `-progress`, with
+    `bg-phase`, `bg-phase-tint` and the rest as utilities. Each step is the phase's hue, a mix of it
+    at a fixed alpha step, or (for Check) the blue ramp.
+  - Accent mode's surfaces match Figma and Fluent Mobile: `surface-default` blue-600,
+    `surface-highlight` blue-500, `surface-sunken` blue-800. They're lighter, so small text stays
+    on the page, `surface-raised` or `surface-sunken`. Tone tints keep their values.
+- `reviewer-avatar`: the blue face is blue-500, as on mobile, not the brand blue.
 - `tokens`: workflow stages step through phases. Peer check moves from orange to deep amber, so
   drafting and peer check read as one Draft phase. Added `bg-stage-linguist` (blue),
   `bg-stage-theological` (blue-500) and `bg-stage-consultant` (blue-300) to show the three

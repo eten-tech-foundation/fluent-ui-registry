@@ -34,8 +34,8 @@
 
     /*
      * Category hues: one solid per hue, for data that has a color of its own and for the status
-     * tones. Lighter and darker versions are mixes of these, never separate ramps, except deep
-     * amber below. Gray is bone, so it carries the warmth of the paper, and blue is Fluent Blue.
+     * tones. Lighter and darker versions are mixes of these, never separate ramps, except the two
+     * deeper ambers below. Gray is bone, so it carries the warmth of the paper, and blue is Fluent Blue.
      */
     --cat-gray: var(--bone-500);
     --cat-red: oklch(0.5793 0.2262 26.21);
@@ -53,8 +53,11 @@
      */
     --cat-amber-deep: oklch(0.6658 0.1574 58.32);
 
-    /* Mobile's comment yellow (yellow 400). Warmer than the yellow hue, lighter than amber. */
-    --comment-yellow: oklch(0.8464 0.1693 84.9);
+    /*
+     * Strong amber, the third Draft step, and Draft progress on hardware, where amber is 1.7:1 on
+     * the page and strong amber is 4.35:1.
+     */
+    --cat-amber-strong: oklch(0.5553 0.1455 49);
 
     /* Fixed alpha steps for color-mix washes. Never write an ad-hoc percentage. */
     --alpha-4: 4%;

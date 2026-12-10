@@ -55,6 +55,21 @@
   --color-stage-consultant: var(--sys-stage-consultant);
   --color-stage-complete: var(--sys-stage-complete);
 
+  --color-progress-draft: var(--sys-progress-draft);
+  --color-progress-review: var(--sys-progress-review);
+  --color-progress-check: var(--sys-progress-check);
+  --color-progress-complete: var(--sys-progress-complete);
+
+  --color-phase: var(--phase-solid);
+  --color-phase-tint: var(--phase-tint);
+  --color-phase-border: var(--phase-border);
+  --color-phase-fg: var(--phase-fg);
+  --color-phase-ink: var(--phase-ink);
+  --color-phase-step-1: var(--phase-step-1);
+  --color-phase-step-2: var(--phase-step-2);
+  --color-phase-step-3: var(--phase-step-3);
+  --color-phase-progress: var(--phase-progress);
+
   --font-display: var(--brand-font-display);
   --font-text: var(--brand-font-text);
   --font-meta: var(--brand-font-mono);

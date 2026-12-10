@@ -37,17 +37,46 @@ phase has one hue, and the stages inside it step along that hue, so a chart can 
 checks apart and still read as one phase. Amber deepens from drafting to peer check. The checks
 lighten from the brand blue, because darker blues vanish on the canvas surfaces.
 
-| Phase       | Step 1                    | Step 2                       | Step 3                      |
-| ----------- | ------------------------- | ---------------------------- | --------------------------- |
-| Not started | Not started (gray)        |                              |                             |
-| Draft       | Drafting (amber)          | Peer check (deep amber)      |                             |
-| Review      | Community review (purple) |                              |                             |
-| Check       | Linguist check (blue-700) | Theological check (blue-500) | Consultant check (blue-300) |
-| Complete    | Complete (green)          |                              |                             |
+| Phase       | Step 1                    | Step 2                              | Step 3                            |
+| ----------- | ------------------------- | ----------------------------------- | --------------------------------- |
+| Not started | Not started (gray)        |                                     |                                   |
+| Draft       | Drafting (amber)          | Peer check (deep amber)             | A third stage (strong amber)      |
+| Review      | Community review (purple) | A second stage (purple + 24% white) | A third stage (purple + 64% bone) |
+| Check       | Linguist check (blue-700) | Theological check (blue-500)        | Consultant check (blue-300)       |
+| Complete    | Complete (green)          |                                     |                                   |
+
+The empty steps are there for custom workflows that add a stage to a phase. The scope fills them
+anyway: Not started's second step is gray + 12% black and Complete's is green + 16% black. Every
+step reads the phase's category hue, or a mix of it at a fixed alpha step. Check steps along the
+blue ramp instead, and Draft's deep and strong ambers are their own primitives, because no mix of
+amber reaches them.
 
 Dots, segmented bars, and stage columns take a status anywhere they take a stage. Pass a stage to
 show Advanced checks as one blue; pass the chapter's status to show which check it's in.
 `statusFill` gives each status's background utility, and `fillOf()` takes either.
+
+### Phase scope
+
+Set `data-phase` on an element to `not-started`, `draft`, `review`, `check` or `complete`, and
+everything inside it can read that phase's colors by one set of names:
+
+| Utility                                | Variable                         | What it is                                                                  |
+| -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `bg-phase`                             | `--phase-solid`                  | The phase's hue                                                             |
+| `bg-phase-tint`, `border-phase-border` | `--phase-tint`, `--phase-border` | A chip's fill and hairline, mixed into the page                             |
+| `text-phase-fg`, `text-phase-ink`      | `--phase-fg`, `--phase-ink`      | A chip's label, and longer text in the phase's color                        |
+| `bg-phase-step-1` to `bg-phase-step-3` | `--phase-step-1` to `-3`         | The stages inside the phase, in order                                       |
+| `bg-phase-progress`                    | `--phase-progress`               | The phase's [progress](/docs/foundations/color#progress) color in this mode |
+
+Tint, border and labels follow the [category chip](/docs/components/data-display/category-tag)
+recipe, so they work in every mode. Draft's labels on hardware are the one exception: Figma
+hand-tunes them, so they don't follow the recipe.
+
+```tsx
+<section data-phase='draft' className='rounded-chip border border-phase-border bg-phase-tint'>
+  <h3 className='text-phase-fg'>Mark 1 · Peer check</h3>
+</section>
+```
 
 ## Labels
 
