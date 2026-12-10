@@ -10,7 +10,7 @@ read only from the top.
 | ---------- | ---------------- | ------------------- | ------------------------------------------------------------- |
 | Primitives | `primitives.css` | `fluent.primitives` | Ramps (bone, blue), category hues, alpha steps, radii, motion |
 | Brand      | `brand.css`      | `fluent.brand`      | Brand colors, faces, UI weight, box and control radius        |
-| System     | `system.css`     | `fluent.system`     | Roles per color mode, washes, shadows, tones, stages          |
+| System     | `system.css`     | `fluent.system`     | Roles per color mode, washes, shadows, tones, stages, phases  |
 | Bindings   | `bindings.css`   | none (`@theme`)     | The Tailwind utilities components use                         |
 
 ## Why layers
@@ -35,3 +35,48 @@ are declared on `:root` and again on every `[data-theme]`, `[data-mode]`, and `[
 | A new role or a role's value in a mode | System                          | Design system owners + AA test |
 | A new utility                          | Bindings                        | Collision test must pass       |
 | A one-off color in a component         | Nowhere. Add a role instead     | —                              |
+
+## Alongside Fluent Mobile
+
+This registry and Fluent Mobile hold the same tokens, but each splits them into layers its own way.
+Use this table to find a token's home in the other before you change it.
+
+| Token group                            | Registry                                        | Fluent Mobile                                              |
+| -------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| Raw colors: ramps, category hues       | `primitives.css`                                | `nextPrimitives.ts`                                        |
+| Space, radius, stroke, opacity, motion | `primitives.css`. Space is Tailwind's 4px scale | `nextFoundation.ts`                                        |
+| Brand picks                            | `brand.css`                                     | none                                                       |
+| Roles per color mode                   | `system.css`, a block per mode                  | `nextRoles.ts`, `nextColorRoles`                           |
+| Progress colors                        | `system.css`, per mode                          | none yet                                                   |
+| Tones                                  | The `data-tone` scope in `system.css`           | none yet                                                   |
+| Phases                                 | The `data-phase` scope in `system.css`          | none yet                                                   |
+| Stages                                 | `--sys-stage-*` in `system.css`                 | none yet. Stages show as words                             |
+| Category chips                         | `catChipStyle` in `lib/category-colors.ts`      | none yet                                                   |
+| Reviewer faces                         | Component code in `reviewer-avatar.tsx`         | `nextRoles.ts`, `nextAvatarColors`, copied into every mode |
+| What components read                   | The utilities in `bindings.css`                 | The theme `next.ts` builds, through `useTheme()`           |
+
+### What both share
+
+- Only the roles layer reads raw colors. Components never do.
+- Color-coded tokens (stages, phases, progress, category chips, reviewer faces) read the category
+  hues. A lighter or darker version is the hue mixed at a fixed alpha step. Check steps along the
+  blue ramp instead, and Draft's deep and strong ambers are their own primitives.
+- Tints, borders and inks are worked out from the hue in code, not stored.
+
+### Where they differ
+
+- **Variants.** The registry sets a set of colors with a scope on an element, such as `data-phase`.
+  Fluent Mobile passes them in code.
+- **Reviewer faces** are a token in Fluent Mobile but component code here.
+- **Fluent Mobile has no tone, phase, stage, progress or category tokens yet.** When it draws
+  them, they belong in `nextRoles.ts`, next to the reviewer faces.
+
+### Layer changes
+
+Add a row when a layer takes on a new job or gives one up, so the other app can follow.
+
+| Date        | Where         | Change                                                                                                                                                                                      |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 23 Nov 2026 | Registry      | Four layers. Every hue but bone and blue is a single category color, and its lighter and darker versions are mixes.                                                                         |
+| 7 Dec 2026  | Fluent Mobile | `nextRoles.ts` becomes the only file that reads primitives, like `system.css`. Reviewer faces move into it, the same in every mode, and their tints are mixed, not stored.                  |
+| 10 Dec 2026 | Registry      | Progress roles and the `data-phase` scope join the system layer. Mixes must use a fixed alpha step, and color-coded tokens must read the category hues, held by `test/token-rules.test.ts`. |

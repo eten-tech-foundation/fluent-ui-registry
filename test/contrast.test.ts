@@ -12,7 +12,7 @@ const surfaces = [
 ];
 
 /*
- * Accent mode follows Figma and Fluent Mobile: its default and highlight surfaces are light blues
+ * Accent mode follows Fluent Mobile: its default and highlight surfaces are light blues
  * that carry icons, fills and large words only. Small text sits on the page, raised, or sunken.
  */
 const largeOnly: Partial<Record<Mode, string[]>> = {

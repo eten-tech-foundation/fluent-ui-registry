@@ -87,7 +87,7 @@ const mobileRoles: Record<string, Partial<Record<Mode, string>>> = {
     hardware: 'var(--bone-400)',
     accent: 'var(--blue-400)',
   },
-  // Figma moved the comment color to cat amber on both apps; mobile still draws yellow 400.
+  // The comment color is cat amber on both apps; mobile still draws yellow 400.
   '--sys-accent-comment': {
     canvas: 'var(--cat-amber)',
     hardware: 'var(--cat-amber)',
@@ -131,7 +131,7 @@ const mobileRoleNames = [
 /** Roles the web adds because desktop screens need them and mobile has no equivalent. */
 const webOnlyRoleNames = ['border/subtle', 'surface/raised'];
 
-/** Roles Figma adds for both apps that mobile hasn't picked up yet. */
+/** Roles shared by both apps that mobile hasn't picked up yet. */
 const sharedRoleNames = [
   'progress/draft',
   'progress/review',

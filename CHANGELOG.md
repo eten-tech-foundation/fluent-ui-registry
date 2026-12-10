@@ -4,7 +4,7 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
-- `tokens`: shared tokens now follow the Figma file's variables for both apps.
+- `tokens`: changes to the tokens Fluent web and Fluent Mobile share.
   - `--cat-amber-strong`, a new primitive: the third Draft step, and Draft progress on hardware.
   - `accent-comment` is now the amber category hue in every mode, not mobile's yellow 400.
     `--comment-yellow` is removed.
@@ -14,7 +14,7 @@ Entries group by month. Each line names the registry item that changed.
     `--phase-solid`, `-tint`, `-border`, `-fg`, `-ink`, `-step-1` to `-3` and `-progress`, with
     `bg-phase`, `bg-phase-tint` and the rest as utilities. Each step is the phase's hue, a mix of it
     at a fixed alpha step, or (for Check) the blue ramp.
-  - Accent mode's surfaces match Figma and Fluent Mobile: `surface-default` blue-600,
+  - Accent mode's surfaces match Fluent Mobile: `surface-default` blue-600,
     `surface-highlight` blue-500, `surface-sunken` blue-800. They're lighter, so small text stays
     on the page, `surface-raised` or `surface-sunken`. Tone tints keep their values.
 - `reviewer-avatar`: the blue face is blue-500, as on mobile, not the brand blue.
@@ -29,10 +29,9 @@ Entries group by month. Each line names the registry item that changed.
 - `stage-label`, `segmented-bar` and `stage-columns`: `stage` (and a column's `counts`) also take a
   status, which shows the three advanced checks in their own colors and adds `data-status`. Passing
   a stage works as before.
-- Registry: `meta.platform` is now `web`, `mobile` or `shared`, and every component sets it,
-  following the Figma file's Foundations › Components. Shared items carry a Shared chip and open
-  with a callout saying how Fluent Mobile draws them. A new Platforms page lists every component by
-  app, what's still to merge, and open parity questions.
+- Registry: `meta.platform` is now `web`, `mobile` or `shared`, and every component sets it. Shared
+  items carry a Shared chip and open with a callout saying how Fluent Mobile draws them. A new
+  Platforms page lists every component by app, what's still to merge, and open parity questions.
 - `key`: now shared, so its docs moved from Mobile to Actions.
 - Docs: the Mobile section is gone. Each mobile-only page moved to the group for what it does
   (Actions, Data display or Passage) and keeps its Mobile chip. Passage is split into Audio, Script
