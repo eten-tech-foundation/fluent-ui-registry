@@ -2,7 +2,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AudioClip } from '@/registry/web/ui/audio-clip';
-import { NoteCard, NoteCardFooter, NoteCardHeader } from '@/registry/web/ui/note-card';
+import {
+  NoteCard,
+  NoteCardFooter,
+  NoteCardHeader,
+  NoteCardTranscript,
+} from '@/registry/web/ui/note-card';
 import { PassagePager } from '@/registry/web/ui/passage-pager';
 import { Verse, VerseMark, VerseText } from '@/registry/web/ui/verse-text';
 import { formatTime, Waveform, WaveformBars, WaveformRegion } from '@/registry/web/ui/waveform';
@@ -202,6 +207,22 @@ describe('VerseText', () => {
     expect(screen.getByText('note')).not.toHaveClass('bg-surface-sunken');
   });
 
+  it('underlines edited phrases, under a recording outline too', () => {
+    render(
+      <p>
+        <VerseMark edited>edited</VerseMark>
+        <VerseMark edited recording>
+          both
+        </VerseMark>
+      </p>
+    );
+    expect(screen.getByText('edited')).toHaveAttribute('data-state', 'edited');
+    expect(screen.getByText('edited')).toHaveClass('underline', 'decoration-dashed');
+    expect(screen.getByText('edited')).not.toHaveClass('bg-surface-sunken');
+    expect(screen.getByText('both')).toHaveAttribute('data-state', 'recording');
+    expect(screen.getByText('both')).toHaveClass('border-accent-comment', 'decoration-dashed');
+  });
+
   it('squares off the sides where marks join', () => {
     render(
       <p>
@@ -230,6 +251,25 @@ describe('NoteCard', () => {
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Previous note' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next note' })).toBeEnabled();
+  });
+
+  it('rings a selected card and steps a resolved one back', () => {
+    render(
+      <>
+        <NoteCard aria-label='Open' selected>
+          <NoteCardTranscript>open</NoteCardTranscript>
+        </NoteCard>
+        <NoteCard aria-label='Done' resolved>
+          <NoteCardTranscript>done</NoteCardTranscript>
+        </NoteCard>
+      </>
+    );
+    expect(screen.getByRole('region', { name: 'Open' })).toHaveAttribute('data-state', 'selected');
+    expect(screen.getByRole('region', { name: 'Open' })).toHaveClass('inset-ring-fg-primary');
+    expect(screen.getByRole('region', { name: 'Done' })).toHaveAttribute('data-state', 'resolved');
+    expect(screen.getByText('done')).toHaveClass(
+      'group-data-[state=resolved]/note-card:text-fg-secondary'
+    );
   });
 });
 

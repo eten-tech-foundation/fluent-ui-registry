@@ -3,7 +3,7 @@ import { type Segment, SegmentedBar, SegmentedBarLegend } from '@/registry/web/u
 // #region SegmentedBarDemo
 const project: Segment[] = [
   { stage: 'complete', value: 18, label: 'Complete' },
-  { stage: 'advanced', value: 9, label: 'Advanced checks' },
+  { stage: 'linguist', value: 9, label: 'Linguist check' },
   { stage: 'community', value: 7, label: 'Community review' },
   { stage: 'peer', value: 6, label: 'Peer check' },
   { stage: 'drafting', value: 4, label: 'Drafting' },
@@ -18,7 +18,7 @@ export function SegmentedBarDemo() {
         <span className='text-meta text-fg-secondary'>4 books · 56 pericopes</span>
       </div>
       <SegmentedBar
-        label='56 pericopes: 18 complete, 9 in advanced checks, 7 in community review, 6 in peer check, 4 drafting, 12 not started'
+        label='56 pericopes: 18 complete, 9 in linguist check, 7 in community review, 6 in peer check, 4 drafting, 12 not started'
         segments={project}
       />
       <SegmentedBarLegend segments={project} />
@@ -31,10 +31,10 @@ export function SegmentedBarDemo() {
 const projects: { name: string; summary: string; segments: Segment[] }[] = [
   {
     name: 'Gospels, Spanish',
-    summary: '68 pericopes: 30 complete, 20 in advanced checks, 18 not started',
+    summary: '68 pericopes: 30 complete, 20 in theological check, 18 not started',
     segments: [
       { stage: 'complete', value: 30, label: 'Complete' },
-      { stage: 'advanced', value: 20, label: 'Advanced checks' },
+      { stage: 'theological', value: 20, label: 'Theological check' },
       { stage: 'not-started', value: 18, label: 'Not started' },
     ],
   },

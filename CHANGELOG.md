@@ -4,6 +4,41 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `workflow`: each status is its own stage. `Stage` gains `linguist`, `theological` and
+  `consultant`, and `advanced` is removed, with `bg-stage-advanced`. Adds `phaseOf()`,
+  `statusOfStage()`, `countFills()` and `MAX_SEGMENTS`.
+- `stage-ring`: one segmented ring for stages and counts. `fills` takes two to 12 segments, `value`
+  draws one arc past 12, sizes are `xs` (16), `sm` (24), `md` (28) and `xl` (56), and a finished
+  ring keeps its segments with a check inside. `label` is optional; without it the ring is hidden
+  from screen readers.
+- `stage-label`: a 16px stage ring and the stage name, in the phase's progress color, with
+  `data-phase` set. `StageDot` stays as the key's color.
+- `cover`: the badge is a bare count ring, with no plate. `PassageCover` drops `meta`: the tile is
+  the cover and title.
+- `segmented-bar`: `CountBar`, a one-color bar for counting one thing. The legend fades a stage
+  with nothing in it.
+- `button`: `inverse` is the new default, the primary action on web and mobile. `solid` is for
+  status and tones; pass `variant='solid'` to keep the old look. Adds `danger` (record red, no
+  fill) and `xl`, Fluent Mobile's 52px dialog button. Soft and tactile hovers use `--alpha-8`.
+- `icon-button`: takes over `round-button`. Adds `xl` (48px), `flat`, `selected`,
+  `announceSelected`, `text` and `ProgressRing`; there's no tooltip at `xl`. `round-button` is
+  removed, and its docs redirect to Icon button.
+- `avatar`: takes over `reviewer-avatar`. `name` draws the generated face (`AvatarTurnOrder`,
+  `avatarFace` and `nameHash` replace `ReviewerTurnOrder` and `beamFace`), `ring` adds `gap`,
+  `selected` and `recording` at 2px on every size, `size` adds `xl` (48) and takes px, and `label`
+  names it. `reviewer-avatar` is removed, and its docs redirect to Avatar.
+- `note-card`: takes over `comment-pill` as `size="compact"`, with the same props. `CommentCard` is
+  now `NoteCardRecording` and `CommentBars` is `NoteCardBars`. The card gains `selected` and
+  `resolved`, a hairline border, the raised elevation, a body-sm transcript and a 32px close
+  button. `comment-pill` is removed, and its docs redirect to Note card.
+- `key`, `input`, `textarea`, `dropdown-menu`: Key `size='sm'` (56×48, the web deck key), Input
+  `size='lg'` (48px, the touch size), Textarea `size='reading'`, and a `description` line on
+  `DropdownMenuItem`.
+- `verse-text`: `VerseMark` takes `edited`, a dashed underline in the text color with no fill,
+  which stays under a recording outline.
+- `table`: new. `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`
+  (`secondary`) and `TableCaption`, with an overline head row, 48px rows, and
+  `data-state="selected"` for the open row.
 - `tokens`: changes to the tokens Fluent web and Fluent Mobile share.
   - `--cat-amber-strong`, a new primitive: the third Draft step, and Draft progress on hardware.
   - `accent-comment` is now the amber category hue in every mode, not mobile's yellow 400.

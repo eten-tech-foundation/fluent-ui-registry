@@ -40,7 +40,6 @@ export function HomeScreen() {
             eyebrow={chapter.name}
             groupSeed='mark-14'
             heading={current.heading}
-            meta={`${stage} · ${project.milestone}`}
             progress={state.recorded === true ? 1 : 0.8}
             seed='mark-14-17'
             title={current.title}

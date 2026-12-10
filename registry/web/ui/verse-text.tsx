@@ -65,6 +65,11 @@ export interface VerseMarkProps extends Omit<React.ComponentPropsWithoutRef<'spa
   playing?: boolean;
   /** A comment on it is being recorded: outlined in the comment amber. */
   recording?: boolean;
+  /**
+   * The phrase was changed: a dashed underline in the text's own color, with no fill. It keeps the
+   * underline under a recording's outline or a selected fill.
+   */
+  edited?: boolean;
   /** Makes the phrase a button that opens its comment or note. */
   onSelect?: () => void;
   /**
@@ -90,6 +95,7 @@ export const VerseMark = React.forwardRef<HTMLSpanElement, VerseMarkProps>(funct
     selected = false,
     playing = false,
     recording = false,
+    edited = false,
     onSelect,
     joinStart = false,
     joinEnd = false,
@@ -105,9 +111,11 @@ export const VerseMark = React.forwardRef<HTMLSpanElement, VerseMarkProps>(funct
       ? 'playing'
       : selected
         ? 'selected'
-        : resolved
-          ? 'resolved'
-          : 'open';
+        : edited
+          ? 'edited'
+          : resolved
+            ? 'resolved'
+            : 'open';
   return (
     <span
       aria-pressed={onSelect ? selected : undefined}
@@ -120,6 +128,8 @@ export const VerseMark = React.forwardRef<HTMLSpanElement, VerseMarkProps>(funct
             ? 'border-transparent bg-surface-sunken text-fg-primary'
             : cn('border-tone text-fg-primary', count > 1 && 'bg-tone-tint')),
         state === 'resolved' && 'border-fg-inactive',
+        state === 'edited' && 'border-transparent text-fg-primary',
+        edited && 'underline decoration-dashed decoration-[length:1.5px] underline-offset-4',
         joinStart && '-ms-0.5 rounded-s-none',
         joinEnd && 'rounded-e-none',
         kind === 'comment' && joinStart && 'ps-0',
@@ -129,6 +139,7 @@ export const VerseMark = React.forwardRef<HTMLSpanElement, VerseMarkProps>(funct
         className
       )}
       data-slot='verse-mark'
+      data-edited={edited || undefined}
       data-kind={kind}
       data-state={state}
       onClick={onSelect}

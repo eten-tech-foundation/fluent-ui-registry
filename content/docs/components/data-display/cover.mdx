@@ -38,20 +38,24 @@ import { CoverBooks, CoverDemo } from './cover.demo';
 ```tsx
 import { Link } from '@tanstack/react-router';
 
-import { fillsTotal, ringFills } from '@/lib/fluent/workflow';
+import { countFills } from '@/lib/fluent/workflow';
 import { PassageCover } from '@/components/fluent/cover';
 import { StageRing } from '@/components/fluent/stage-ring';
 
-const fills = ringFills(passage);
+const { versesDone, totalVerses } = passage;
 
 <PassageCover
   asChild
-  badge={<StageRing fills={fills} label={t('stage.peer')} />}
+  badge={
+    <StageRing
+      fills={countFills(versesDone, totalVerses)}
+      label={t('verses.done', { done: versesDone, total: totalVerses })}
+    />
+  }
   eyebrow={t('reference.chapter', { book: 'Mark', chapter: 14 })}
   groupSeed={book.id}
   heading='22–26'
-  meta={t('stage.peer')}
-  progress={fillsTotal(fills)}
+  progress={versesDone / totalVerses}
   seed={passage.id}
   title={passage.title}
 >
@@ -62,8 +66,15 @@ const fills = ringFills(passage);
 Covers are the same as on mobile. Each one draws its art from `seed`, so a passage keeps its cover
 everywhere, and covers that share a `groupSeed` share a style. The art starts dark and fills with
 blue as `progress` goes from 0 to 1, and finished work sits on a dark blue ground, so it reads as
-done at a glance. Pass the ring's total, `fillsTotal(fills)`, so the art and the
-ring agree.
+done at a glance. Pass the same share the ring shows, so the art and the ring agree.
+
+### The badge
+
+The top end corner holds a bare count ring: no plate behind it and no words, in the cover's text
+color. Give it a segment per verse with `countFills()`, or pass `value` past 12 verses and for a
+book's share of chapters. The ring's `label` says the count to screen readers. Keep the stage in
+words beside the tile, with a [Stage label](/docs/components/data-display/stage-label), never as
+a chip on the art.
 
 ### Shader
 
@@ -81,11 +92,11 @@ instead.
 Covers are always canvas, whatever the page around them. Their text scales with the cover, and a
 long heading shrinks to fit one line.
 
-With `asChild`, `PassageCover` renders your link or button as the tile, with the cover, title, and
-status line inside it, and a focus ring around it. Everything inside is a span, so it is valid in
+With `asChild`, `PassageCover` renders your link or button as the tile, with the cover and title
+inside it, and a focus ring around it. Everything inside is a span, so it is valid in
 either. Without `asChild`, it is a plain block.
 
-All text comes from props: the eyebrow, heading, title, status line, and the ring's label. Build
+All text comes from props: the eyebrow, heading, title, and the ring's label. Build
 them with your translation function.
 
 ## Examples
@@ -110,7 +121,7 @@ it yourself.
 
 ## Parts
 
-- `PassageCover`: a chapter or passage, with its title and status under the cover.
+- `PassageCover`: a chapter or passage, with its title under the cover.
 - `BookCover`: a book, on the darker ground, with page edges.
 - `CoverFace`: the square alone, for a hero or a card.
 
@@ -147,9 +158,8 @@ it yourself.
       type: 'string',
       description: 'Covers with the same group seed share an art style. Defaults to seed.',
     },
-    { name: 'badge', type: 'ReactNode', description: 'The top end corner, like a StageRing.' },
+    { name: 'badge', type: 'ReactNode', description: 'The top end corner: a bare count ring.' },
     { name: 'title', type: 'ReactNode', description: 'On PassageCover. Up to two lines.' },
-    { name: 'meta', type: 'ReactNode', description: 'On PassageCover. The status line.' },
     {
       name: 'asChild',
       type: 'boolean',

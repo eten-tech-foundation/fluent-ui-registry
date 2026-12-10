@@ -21,6 +21,7 @@ import {
   type Passage,
   passageFills,
   passageLine,
+  passageRing,
   passageRange,
   passageStage,
   peerCheckerLocked,
@@ -110,7 +111,7 @@ export function PassageRail({
   return (
     <>
       <CoverFace
-        badge={<StageRing fills={fills} label={line} />}
+        badge={<StageRing label={line} {...passageRing(chapter, passage)} />}
         eyebrow={chapterName(chapter)}
         groupSeed={chapter.book}
         heading={verseRange(passage)}
@@ -138,7 +139,7 @@ export function PassageRail({
       )}
 
       {toReview ? (
-        <Button asChild>
+        <Button variant='solid' asChild>
           <Link href='/examples/passage'>
             Review {passage.notes} {passage.notes === 1 ? 'note' : 'notes'}
           </Link>

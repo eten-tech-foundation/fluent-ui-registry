@@ -7,7 +7,9 @@ const stages: { stage: Stage; name: string }[] = [
   { stage: 'drafting', name: 'Drafting' },
   { stage: 'peer', name: 'Peer check' },
   { stage: 'community', name: 'Community review' },
-  { stage: 'advanced', name: 'Advanced checks' },
+  { stage: 'linguist', name: 'Linguist check' },
+  { stage: 'theological', name: 'Theological check' },
+  { stage: 'consultant', name: 'Consultant check' },
   { stage: 'complete', name: 'Complete' },
 ];
 

@@ -1,13 +1,13 @@
 ---
 title: Avatar
-description: A person, as a photo or their initials.
+description: A person, as a photo, their initials, or a face generated from their name.
 ---
 
-import { AvatarDemo, AvatarStackDemo } from './avatar.demo';
+import { AvatarDemo, AvatarFacesDemo, AvatarRingsDemo, AvatarStackDemo } from './avatar.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  Figma draws one set: initials at Sm, Md and Lg on web, and Xl (48) as mobile's account avatar. The
-  generated faces that tell reviewers apart are [Reviewer avatar](/docs/components/data-display/reviewer-avatar). Change them together.
+  One avatar for both apps. Web shows initials at Sm, Md and Lg; Fluent Mobile uses Xl for the
+  account and the generated faces that tell reviewers apart. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -46,6 +46,48 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar'
 
 ## Examples
 
+### Faces
+
+Give `name` and the avatar draws a face for that name, the same every time the person appears and
+on every device, with nothing uploaded. Its color comes from the person's turn: the first reviewer
+is green, then pink, purple, yellow, orange, and blue. Give `AvatarTurnOrder` the session's names in
+turn order, and every avatar inside picks up its color. Without it, the color comes from the name.
+
+A face is hidden from screen readers unless you pass `label`. Leave `label` out when the row or
+marker around it already names the person.
+
+<ComponentPreview>
+<Preview>
+  <AvatarFacesDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarFacesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Rings
+
+`gap` rings the avatar in the page color, for avatars that overlap or sit on a marker. `selected`
+adds an ink ring outside that, for the person whose work is open, and `recording` a comment-amber
+one while they record. Rings are 2px at every size.
+
+<ComponentPreview>
+<Preview>
+  <AvatarRingsDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarRingsDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ### Stack
 
 `AvatarStack` overlaps a team and counts the rest.
@@ -69,9 +111,26 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar'
   data={[
     {
       name: 'size',
-      type: "'sm' | 'md' | 'lg'",
+      type: "'sm' | 'md' | 'lg' | 'xl' | number",
       default: "'md'",
-      description: 'On Avatar and AvatarStack. 24, 32, or 40px.',
+      description:
+        'On Avatar and AvatarStack. 24, 32, 40, or 48px. Avatar also takes a size in px, like 28 on a marker or 132 for a handover.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'On Avatar. Draws a generated face for the name, colored by turn.',
+    },
+    {
+      name: 'ring',
+      type: "'none' | 'gap' | 'selected' | 'recording'",
+      default: "'none'",
+      description: 'On Avatar. A 2px gap in the page color, plus an ink or amber ring outside it.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'On Avatar. Names it for screen readers. Leave it out when the row already does.',
     },
     {
       name: 'max',

@@ -161,7 +161,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Pill button with solid, soft, outline, and ghost variants, tones, and a loading state.",
+      "description": "Pill button: inverse by default, with solid, soft, outline, ghost, tactile, and danger variants, a mobile xl size, tones, and a loading state.",
       "dependencies": ["@phosphor-icons/react", "radix-ui", "class-variance-authority"],
       "registryDependencies": ["@fluent/cn", "@fluent/tone"],
       "files": [
@@ -186,7 +186,7 @@
       "name": "icon-button",
       "type": "registry:ui",
       "title": "Icon button",
-      "description": "A square button for a single icon, with a required label shown as a tooltip.",
+      "description": "A round button for a single icon, with a required label shown as a tooltip, in web sizes and Fluent Mobile's 48px tactile and flat round button, plus the progress ring that goes around it.",
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/button", "@fluent/tooltip"],
       "files": [
@@ -616,7 +616,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A person, as a photo or initials, plus a stacked group.",
+      "description": "A person, as a photo, initials, or a generated face, with rings for the one picked out, plus a stacked group.",
       "dependencies": ["radix-ui"],
       "registryDependencies": ["@fluent/cn"],
       "files": [
@@ -630,6 +630,25 @@
         "status": "beta",
         "statusSince": "2026-11-23",
         "platform": "shared"
+      }
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of projects, passages, or people, with a header row, hover, and the open row selected.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/table.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/table.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "web"
       }
     },
     {
@@ -676,7 +695,7 @@
       "type": "registry:ui",
       "title": "Stage label",
       "description": "A stage's color as a dot, alone or beside the stage's name.",
-      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow", "@fluent/stage-ring"],
       "files": [
         {
           "path": "registry/web/ui/stage-label.tsx",
@@ -797,9 +816,9 @@
       "name": "note-card",
       "type": "registry:ui",
       "title": "Note card",
-      "description": "One note on a passage: who left it, what they said, and what to do about it.",
+      "description": "One note on a passage: a card with who left it, what they said, and what to do about it, or a compact recording in a reviewer's stack.",
       "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn"],
+      "registryDependencies": ["@fluent/cn", "@fluent/icon-button"],
       "files": [
         {
           "path": "registry/web/ui/note-card.tsx",
@@ -837,7 +856,7 @@
       "name": "key",
       "type": "registry:ui",
       "title": "Key",
-      "description": "A Fluent Mobile hardware key, raised at rest and sunk while pressed or latched, plus the dark deck keys sit in.",
+      "description": "A hardware key, raised at rest and sunk while pressed or latched, in mobile's large size and web's small one, plus the dark deck keys sit in.",
       "registryDependencies": ["@fluent/cn"],
       "files": [
         {
@@ -850,25 +869,6 @@
         "status": "beta",
         "statusSince": "2026-12-10",
         "platform": "shared"
-      }
-    },
-    {
-      "name": "round-button",
-      "type": "registry:ui",
-      "title": "Round button",
-      "description": "Fluent Mobile's 48px round button, soft or flat, and the progress ring that goes around it.",
-      "registryDependencies": ["@fluent/cn"],
-      "files": [
-        {
-          "path": "registry/web/ui/round-button.tsx",
-          "type": "registry:ui",
-          "target": "components/fluent/round-button.tsx"
-        }
-      ],
-      "meta": {
-        "status": "beta",
-        "statusSince": "2026-12-10",
-        "platform": "mobile"
       }
     },
     {
@@ -912,25 +912,6 @@
       }
     },
     {
-      "name": "reviewer-avatar",
-      "type": "registry:ui",
-      "title": "Reviewer avatar",
-      "description": "A generated face for a reviewer, the same on every device, colored by turn order.",
-      "registryDependencies": ["@fluent/cn"],
-      "files": [
-        {
-          "path": "registry/web/ui/reviewer-avatar.tsx",
-          "type": "registry:ui",
-          "target": "components/fluent/reviewer-avatar.tsx"
-        }
-      ],
-      "meta": {
-        "status": "beta",
-        "statusSince": "2026-12-10",
-        "platform": "mobile"
-      }
-    },
-    {
       "name": "word",
       "type": "registry:ui",
       "title": "Word",
@@ -956,9 +937,9 @@
       "description": "Range Review's waveform: the take scrolling under a fixed window, with comment bands, markers, the play knob, and the range chip.",
       "dependencies": ["@phosphor-icons/react"],
       "registryDependencies": [
+        "@fluent/avatar",
         "@fluent/cn",
-        "@fluent/reviewer-avatar",
-        "@fluent/round-button",
+        "@fluent/icon-button",
         "@fluent/waveform"
       ],
       "files": [
@@ -975,32 +956,12 @@
       }
     },
     {
-      "name": "comment-pill",
-      "type": "registry:ui",
-      "title": "Comment pill",
-      "description": "A saved comment in a reviewer's stack, and the card for the comment being recorded.",
-      "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn", "@fluent/round-button"],
-      "files": [
-        {
-          "path": "registry/web/ui/comment-pill.tsx",
-          "type": "registry:ui",
-          "target": "components/fluent/comment-pill.tsx"
-        }
-      ],
-      "meta": {
-        "status": "beta",
-        "statusSince": "2026-12-10",
-        "platform": "mobile"
-      }
-    },
-    {
       "name": "pass-button",
       "type": "registry:ui",
       "title": "Pass button",
       "description": "Hold to hand Range Review to the next reviewer on a shared phone.",
       "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn", "@fluent/reviewer-avatar"],
+      "registryDependencies": ["@fluent/avatar", "@fluent/cn"],
       "files": [
         {
           "path": "registry/web/ui/pass-button.tsx",

@@ -25,6 +25,7 @@ import {
   type Passage,
   passageFills,
   passageLine,
+  passageRing,
   passageRange,
   peerCheckerLocked,
   recordedVerses,
@@ -72,11 +73,10 @@ function Cover({
   return (
     <PassageCover
       asChild
-      badge={<StageRing fills={fills} label={line} />}
+      badge={<StageRing label={line} {...passageRing(chapter, passage)} />}
       eyebrow={chapterName(chapter)}
       groupSeed={chapter.book}
       heading={verseRange(passage)}
-      meta={line}
       progress={fillsTotal(fills)}
       seed={`${chapter.id}-${passage.start}`}
       title={passage.title ?? `${chapter.book} ${passageRange(chapter, passage)}`}

@@ -3,7 +3,7 @@ title: Verse text
 description: Scripture set for reading, with verse numbers and marks on the phrases comments and notes are about.
 ---
 
-import { VerseFollowDemo, VerseNotesDemo, VerseTextDemo } from './verse-text.demo';
+import { VerseEditedDemo, VerseFollowDemo, VerseNotesDemo, VerseTextDemo } from './verse-text.demo';
 
 <ComponentPreview>
 <Preview>
@@ -32,6 +32,7 @@ the selected one is bone.
 | Accent fill   | Its comment is open or playing.                       |
 | Amber line    | A comment on it is being recorded (`accent-comment`). |
 | Quiet outline | Every comment on it is handled.                       |
+| Dashed line   | The phrase was edited.                                |
 
 When two marks touch, set `joinEnd` on the first and `joinStart` on the second. The sides that meet
 square off and the fills meet at the text, so the phrase reads as one band, and each part still
@@ -49,6 +50,25 @@ Mobile's script, and pick up a light fill inside when `count` is above 1.
 <Code>
 
 ```tsx file=./verse-text.demo.tsx#region=VerseNotesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Edited phrases
+
+Set `edited` on a phrase someone changed. It gets a 1.5px dashed underline in the text's own color
+and no fill. The underline stays with the other states, so an edited phrase that also has a comment
+recording shows both the amber outline and the underline.
+
+<ComponentPreview>
+<Preview>
+  <VerseEditedDemo />
+</Preview>
+<Code>
+
+```tsx file=./verse-text.demo.tsx#region=VerseEditedDemo
 
 ```
 
@@ -122,6 +142,7 @@ recording a comment on the playing verse.
     { name: 'resolved', type: 'boolean', default: 'false', description: 'Every comment or note on it is handled.' },
     { name: 'playing', type: 'boolean', default: 'false', description: 'Its comment or note is playing. Looks selected.' },
     { name: 'recording', type: 'boolean', default: 'false', description: 'A comment on it is being recorded.' },
+    { name: 'edited', type: 'boolean', default: 'false', description: 'The phrase was changed: a dashed underline, no fill.' },
     { name: 'joinStart', type: 'boolean', default: 'false', description: 'Touches the mark before it.' },
     { name: 'joinEnd', type: 'boolean', default: 'false', description: 'Touches the mark after it.' },
   ]}

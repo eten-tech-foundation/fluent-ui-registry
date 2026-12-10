@@ -325,7 +325,7 @@ function Inspector({
       </div>
       <div className='flex flex-wrap gap-2'>
         {view === 'canvas' ? (
-          <Button size='sm' onClick={() => onOpen(screenId)}>
+          <Button variant='solid' size='sm' onClick={() => onOpen(screenId)}>
             <PlayIcon weight='fill' />
             Open in prototype
           </Button>

@@ -194,6 +194,7 @@ export function ChapterSheet({
                 <Button variant='ghost'>Close</Button>
               </SheetClose>
               <Button
+                variant='solid'
                 disabled={chapter.status === 'not_started' && !isAssigned(chapter)}
                 onClick={() => toast(`Opening ${chapterName(chapter)} in the editor`)}
               >

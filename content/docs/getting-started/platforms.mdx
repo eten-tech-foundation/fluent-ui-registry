@@ -4,13 +4,11 @@ description: Which components are for Fluent web, which for Fluent Mobile, and w
 ---
 
 Fluent has two apps: the web app, and Fluent Mobile on Android phones. Every component here says
-which of them it's for, so a change to one app's design shows what the other has to follow. The
-marks follow the Figma file's Foundations › Components, which groups every component as shared,
-web only or mobile only.
+which of them it's for, so a change to one app's design shows what the other has to follow.
 
 | Mark       | Meaning                                                                                                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Shared** | One component in Figma for both apps, drawn at each app's sizes, like Button or Cover. Its page says how mobile draws it. Change them together.                         |
+| **Shared** | One component for both apps, drawn at each app's sizes, like Button or Cover. Its page says how mobile draws it. Change them together.                                  |
 | **Mobile** | Built for Fluent Mobile's screens only, like the [Hardware panel](/docs/components/passage/hardware-panel). It sits in the group for what it does. Don't use it on web. |
 | _no mark_  | The web app only.                                                                                                                                                       |
 
@@ -28,26 +26,32 @@ The lists below are read from `registry.json`, so they stay current.
 
 <PlatformIndex platform='web' />
 
-## Still to merge
+## Merged
 
-Figma draws these as one set, but the registry still has them apart or without the mobile size:
+Both apps now draw these as one component, with the mobile version as a size or variant:
 
-- [Round button](/docs/components/actions/round-button) is [Icon button](/docs/components/actions/icon-button)'s Xl size.
-- [Reviewer avatar](/docs/components/data-display/reviewer-avatar) belongs in [Avatar](/docs/components/data-display/avatar).
-- [Comment pill](/docs/components/passage/comment-pill) is the Compact size of [Note card](/docs/components/passage/note-card).
-- [Button](/docs/components/actions/button) needs mobile's Xl size and the Inverse variant, [Key](/docs/components/actions/key) web's Sm size, and [Input](/docs/components/forms/input) mobile's Lg size.
-- Banner and List row are shared in Figma but aren't in the registry yet.
+- Round button is [Icon button](/docs/components/actions/icon-button)'s `xl` size.
+- Reviewer avatar is [Avatar](/docs/components/data-display/avatar) with a `name`.
+- Comment pill is [Note card](/docs/components/passage/note-card)'s `compact` size.
+- [Button](/docs/components/actions/button) has mobile's `xl` size and the dark Inverse style as
+  its default, [Key](/docs/components/actions/key) has web's `sm` size, and
+  [Input](/docs/components/forms/input) has mobile's `lg` size.
+
+Banner and List row are shared too, but aren't in the registry yet.
 
 ## Open questions
 
 Places where one app has something and the other may need it too:
 
-- **Stage label:** Figma lists it as web only, but its rings page puts the ring and stage name on mobile's chapter headings and Home rows.
-- **Checkbox:** web only in Figma, but mobile's Prepare for Offline picks chapters and resources with checkboxes.
-- **Tabs:** the segmented style is web only in Figma, but mobile's Settings chooses Verse or Pericope with a segmented control.
-- **Progress:** web only in Figma, but mobile's upload and download progress are linear bars.
+- **Stage label:** marked web only, but mobile's chapter headings and Home rows are moving to the
+  same ring and stage name.
+- **Checkbox:** web only, but mobile's Prepare for Offline picks chapters and resources with
+  checkboxes.
+- **Tabs:** the segmented style is web only, but mobile's Settings chooses Verse or Pericope with a
+  segmented control.
+- **Progress:** web only, but mobile's upload and download progress are linear bars.
 - **Pager and Page dot** both step between passages, one per app, and aren't paired yet.
-- **Attention card** isn't in Figma's components. If web's home gets a card for what needs you, it's shared.
+- **Attention card** is mobile only. If web's home gets a card for what needs you, it's shared.
 
 ## Marking a component
 

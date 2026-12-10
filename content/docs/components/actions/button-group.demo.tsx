@@ -10,7 +10,7 @@ export function ButtonGroupDemo() {
   return (
     <ButtonGroup>
       <Button variant='outline'>Cancel</Button>
-      <Button>Submit for review</Button>
+      <Button variant='solid'>Submit for review</Button>
     </ButtonGroup>
   );
 }
@@ -20,8 +20,8 @@ export function ButtonGroupDemo() {
 export function ButtonGroupAttached() {
   return (
     <ButtonGroup attached>
-      <Button>Export</Button>
-      <Button aria-label='More export options' className='px-3'>
+      <Button variant='solid'>Export</Button>
+      <Button variant='solid' aria-label='More export options' className='px-3'>
         <CaretDownIcon />
       </Button>
     </ButtonGroup>

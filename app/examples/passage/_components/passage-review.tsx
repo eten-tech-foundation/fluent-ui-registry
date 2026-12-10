@@ -83,16 +83,16 @@ const stageNames: Record<string, string> = {
   draft: 'Drafting',
   peer_check: 'Peer check',
   community_review: 'Community review',
-  linguist_check: 'Advanced checks',
-  theological_check: 'Advanced checks',
-  consultant_check: 'Advanced checks',
+  linguist_check: 'Linguist check',
+  theological_check: 'Theological check',
+  consultant_check: 'Consultant check',
   complete: 'Complete',
 };
 
 const nextStage: Record<string, string> = {
   draft: 'Peer check',
   peer_check: 'Community review',
-  community_review: 'Advanced checks',
+  community_review: 'Linguist check',
   linguist_check: 'Theological check',
   theological_check: 'Consultant check',
   consultant_check: 'Complete',

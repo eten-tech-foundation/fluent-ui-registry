@@ -1,14 +1,19 @@
 ---
 title: Icon button
-description: A square button for one icon. Its label is required and shows as a tooltip.
+description: A round button for one icon. Its label is required and shows as a tooltip.
 ---
 
-import { IconButtonDemo, IconButtonVariants } from './icon-button.demo';
+import {
+  IconButtonDemo,
+  IconButtonMobile,
+  IconButtonVariants,
+  ProgressRingDemo,
+} from './icon-button.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  Figma draws one set with mobile's round button, which is its Xl size (48) in Tactile and Flat.
-  Until they merge, that's [Round button](/docs/components/actions/round-button). Change them
-  together.
+  One icon button for both apps. The `xl` size (48px) in `tactile` and `flat` is Fluent Mobile's
+  round button, with `selected`, `text`, and the progress ring that goes around it. `sm`, `md`, and
+  `lg`, and the `solid`, `soft`, `outline`, and `ghost` variants, are web's. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -52,9 +57,9 @@ import { IconButton } from '@/components/fluent/icon-button';
 
 ### Variants
 
-Icon buttons default to `ghost`, since they usually sit in toolbars. They take the same variants
-and tones as [Button](/docs/components/actions/button). Use `tactile` for play and pause, like
-Fluent Mobile's round buttons.
+Icon buttons default to `ghost`, since they usually sit in toolbars. `solid`, `soft`, `outline`, and
+`ghost` take the same tones as [Button](/docs/components/actions/button). Use `tactile` for play and
+pause: a raised face in a thin rim that sinks while pressed.
 
 <ComponentPreview>
 <Preview>
@@ -69,10 +74,55 @@ Fluent Mobile's round buttons.
 </Code>
 </ComponentPreview>
 
+### Mobile round button
+
+`xl` is Fluent Mobile's 48px round button, which is also its smallest touch target. Put a 24px
+icon inside; it nudges down 2px while pressed. `tactile` is for the light screens, and goes flat
+inside canvas and accent. `flat` is for the black canvas and blue accent screens, so put it inside a
+canvas or accent scope.
+
+`selected` marks a toggle that's on, like Review's text pane, or the main action on a blue screen:
+`flat` turns inverse, and `tactile` stays sunk like a latched key. Give it `text` and the circle
+stretches into a pill at the same height. At `xl` there's no tooltip unless you ask for one, since
+touch has no hover.
+
+<ComponentPreview>
+<Preview>
+  <IconButtonMobile />
+</Preview>
+<Code>
+
+```tsx file=./icon-button.demo.tsx#region=IconButtonMobile
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Progress ring
+
+`ProgressRing` is a 56px ring around an `xl` icon button, for how far a comment has played. It
+doesn't show at 0. The ring and the button are read out separately.
+
+<ComponentPreview>
+<Preview>
+  <ProgressRingDemo />
+</Preview>
+<Code>
+
+```tsx file=./icon-button.demo.tsx#region=ProgressRingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Accessibility
 
 `label` becomes the button's `aria-label` and its tooltip, so every icon button has a name. Pass
-`tooltip={false}` only when the same words are visible right next to it.
+`tooltip={false}` only when the same words are visible right next to it. A button with `selected`
+reads out as pressed or not; set `announceSelected={false}` when `selected` only marks the main
+action, like the play knob, and the label already says what it does.
 
 ## Props
 
@@ -86,22 +136,47 @@ Fluent Mobile's round buttons.
     },
     {
       name: 'variant',
-      type: "'solid' | 'soft' | 'outline' | 'ghost' | 'tactile'",
+      type: "'solid' | 'soft' | 'outline' | 'ghost' | 'tactile' | 'flat'",
       default: "'ghost'",
-      description: 'Visual weight.',
+      description: 'Visual weight. Flat is for canvas and accent screens.',
     },
     {
       name: 'size',
-      type: "'sm' | 'md' | 'lg'",
+      type: "'sm' | 'md' | 'lg' | 'xl'",
       default: "'md'",
-      description: '32, 38, or 44px square.',
+      description: '32, 38, 44, or 48px round. Xl is the mobile round button.',
     },
     { name: 'tone', type: 'Tone', description: 'Status color.' },
     {
       name: 'tooltip',
       type: 'boolean',
-      default: 'true',
+      default: 'true, false at xl or with text',
       description: 'Show the label as a tooltip.',
     },
+    {
+      name: 'selected',
+      type: 'boolean',
+      description: 'A toggle that’s on, or the main action. Inverse, or sunk when tactile.',
+    },
+    {
+      name: 'announceSelected',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set false when selected only marks the main action.',
+    },
+    {
+      name: 'text',
+      type: 'string',
+      description: 'A word after the icon. The circle becomes a pill.',
+    },
+  ]}
+/>
+
+### ProgressRing
+
+<PropsTable
+  data={[
+    { name: 'value', type: 'number', description: '0–1. At 0 the ring doesn’t show.' },
+    { name: 'label', type: 'string', description: 'What’s in progress, like "Comment played".' },
   ]}
 />

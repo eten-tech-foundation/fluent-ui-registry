@@ -53,7 +53,9 @@ export const stageLabels: Record<Stage, string> = {
   drafting: 'Draft',
   peer: 'Peer Check',
   community: 'Community Review',
-  advanced: 'Advanced review',
+  linguist: 'Linguist Check',
+  theological: 'Theological Check',
+  consultant: 'Consultant Check',
   complete: 'Complete',
 };
 

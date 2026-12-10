@@ -13,9 +13,10 @@ import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { CommentCard, CommentPill } from '@/registry/web/ui/comment-pill';
+import { Avatar, AvatarTurnOrder } from '@/registry/web/ui/avatar';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { Key } from '@/registry/web/ui/key';
+import { NoteCard, NoteCardRecording } from '@/registry/web/ui/note-card';
 import { PassButton } from '@/registry/web/ui/pass-button';
 import {
   BARS_PER_SECOND,
@@ -24,8 +25,7 @@ import {
   type RangeWaveformMode,
   type ReviewRange,
 } from '@/registry/web/ui/range-waveform';
-import { ReviewerAvatar, ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 import { formatTime } from '@/registry/web/ui/waveform';
 import { Word, type WordVariant } from '@/registry/web/ui/word';
 
@@ -61,9 +61,9 @@ export function RangeReviewScreen() {
   const { state } = useProto();
   const round = state.reviewers === 'group' ? reviewRounds.group : reviewRounds.ravi;
   return (
-    <ReviewerTurnOrder.Provider value={round}>
+    <AvatarTurnOrder.Provider value={round}>
       <Review round={round} />
-    </ReviewerTurnOrder.Provider>
+    </AvatarTurnOrder.Provider>
   );
 }
 
@@ -222,22 +222,23 @@ function Review({ round }: { round: readonly string[] }) {
       >
         <header className='flex shrink-0 items-center gap-3 px-6 pt-4'>
           <h1 className='flex-1 truncate text-overline'>Review · Take 2</h1>
-          <RoundButton
+          <IconButton
             label='Show the text'
             onClick={() => setTextOn(on => !on)}
             selected={textOn}
+            size='xl'
             variant='flat'
           >
             <TextAlignLeftIcon weight='bold' />
-          </RoundButton>
+          </IconButton>
           <ProtoLink link='review.finish'>
-            <RoundButton disabled={recording} label='Finish the peer check' variant='flat'>
+            <IconButton disabled={recording} label='Finish the peer check' size='xl' variant='flat'>
               <CheckIcon weight='bold' />
-            </RoundButton>
+            </IconButton>
           </ProtoLink>
-          <RoundButton label='Close review' onClick={back} variant='flat'>
+          <IconButton label='Close review' onClick={back} size='xl' variant='flat'>
             <XIcon weight='bold' />
-          </RoundButton>
+          </IconButton>
         </header>
 
         <div
@@ -257,7 +258,7 @@ function Review({ round }: { round: readonly string[] }) {
                 ))}
               </div>
               {shown.map(c => (
-                <ReviewerAvatar
+                <Avatar
                   className='absolute start-5'
                   key={c.id}
                   name={c.author}
@@ -268,14 +269,14 @@ function Review({ round }: { round: readonly string[] }) {
               ))}
               {recording ? (
                 <>
-                  <ReviewerAvatar
+                  <Avatar
                     className='absolute start-5'
                     name={reviewer}
                     ring='recording'
                     size={GUTTER_AVATAR}
                     style={{ top: lineAt(range.start) }}
                   />
-                  <CommentCard
+                  <NoteCardRecording
                     className='absolute start-[60px]'
                     levels={live}
                     rangeLabel={rangeLabel}
@@ -291,8 +292,9 @@ function Review({ round }: { round: readonly string[] }) {
               ) : null}
               {shown.map(c => (
                 <div className='flex items-center gap-3' key={c.id}>
-                  <ReviewerAvatar name={c.author} size={32} />
-                  <CommentPill
+                  <Avatar name={c.author} size='md' />
+                  <NoteCard
+                    size='compact'
                     label={commentLabel(c)}
                     levels={c.levels}
                     onPlay={recording ? undefined : () => playComment(c.id)}
@@ -305,8 +307,8 @@ function Review({ round }: { round: readonly string[] }) {
               ))}
               {recording ? (
                 <div className='flex items-center gap-3'>
-                  <ReviewerAvatar name={reviewer} ring='recording' size={32} />
-                  <CommentCard levels={live} rangeLabel={rangeLabel} />
+                  <Avatar name={reviewer} ring='recording' size='md' />
+                  <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
                 </div>
               ) : null}
             </div>
@@ -316,7 +318,7 @@ function Review({ round }: { round: readonly string[] }) {
           {handover ? (
             <div className='absolute inset-0 grid place-items-center'>
               <span className='absolute size-[180px] rounded-full bg-fg-primary/16' />
-              <ReviewerAvatar label={`${handover}’s turn`} name={handover} size={132} />
+              <Avatar label={`${handover}’s turn`} name={handover} size={132} />
             </div>
           ) : null}
         </div>
@@ -363,7 +365,7 @@ function Review({ round }: { round: readonly string[] }) {
                       }
                       type='button'
                     >
-                      <ReviewerAvatar name={r} ring={active ? 'selected' : 'gap'} size={44} />
+                      <Avatar name={r} ring={active ? 'selected' : 'gap'} size={44} />
                       {count > 0 ? (
                         <span className='absolute -end-0.5 -bottom-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-bg-default bg-surface-inverse text-label text-fg-on-inverse'>
                           {count}
@@ -375,7 +377,7 @@ function Review({ round }: { round: readonly string[] }) {
             </div>
           ) : (
             <>
-              <ReviewerAvatar label={`${reviewer} is reviewing`} name={reviewer} size={44} />
+              <Avatar label={`${reviewer} is reviewing`} name={reviewer} size={44} />
               <p className='flex-1 text-title'>
                 {timeLabel}
                 <span className='text-meta text-fg-secondary'> / {formatTime(TAKE_SECONDS)}</span>

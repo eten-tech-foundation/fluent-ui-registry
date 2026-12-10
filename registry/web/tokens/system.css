@@ -53,14 +53,12 @@
      * Workflow stages, as category hues. They hold in every mode. Each phase has one hue and its
      * stages step through it: drafting then peer check in amber, which deepens, and the three
      * checks in blue, which lighten from the brand blue along the ramp. Darker blues vanish on the
-     * canvas surfaces, so the checks step lighter. Advanced is the three checks shown as one
-     * stage, so it stays on the first blue step.
+     * canvas surfaces, so the checks step lighter.
      */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
     --sys-stage-peer: var(--cat-amber-deep);
     --sys-stage-community: var(--sys-cat-purple);
-    --sys-stage-advanced: var(--sys-cat-blue);
     --sys-stage-linguist: var(--sys-cat-blue);
     --sys-stage-theological: var(--blue-500);
     --sys-stage-consultant: var(--blue-300);

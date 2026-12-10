@@ -1,20 +1,22 @@
 ---
 title: Button
-description: Starts an action. One solid button per view; everything else steps down.
+description: Starts an action. One inverse button per view; everything else steps down.
 ---
 
 import {
   ButtonAsLink,
   ButtonDemo,
   ButtonLoading,
+  ButtonMobile,
   ButtonSizes,
   ButtonTones,
   ButtonVariants,
 } from './button.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  Figma draws one Button for both apps. Mobile's dialog button is its Xl size (52), and Inverse is
-  the primary action on both. Xl and Inverse aren't in this component yet. Change them together.
+  One button for both apps, and `inverse` is the primary action on both. The `xl` size (52px) is
+  Fluent Mobile's dialog button, where `tactile`, `ghost`, and `danger` are the other choices. `sm`,
+  `md`, and `lg` are web's. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -56,12 +58,16 @@ import { Button } from '@/components/fluent/button';
 
 ### Variants
 
-Use `solid` for the main action, `outline` for the alternatives next to it, `soft` for actions
-that should stand out without competing, and `ghost` for actions in toolbars and dense rows.
-`tactile` is Fluent Mobile's round button: a raised face in a thin rim that sinks when pressed. Use
-it for playback and other hardware-like controls, and set `data-state="on"` to hold it down while
-it's on, like a key that stays pressed while audio plays. Inside canvas and accent it goes flat, with
-no rim or shadow, like mobile's flat round button. See [color modes](/docs/theming/color-modes).
+`inverse`, the default, is the main action: the dark inverse surface with light text, which turns
+light on the canvas and accent screens. Use `outline` for the alternatives next to it, `soft` for
+actions that should stand out without competing, and `ghost` for actions in toolbars and dense
+rows. `solid` is the brand color or a tone's, for status, like Approve, rather than the main action.
+
+`tactile` is a raised face in a thin rim that sinks when pressed, like Fluent Mobile's round button.
+Use it for playback and other hardware-like controls, and set `data-state="on"` to hold it down
+while it's on, like a key that stays pressed while audio plays. Inside canvas and accent it goes
+flat, with no rim or shadow. See [color modes](/docs/theming/color-modes). `danger` is a destructive
+action in the record red with no fill, like Delete take in a dialog.
 
 <ComponentPreview>
 <Preview>
@@ -91,9 +97,27 @@ no rim or shadow, like mobile's flat round button. See [color modes](/docs/themi
 </Code>
 </ComponentPreview>
 
+### Mobile dialogs
+
+`xl` is Fluent Mobile's dialog button: 52px tall with the title type, usually full width in a
+stack. A ghost button steps back to the secondary text color at this size, for the way out.
+
+<ComponentPreview>
+<Preview>
+  <ButtonMobile />
+</Preview>
+<Code>
+
+```tsx file=./button.demo.tsx#region=ButtonMobile
+
+```
+
+</Code>
+</ComponentPreview>
+
 ### Tones
 
-A `tone` recolors any variant. Use `danger` for destructive actions only.
+A `tone` recolors `solid` and `soft`. Use `danger` for destructive actions only.
 
 <ComponentPreview>
 <Preview>
@@ -146,20 +170,20 @@ A `tone` recolors any variant. Use `danger` for destructive actions only.
   data={[
     {
       name: 'variant',
-      type: "'solid' | 'soft' | 'outline' | 'ghost' | 'tactile'",
-      default: "'solid'",
-      description: 'Visual weight.',
+      type: "'inverse' | 'solid' | 'soft' | 'outline' | 'ghost' | 'tactile' | 'danger'",
+      default: "'inverse'",
+      description: 'Visual weight. Inverse is the main action.',
     },
     {
       name: 'size',
-      type: "'sm' | 'md' | 'lg'",
+      type: "'sm' | 'md' | 'lg' | 'xl'",
       default: "'md'",
-      description: '32, 38, or 44px tall.',
+      description: '32, 38, 44, or 52px tall. Xl is the mobile dialog button.',
     },
     {
       name: 'tone',
       type: "'neutral' | 'danger' | 'success' | 'warning' | 'info'",
-      description: 'Status color. Brand when unset.',
+      description: 'Status color for solid and soft. Brand when unset.',
     },
     {
       name: 'isLoading',

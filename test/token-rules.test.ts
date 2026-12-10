@@ -54,9 +54,9 @@ describe('token rules', () => {
   });
 
   it('reviewer faces read the category hues', () => {
-    const faces = [
-      ...read('registry/web/ui/reviewer-avatar.tsx').matchAll(/color: '([^']+)'/g),
-    ].map(m => m[1]);
+    const faces = [...read('registry/web/ui/avatar.tsx').matchAll(/color: '([^']+)'/g)].map(
+      m => m[1]
+    );
     expect(faces).toHaveLength(6);
     expect(faces.filter(face => !/^var\(--(?:sys-cat|blue)-[\w-]+\)$/.test(face))).toEqual([]);
   });

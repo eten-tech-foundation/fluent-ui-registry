@@ -2,15 +2,19 @@ import { differenceCiede2000 } from 'culori';
 
 import { coverColors, coverShader } from '@/registry/web/lib/cover-art';
 import {
+  countFills,
   fillOf,
   fillOrder,
   fillsTotal,
   isComplete,
+  MAX_SEGMENTS,
+  phaseOf,
   ringFills,
   ringFillsOf,
   stageFill,
   stageOf,
   stageOfAny,
+  stageOrder,
   statusFill,
   statusOfAny,
   statusOrder,
@@ -68,16 +72,33 @@ describe('ringFillsOf', () => {
 });
 
 describe('stageOf', () => {
-  it('shows the three advanced checks as one stage', () => {
+  it('gives every status its own stage', () => {
+    expect(statusOrder.map(stageOf)).toEqual(stageOrder);
     expect(
       (['linguist_check', 'theological_check', 'consultant_check'] as const).map(stageOf)
-    ).toEqual(['advanced', 'advanced', 'advanced']);
+    ).toEqual(['linguist', 'theological', 'consultant']);
     expect(stageOf('draft')).toBe('drafting');
   });
 });
 
+describe('phaseOf', () => {
+  it('groups stages into phases', () => {
+    expect(stageOrder.map(phaseOf)).toEqual([
+      'not-started',
+      'draft',
+      'draft',
+      'review',
+      'check',
+      'check',
+      'check',
+      'complete',
+    ]);
+    expect(phaseOf('consultant_check')).toBe('check');
+  });
+});
+
 describe('statusFill', () => {
-  it('gives the three advanced checks their own steps', () => {
+  it('gives the three checks their own steps', () => {
     expect([
       statusFill.linguist_check,
       statusFill.theological_check,
@@ -85,8 +106,8 @@ describe('statusFill', () => {
     ]).toEqual(['bg-stage-linguist', 'bg-stage-theological', 'bg-stage-consultant']);
   });
 
-  it('gives every other status its stage color', () => {
-    for (const status of statusOrder.filter(s => stageOf(s) !== 'advanced')) {
+  it('gives every status its stage color', () => {
+    for (const status of statusOrder) {
       expect(statusFill[status]).toBe(stageFill[stageOf(status)]);
     }
   });
@@ -94,16 +115,16 @@ describe('statusFill', () => {
 
 describe('fillOf', () => {
   it('takes a stage or a status', () => {
-    expect(fillOf('advanced')).toBe('bg-stage-advanced');
+    expect(fillOf('linguist')).toBe('bg-stage-linguist');
     expect(fillOf('theological_check')).toBe('bg-stage-theological');
     expect(fillOf('complete')).toBe('bg-stage-complete');
-    expect(stageOfAny('consultant_check')).toBe('advanced');
+    expect(stageOfAny('consultant_check')).toBe('consultant');
     expect(stageOfAny('peer')).toBe('peer');
     expect(statusOfAny('consultant_check')).toBe('consultant_check');
     expect(statusOfAny('complete')).toBeUndefined();
   });
 
-  it('orders stages and statuses together, each stage before its statuses', () => {
+  it('orders stages and statuses together, each stage before its status', () => {
     expect(fillOrder).toEqual([
       'not-started',
       'not_started',
@@ -113,12 +134,21 @@ describe('fillOf', () => {
       'peer_check',
       'community',
       'community_review',
-      'advanced',
+      'linguist',
       'linguist_check',
+      'theological',
       'theological_check',
+      'consultant',
       'consultant_check',
       'complete',
     ]);
+  });
+});
+
+describe('countFills', () => {
+  it('fills one segment per unit done, up to 12', () => {
+    expect(countFills(2, 5)).toEqual([1, 1, 0, 0, 0]);
+    expect(countFills(30, 40)).toHaveLength(MAX_SEGMENTS);
   });
 });
 

@@ -1,13 +1,14 @@
 ---
 title: Stage ring
-description: How far a passage, chapter, or book has moved through the four stages of work.
+description: A segmented ring for how far something has come, through the stages of work or by count.
 ---
 
-import { StageRingBooks, StageRingDemo, StageRingStages } from './stage-ring.demo';
+import { StageRingBooks, StageRingCounts, StageRingDemo, StageRingStages } from './stage-ring.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  Figma's Segmented ring replaces both this and mobile's `ProgressRing`. Web uses Sm 24 and Md 28,
-  counting checks; mobile uses Xl 56 around the round button, counting verses. Change them together.
+  This ring replaces mobile's `ProgressRing`. Web uses `xs` in stage labels and `sm` and `md` on
+  covers and in lists; mobile uses `xl` around the round button, counting verses. Change them
+  together.
 </Callout>
 
 <ComponentPreview>
@@ -45,14 +46,22 @@ import { StageRing } from '@/components/fluent/stage-ring';
 />;
 ```
 
-The ring has a segment for each stage of work: drafting, peer check, community review, and
-advanced checks. Drafting fills by verses done, advanced checks fills a third per specialist check,
-and the others fill when their stage is done. Once every stage is done, the ring becomes a check.
+The ring does two jobs, with the same drawing:
+
+- **Stage ring:** four segments, one for each stage of work: drafting, peer check, community
+  review, and the checks. Drafting fills by verses done, the last segment fills a third per check,
+  and the others fill when their stage is done. `ringFills()` gives the four.
+- **Count ring:** a segment for each verse or chapter, up to 12, from `countFills(done, total)`.
+  Past 12, pass the share as `value` and the ring fills as one arc.
+
+Once every segment is full, a check appears inside the ring.
 [Workflow](/docs/foundations/workflow#how-the-ring-fills) explains each status.
 
 The ring draws in the current text color, with its track at 32% of it, so it reads on any surface
-and in every mode. Stage names are said in words, not color: the ring shows how far, the text says
-where. It fills clockwise from the top, and the other way in right-to-left pages.
+and in every mode. Only a [Stage label](/docs/components/data-display/stage-label) colors its ring,
+with the phase's progress color; leave every other ring in the text color. Stage names are said in
+words, not color: the ring shows how far, the text says where. It fills clockwise from the top, and
+the other way in right-to-left pages.
 
 When `fills` changes, each segment animates from where it was to its new value, using the release
 duration and standard easing from [Motion](/docs/foundations/motion). When the last stage is done,
@@ -61,7 +70,9 @@ segments fill in turn from empty. Step through the demo above to see each change
 motion, the ring changes at once.
 
 The ring ships no text. Pass `label`, which screen readers announce, built with your translation
-function. Say the stage and how far it has come, like “Drafting, 5 of 11 verses.”
+function. Say the stage and how far it has come, like “Drafting, 5 of 11 verses.” Leave `label` off
+only when text right beside the ring already says it, as in a Stage label; the ring is then hidden
+from screen readers.
 
 ## Examples
 
@@ -79,6 +90,28 @@ function. Say the stage and how far it has come, like “Drafting, 5 of 11 verse
 
 </Code>
 </ComponentPreview>
+
+### Counts and sizes
+
+<ComponentPreview>
+<Preview>
+  <StageRingCounts />
+</Preview>
+<Code>
+
+```tsx file=./stage-ring.demo.tsx#region=StageRingCounts
+
+```
+
+</Code>
+</ComponentPreview>
+
+| Size | Box  | Where                                   |
+| ---- | ---- | --------------------------------------- |
+| `xs` | 16px | Inside a Stage label                    |
+| `sm` | 24px | Cover badges and list rows              |
+| `md` | 28px | Larger rows and headers                 |
+| `xl` | 56px | Around a round button, on Fluent Mobile |
 
 ### Books
 
@@ -100,7 +133,7 @@ through that stage. Set the color with a text class.
 
 ### On a cover
 
-Pass the ring as a cover's `badge`, and it sizes itself to the cover. See
+Pass a count ring as a cover's `badge`, and it sizes itself to the cover. See
 [Cover](/docs/components/data-display/cover).
 
 ### Stage ring, segmented bar, or progress
@@ -115,17 +148,26 @@ stages, and [Progress](/docs/components/feedback/progress) for a task like an up
   data={[
     {
       name: 'fills',
-      type: '[number, number, number, number]',
-      required: true,
+      type: 'readonly number[]',
       description:
-        'How full drafting, peer check, community review, and advanced checks are, 0–1. Use ringFills() or ringFillsOf().',
+        'How full each segment is, 0–1, two to 12 of them. Use ringFills(), ringFillsOf() or countFills().',
+    },
+    {
+      name: 'value',
+      type: 'number',
+      description: 'A share from 0 to 1, drawn as one arc. Use it instead of fills past 12.',
     },
     {
       name: 'label',
       type: 'string',
-      required: true,
-      description: 'The translated name screen readers announce, like "Peer check".',
+      description:
+        'The translated name screen readers announce, like "Peer check". Without it, the ring is hidden from them.',
     },
-    { name: 'size', type: "'sm' | 'md'", default: "'sm'", description: '24 or 28px.' },
+    {
+      name: 'size',
+      type: "'xs' | 'sm' | 'md' | 'xl'",
+      default: "'sm'",
+      description: '16, 24, 28 or 56px.',
+    },
   ]}
 />

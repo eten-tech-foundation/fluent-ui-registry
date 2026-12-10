@@ -4,7 +4,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { ReviewerAvatar } from '@/registry/web/ui/reviewer-avatar';
+import { Avatar } from '@/registry/web/ui/avatar';
 
 /** Long enough that a stray tap on a shared phone can't hand the review over. */
 export const HOLD_TO_PASS_MS = 800;
@@ -103,7 +103,7 @@ export const PassButton = React.forwardRef<HTMLButtonElement, PassButtonProps>(f
       {...props}
     >
       <span className='relative size-8'>
-        <ReviewerAvatar name={nextReviewer} size={32} />
+        <Avatar name={nextReviewer} size='md' />
         <svg
           aria-hidden
           className='absolute -inset-1 size-10 -rotate-90'

@@ -170,7 +170,10 @@ interface FaceProps {
   progress: number;
   /** Overrides the group's style. */
   coverStyle?: CoverStyle;
-  /** Sits in the top end corner, like a `StageRing`. */
+  /**
+   * Sits bare on the art in the top end corner: a count ring, like `<StageRing size='sm'
+   * fills={countFills(5, 11)} />`, in the cover's text color. No plate and no words.
+   */
   badge?: React.ReactNode;
   /** Keeps the art moving. Otherwise it moves only while pointed at or focused. */
   live?: boolean;
@@ -223,7 +226,7 @@ const Face = React.forwardRef<
         <span
           className={cn(
             'truncate text-[8.5cqi] leading-[1.4] font-normal',
-            badge != null && 'pe-[18cqi]'
+            badge != null && 'pe-[23cqi]'
           )}
         >
           {eyebrow}
@@ -239,7 +242,7 @@ const Face = React.forwardRef<
       </span>
       {badge != null && (
         <span
-          className='absolute end-[4cqi] top-[4cqi] grid size-[18cqi] place-items-center rounded-full bg-(--cover-ground) p-[2.7cqi] *:size-full'
+          className='absolute end-[7.5cqi] top-[6.25cqi] grid size-[15cqi] place-items-center *:size-full'
           data-slot='cover-badge'
         >
           {badge}
@@ -289,10 +292,8 @@ export const BookCover = React.forwardRef<HTMLSpanElement, BookCoverProps>(funct
 
 export interface PassageCoverProps
   extends FaceProps, Omit<React.ComponentPropsWithoutRef<'span'>, keyof FaceProps | 'title'> {
-  /** The passage's name under the cover, up to two lines. */
+  /** The passage's name under the cover, up to two lines. The ring on the art says how far it is. */
   title?: React.ReactNode;
-  /** A status line under the title, like "Drafting · 5 of 11 verses". */
-  meta?: React.ReactNode;
   /**
    * Render the child element, like a router link or a button, as the tile. A button with
    * `aria-pressed` rings the cover while it's the one selected.
@@ -300,7 +301,7 @@ export interface PassageCoverProps
   asChild?: boolean;
 }
 
-/** A chapter or passage: a cover with its name and status under it. */
+/** A chapter or passage: a cover with its name under it. */
 export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>(
   function PassageCover(
     {
@@ -313,7 +314,6 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
       badge,
       live,
       title,
-      meta,
       asChild = false,
       className,
       children,
@@ -351,7 +351,6 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
           seed={seed}
         />
         {title != null && <span className='line-clamp-2 text-label text-fg-primary'>{title}</span>}
-        {meta != null && <span className='text-meta text-fg-secondary'>{meta}</span>}
       </Comp>
     );
   }
