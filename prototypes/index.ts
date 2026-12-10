@@ -1,0 +1,7 @@
+import type { Prototype } from '@/components/prototype/define';
+
+import { mobileOffline } from './mobile-offline';
+import { webProject } from './web-project';
+
+/** Every prototype with its screens. Keep the order in step with `flows.ts`. */
+export const prototypes: Prototype[] = [mobileOffline, webProject];

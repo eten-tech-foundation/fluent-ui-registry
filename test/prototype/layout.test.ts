@@ -1,0 +1,66 @@
+import { sizeOf } from '@/components/prototype/define';
+import { layoutFlow, unsortedRow } from '@/components/prototype/layout';
+import { flows } from '@/prototypes/flows';
+
+describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s', (_, flow) => {
+  const size = sizeOf(flow.device);
+  const layout = layoutFlow(flow, size);
+
+  it('is the same every time', () => {
+    expect(layoutFlow(flow, size)).toEqual(layout);
+  });
+
+  it('places every screen exactly once', () => {
+    expect(Object.keys(layout.frames).sort()).toEqual(Object.keys(flow.screens).sort());
+    expect(new Set(layout.order).size).toBe(layout.order.length);
+    expect(layout.order).toHaveLength(Object.keys(flow.screens).length);
+  });
+
+  it('keeps a shared screen at its first appearance', () => {
+    for (const id of Object.keys(flow.screens)) {
+      const first = flow.flows.find(candidate => candidate.steps.includes(id));
+      if (first) expect(layout.frames[id]?.row, id).toBe(first.id);
+    }
+  });
+
+  it('puts each overlay right after the screen it opens over', () => {
+    for (const [id, screen] of Object.entries(flow.screens)) {
+      if (!screen.presentation || !screen.over) continue;
+      expect(layout.frames[id]?.row, id).toBe(layout.frames[screen.over]?.row);
+      expect(layout.order.indexOf(id), id).toBeGreaterThan(layout.order.indexOf(screen.over));
+    }
+  });
+
+  it('puts screens no flow mentions in the unsorted row', () => {
+    const inFlows = new Set(flow.flows.flatMap(candidate => candidate.steps));
+    for (const id of Object.keys(flow.screens)) {
+      const over = flow.screens[id]?.over;
+      if (!inFlows.has(id) && !(over && inFlows.has(over))) {
+        expect(layout.frames[id]?.row, id).toBe(unsortedRow);
+      }
+    }
+  });
+
+  it('never moves a frame because of a link', () => {
+    expect(layoutFlow({ ...flow, links: [] }, size).frames).toEqual(layout.frames);
+  });
+
+  it('keeps rows and their labels from overlapping', () => {
+    const rowIds = layout.rows.map(row => row.id);
+    for (let index = 1; index < rowIds.length; index++) {
+      const above = Object.values(layout.frames).filter(box => box.row === rowIds[index - 1]);
+      const bottom = Math.max(...above.map(box => box.y + box.height));
+      const labelTop = layout.rows[index]!.y - layout.labels.row;
+      expect(labelTop).toBeGreaterThan(bottom);
+    }
+  });
+
+  it('mirrors for right-to-left', () => {
+    const rtl = layoutFlow(flow, { ...size, dir: 'rtl' });
+    const right = Math.max(...Object.values(layout.frames).map(box => box.x + box.width));
+    for (const [id, box] of Object.entries(layout.frames)) {
+      expect(rtl.frames[id]?.x, id).toBe(right - box.x - box.width);
+      expect(rtl.frames[id]?.y, id).toBe(box.y);
+    }
+  });
+});
