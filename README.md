@@ -6,6 +6,8 @@ it from there.
 
 ## Develop
 
+Clone the repo. Then:
+
 ```bash
 pnpm install
 pnpm dev            # docs at http://localhost:3000
