@@ -39,6 +39,9 @@ agents can read it.
 - **Screens** have a title, and optionally a description, the real `route` they stand for, and a `figma`
   link. A screen with `presentation: 'sheet' | 'dialog'` and `over: '<screen>'` is an overlay drawn on top
   of that screen. `stub: true` marks a screen that isn't built yet; it renders as a placeholder with Back.
+  `variants` draws a screen once per value of one state key, in a row of its own under the flow it's in,
+  like a chapter page at every stage. Each frame pins that value; double-click one to open the prototype
+  there. The prototype itself still shows the screen once.
 - **Flows** are named paths through the screens, like "Assign chapters". Each becomes a row on the canvas.
   A screen in several flows is drawn once, in the first.
 - **Roots** are screens the app's chrome can open from anywhere, like sidebar items. A flow may jump to a

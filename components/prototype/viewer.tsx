@@ -331,7 +331,10 @@ function Viewer({ flow }: { flow: Flow }) {
                   selected={screen}
                   showNotes={showNotes}
                   state={state}
-                  onOpen={openInPrototype}
+                  onOpen={(id, pin) => {
+                    if (pin) setState(current => ({ ...current, ...pin }));
+                    openInPrototype(id);
+                  }}
                   onSelect={onSelect}
                   onZoomChange={setZoom}
                 />
