@@ -22,12 +22,42 @@ describe('StageRing', () => {
     expect(screen.getByRole('img').querySelectorAll('path:not([data-fill])')).toHaveLength(4);
   });
 
-  it('shows a check inside the full ring once every segment is done', () => {
+  it('turns the full ring into a disc with the check cut out once every segment is done', () => {
     render(<StageRing fills={[1, 1, 1, 1]} label='Complete' />);
     const ring = screen.getByRole('img', { name: 'Complete' });
     expect(ring).toHaveAttribute('data-state', 'complete');
-    expect(ring.querySelector('[data-slot=stage-ring-check]')).not.toBeNull();
+    const disc = ring.querySelector('[data-slot=stage-ring-check]');
+    expect(disc?.tagName.toLowerCase()).toBe('circle');
+    expect(disc).toHaveAttribute('fill', 'currentColor');
+    const mask = disc!.getAttribute('mask')!.match(/url\(#(.+)\)/)![1];
+    expect(ring.querySelector(`mask[id="${mask}"] path`)).toHaveAttribute('stroke', 'black');
     expect(ring.querySelectorAll('path[data-fill="1"]')).toHaveLength(4);
+  });
+
+  it('draws a stage ring as quarters split by a cross and a count ring as an outline', () => {
+    render(
+      <>
+        <StageRing fills={[1, 0.5, 0, 0]} kind='stage' label='Stage' />
+        <StageRing fills={[1, 1, 0]} label='Count' />
+      </>
+    );
+    const stage = screen.getByRole('img', { name: 'Stage' });
+    const count = screen.getByRole('img', { name: 'Count' });
+    expect(stage).toHaveAttribute('data-kind', 'stage');
+    expect(count).toHaveAttribute('data-kind', 'count');
+    // A wedge is stroked as wide as the radius: 12 on a 24px ring.
+    expect(stage.querySelector('g[stroke-width]')).toHaveAttribute('stroke-width', '12');
+    expect(count.querySelector('g[stroke-width]')).toHaveAttribute('stroke-width', '2.625');
+    // The cross: one bar of even width per segment boundary, cut from the stage ring only.
+    expect(stage.querySelectorAll('mask rect[fill="black"]')).toHaveLength(4);
+    expect(count.querySelector('mask')).toBeNull();
+  });
+
+  it('keeps a full count ring open when it isn’t complete yet', () => {
+    render(<StageRing complete={false} fills={[1, 1, 1]} label='Recorded' />);
+    const ring = screen.getByRole('img', { name: 'Recorded' });
+    expect(ring).toHaveAttribute('data-state', 'in-progress');
+    expect(ring.querySelector('[data-slot=stage-ring-check]')).toBeNull();
   });
 
   it('draws one segment per fill, up to 12', () => {

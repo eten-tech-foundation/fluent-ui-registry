@@ -186,6 +186,7 @@ function StageSummary({ passage }: { passage: PassageSummary }) {
       <StageRing
         className='text-tone-ink'
         fills={ringFills({ status: passage.status })}
+        kind='stage'
         label={stage}
       />
       <span aria-hidden>{stage}</span>

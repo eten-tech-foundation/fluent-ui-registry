@@ -895,9 +895,14 @@
       "name": "take-fan",
       "type": "registry:ui",
       "title": "Take fan",
-      "description": "A verse's takes as a fanned stack, and the card for the take in front: wave, length, and the official toggle.",
+      "description": "A verse's takes as a fanned stack, and the card for the take in front: wave, length, and the official toggle. Other people's takes can share the fan, listen only, with their faces.",
       "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn", "@fluent/motion", "@fluent/waveform"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/motion",
+        "@fluent/waveform",
+        "@fluent/avatar"
+      ],
       "files": [
         {
           "path": "registry/web/ui/take-fan.tsx",
@@ -956,32 +961,12 @@
       }
     },
     {
-      "name": "pass-button",
-      "type": "registry:ui",
-      "title": "Pass button",
-      "description": "Hold to hand Range Review to the next reviewer on a shared phone.",
-      "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/avatar", "@fluent/cn"],
-      "files": [
-        {
-          "path": "registry/web/ui/pass-button.tsx",
-          "type": "registry:ui",
-          "target": "components/fluent/pass-button.tsx"
-        }
-      ],
-      "meta": {
-        "status": "beta",
-        "statusSince": "2026-12-10",
-        "platform": "mobile"
-      }
-    },
-    {
       "name": "attention-card",
       "type": "registry:ui",
       "title": "Attention card",
-      "description": "Something on Home that needs me, told as a sentence, with what to do about it.",
+      "description": "Something on Home that needs me, told as a sentence, with what to do about it. Give it a stage and it becomes that stage’s banner.",
       "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn", "@fluent/avatar"],
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow", "@fluent/avatar"],
       "files": [
         {
           "path": "registry/web/ui/attention-card.tsx",

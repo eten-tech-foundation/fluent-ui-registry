@@ -5,15 +5,13 @@ import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 
 import { chapter, project } from '../data';
-import { useCanSend } from '../parts';
 
 /**
  * After Fluent Mobile Next's title sheet: the book, the chapter's send, then Translation Questions.
- * Everyone's takes shows only when someone else has takes here, and nobody does in this story.
+ * The app's Everyone's takes row is gone: other people's takes are in take mode, by owner.
  */
 export function TitleSheetScreen() {
   const { state } = useProto();
-  const canSend = useCanSend();
   return (
     <div className='flex flex-col gap-2'>
       <ProtoLink link='title.book'>
@@ -24,10 +22,8 @@ export function TitleSheetScreen() {
           trailing='chevron'
         />
       </ProtoLink>
-      {/* Q29: today's bridge. Home and the book page send in this prototype. */}
-      {canSend ? (
-        <ListRow subtitle={chapter.name} title='Send to Peer Check' trailing='chevron' />
-      ) : state.send === 'queued' ? (
+      {/* Where the send is. Sending happens from Home, the book page, and the passage's banner. */}
+      {state.send === 'queued' ? (
         <ListRow
           subtitle='Saved on this phone. The server doesn’t have it yet.'
           title='Waiting to send to Peer Check'

@@ -3,6 +3,7 @@
 import {
   CaretLeftIcon,
   CaretRightIcon,
+  CheckIcon,
   LockSimpleIcon,
   PauseIcon,
   PlayIcon,
@@ -33,8 +34,13 @@ interface NoteCardCardProps extends React.ComponentPropsWithoutRef<'section'> {
 
 interface NoteCardCompactProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'onSelect'> {
   size: 'compact';
-  /** The recording's levels, 0–1, oldest first. */
-  levels: readonly number[];
+  /** The recording's levels, 0–1, oldest first. Leave out for a written comment. */
+  levels?: readonly number[];
+  /**
+   * A written comment: one line at rest, up to four once open, in place of the bars. It has
+   * nothing to play.
+   */
+  text?: string;
   /** Like "Naomi's comment, 0:36 to 0:46". */
   label: string;
   /** Open: taller, ringed in the ink, with lighter bars and a play button at its end. */
@@ -134,7 +140,8 @@ export const NoteCardBars = React.forwardRef<HTMLDivElement, NoteCardBarsProps>(
 const CompactNote = React.forwardRef<HTMLDivElement, NoteCardCompactProps>(function CompactNote(
   {
     size,
-    levels,
+    levels = [],
+    text,
     label,
     selected = false,
     onSelect,
@@ -152,10 +159,9 @@ const CompactNote = React.forwardRef<HTMLDivElement, NoteCardCompactProps>(funct
   return (
     <div
       className={cn(
-        'inline-flex items-center self-start bg-surface-sunken transition-[height,border-radius,box-shadow] duration-release ease-standard',
-        selected
-          ? 'h-[76px] rounded-[var(--radius-scale-md)] ring-2 ring-fg-primary'
-          : 'h-12 rounded-[24px]',
+        'inline-flex max-w-full items-center self-start bg-surface-sunken transition-[height,border-radius,box-shadow] duration-release ease-standard',
+        selected ? 'rounded-[var(--radius-scale-md)] ring-2 ring-fg-primary' : 'rounded-[24px]',
+        text === undefined ? (selected ? 'h-[76px]' : 'h-12') : 'min-h-12',
         className
       )}
       data-size={size}
@@ -168,21 +174,33 @@ const CompactNote = React.forwardRef<HTMLDivElement, NoteCardCompactProps>(funct
         aria-label={label}
         aria-pressed={selected}
         className={cn(
-          'flex h-full cursor-pointer items-center rounded-[inherit] ps-4 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default',
-          selected && onPlay ? 'pe-3' : 'pe-4'
+          'flex h-full min-w-0 cursor-pointer items-center rounded-[inherit] ps-4 text-start outline-none focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default',
+          selected && onPlay && text === undefined ? 'pe-3' : 'pe-4',
+          text !== undefined && 'py-3'
         )}
         disabled={!onSelect}
         onClick={onSelect}
         type='button'
       >
-        <NoteCardBars
-          levels={levels}
-          playedTo={playing ? progress : 0}
-          rowHeight={selected ? 44 : 28}
-          tone={selected ? 'marked' : 'played'}
-        />
+        {text === undefined ? (
+          <NoteCardBars
+            levels={levels}
+            playedTo={playing ? progress : 0}
+            rowHeight={selected ? 44 : 28}
+            tone={selected ? 'marked' : 'played'}
+          />
+        ) : (
+          <span
+            className={cn(
+              'text-body-sm text-fg-primary',
+              selected ? 'line-clamp-4' : 'line-clamp-1'
+            )}
+          >
+            {text}
+          </span>
+        )}
       </button>
-      {selected && onPlay ? (
+      {selected && onPlay && text === undefined ? (
         playing ? (
           <ProgressRing className='-my-1 me-2' label={playedLabel} value={progress}>
             <IconButton
@@ -250,6 +268,85 @@ export const NoteCardRecording = React.forwardRef<HTMLDivElement, NoteCardRecord
           <span className='truncate'>{rangeLabel}</span>
         </span>
         <NoteCardBars levels={levels} rowHeight={44} />
+      </div>
+    );
+  }
+);
+
+export interface NoteCardWritingProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'onChange'
+> {
+  /** The locked range, like "0:36 – 0:46". */
+  rangeLabel: string;
+  /** Who's writing, shown after the range. */
+  author?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  /** Saves the comment. The check stays off while the comment is empty. */
+  onSave: () => void;
+  /** Defaults to "Write a comment on 0:36 – 0:46". */
+  label?: string;
+  placeholder?: string;
+  saveLabel?: string;
+}
+
+/**
+ * The note being written, in the place `NoteCardRecording` takes for a voice note: over the source
+ * text where its range starts, outlined in the comment amber. The field takes focus, so the phone's
+ * keyboard comes up, and the check saves it.
+ */
+export const NoteCardWriting = React.forwardRef<HTMLDivElement, NoteCardWritingProps>(
+  function NoteCardWriting(
+    {
+      rangeLabel,
+      author,
+      value,
+      onValueChange,
+      onSave,
+      label = `Write a comment on ${rangeLabel}`,
+      placeholder = 'Write a comment',
+      saveLabel = 'Save the comment',
+      className,
+      ...props
+    },
+    ref
+  ) {
+    return (
+      <div
+        className={cn(
+          'flex flex-col gap-2 rounded-[var(--radius-scale-md)] border-2 border-accent-comment bg-surface-sunken px-4 py-3 shadow-floating',
+          className
+        )}
+        data-slot='note-card-writing'
+        ref={ref}
+        {...props}
+      >
+        <span className='flex items-center gap-1 text-meta text-fg-primary'>
+          <LockSimpleIcon aria-hidden className='size-3.5 text-accent-comment' weight='fill' />
+          <span className='truncate'>{author ? `${rangeLabel} · ${author}` : rangeLabel}</span>
+        </span>
+        <textarea
+          aria-label={label}
+          autoFocus
+          className='field-sizing-content min-h-12 w-full resize-none bg-transparent text-body text-fg-primary outline-none placeholder:text-fg-secondary'
+          onChange={event => onValueChange(event.target.value)}
+          placeholder={placeholder}
+          rows={2}
+          value={value}
+        />
+        <IconButton
+          className='self-end'
+          disabled={value.trim() === ''}
+          label={saveLabel}
+          onClick={onSave}
+          selected
+          announceSelected={false}
+          size='xl'
+          variant='flat'
+        >
+          <CheckIcon weight='bold' />
+        </IconButton>
       </div>
     );
   }

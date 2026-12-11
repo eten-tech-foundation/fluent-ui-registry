@@ -3,6 +3,8 @@
 import {
   BooksIcon,
   CaretDownIcon,
+  CheckCircleIcon,
+  ChatsCircleIcon,
   CircleIcon,
   EjectIcon,
   PauseIcon,
@@ -18,6 +20,7 @@ import { BackButton, SyncCloud } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
+import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { Key } from '@/registry/web/ui/key';
 import { IconButton } from '@/registry/web/ui/icon-button';
@@ -25,16 +28,21 @@ import { type FanTake, TAKE_UNDO_MS, TakeCard, TakeFan } from '@/registry/web/ui
 import { Waveform } from '@/registry/web/ui/waveform';
 
 import {
+  chapter,
   earlierTakes,
+  OFFICIAL_TAKE,
+  graceSelected,
+  type OwnedTake,
   script as scriptWords,
   fit,
   LEVELS_PER_SECOND,
   passages,
+  ravi,
   speech,
   TAKE_SECONDS,
   verses,
 } from '../data';
-import { useTicker } from '../parts';
+import { PeerCheckButton, SendStatus, useCanSend, useQueuedSend, useTicker } from '../parts';
 
 const current = passages.find(p => p.current)!;
 const BARS = 56;
@@ -89,9 +97,12 @@ function Script({
 }
 
 /** Record on the hero: a flat round button with a red dot, ringed in accent/record. */
-function RecordAction({ onClick }: { onClick: () => void }) {
+function RecordAction({
+  onClick,
+  ...props
+}: { onClick: () => void } & React.ComponentPropsWithoutRef<'span'>) {
   return (
-    <span className='rounded-full border-2 border-accent-record p-0.5'>
+    <span className='rounded-full border-2 border-accent-record p-0.5' {...props}>
       <IconButton size='xl' label='Record a take' variant='flat' onClick={onClick}>
         <RecordIcon className='text-accent-record' weight='fill' />
       </IconButton>
@@ -99,7 +110,7 @@ function RecordAction({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** The grip that opens the player, and the takes line above the actions. */
+/** The grip that opens the player. */
 function Grip({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -138,14 +149,22 @@ function ResourcesCard() {
   );
 }
 
-/** The centred title on the hero, or the start-aligned one in the open player. Opens the title sheet. */
-function Title({ align }: { align: 'center' | 'start' }) {
+/**
+ * The centred title on the hero, or the start-aligned one in the open player. On the drafter's
+ * phone it opens the title sheet; the peer checker's title sheet isn't drawn, so it's plain there.
+ */
+function Title({ align, sheet }: { align: 'center' | 'start'; sheet: boolean }) {
+  const className = cn(
+    'min-w-0 truncate rounded-[8px] text-overline text-fg-primary',
+    align === 'center' ? 'absolute inset-x-[80px] text-center' : 'flex-1 text-start'
+  );
+  if (!sheet) return <h1 className={className}>{current.title}</h1>;
   return (
     <ProtoLink link='passage.title'>
       <button
         className={cn(
-          'min-w-0 cursor-pointer truncate rounded-[8px] text-overline text-fg-primary outline-none focus-visible:ring-2 focus-visible:ring-tone-ink',
-          align === 'center' ? 'absolute inset-x-[80px] text-center' : 'flex-1 text-start'
+          className,
+          'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
         )}
         type='button'
       >
@@ -155,12 +174,94 @@ function Title({ align }: { align: 'center' | 'start' }) {
   );
 }
 
-export function PassageScreen() {
-  const { state, setState } = useProto();
-  const changes = state.send === 'changes';
-  const [open, setOpen] = React.useState(false);
+export interface PassageScreenProps {
+  /**
+   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place,
+   * and the player only listens.
+   */
+  viewer?: 'drafter' | 'peer';
+  /** Opens with the player up in Record mode, where the takes are, as the canvas draws it. */
+  initialMode?: 'record';
+  /**
+   * Draws the passage once Mark 14 has come back with comments, whatever the story's stage, or
+   * once a newer take is official and it's ready to go back (`resend`).
+   */
+  stage?: 'changes' | 'resend';
+}
 
-  const [recordMode, setRecordMode] = React.useState(false);
+/**
+ * Once the take that finishes the chapter is saved, the hero says so and offers the send: the same
+ * Peer Check banner as Home's, naming the chapter, not this passage, so it's clear the whole of
+ * Mark 14 goes. It's a moment here, not a fixture; Home and the book page keep Send. Offline, it
+ * waits as "Waiting to send", then goes once the server has it. Once it's in Peer Check, the hero
+ * says who has it and how it comes back (Q29): the drafter can't change it, so Record is gone.
+ * Once it comes back, Record gives way to Comments (below) and this spot stays empty until a newer
+ * take is official; then it offers to send the chapter back.
+ */
+function ChapterRecorded({ changes, newOfficial }: { changes: boolean; newOfficial: number }) {
+  const { state } = useProto();
+  const canSend = useCanSend();
+  useQueuedSend();
+  if (changes && newOfficial > 0) {
+    return (
+      <div className='px-5 pt-4'>
+        <ProtoLink link='passage-resend.send'>
+          <AttentionCard
+            eyebrow={`Take ${newOfficial} is official`}
+            icon={<ChatsCircleIcon weight='fill' />}
+            stage='peer_check'
+            title={`Send ${chapter.name} back to ${ravi.name}`}
+          />
+        </ProtoLink>
+      </div>
+    );
+  }
+  if (changes) return null;
+  if (state.send === 'queued') return <SendStatus className='mx-5 mt-4' />;
+  if (state.send === 'sent') {
+    return (
+      <p className='mx-5 mt-4 flex flex-col gap-0.5 rounded-[16px] bg-surface-default p-4'>
+        <span className='text-body text-fg-primary'>
+          {`${chapter.name} is in ${ravi.name}’s peer check`}
+        </span>
+        <span className='text-meta text-fg-secondary'>
+          {`You can re-record once ${ravi.name} sends it back.`}
+        </span>
+      </p>
+    );
+  }
+  if (!canSend) return null;
+  return (
+    <div className='px-5 pt-4'>
+      <ProtoLink link='passage.send'>
+        <AttentionCard
+          eyebrow={`${chapter.name} is recorded`}
+          icon={<ChatsCircleIcon weight='fill' />}
+          stage='peer_check'
+          title={`Send ${chapter.name} to your peers`}
+        />
+      </ProtoLink>
+    </div>
+  );
+}
+
+export function PassageScreen({ viewer = 'drafter', initialMode, stage }: PassageScreenProps) {
+  // On the passage screen, Record follows the canvas link to the Record mode screen.
+  const recordLink = initialMode ? undefined : 'passage.record';
+  const { state, setState } = useProto();
+  const peer = viewer === 'peer';
+  const changes = !peer && (stage !== undefined || state.send === 'changes');
+  // Comments takes Record's place only where the peer checker left some; elsewhere Record stays.
+  const commented = changes && state.passageComments !== false;
+  /** The number of the take Joseph made official after the comments came back, or 0. */
+  const newOfficial =
+    stage === 'resend' ? 3 : typeof state.newOfficial === 'number' ? state.newOfficial : 0;
+  /** Sent, or on its way: the chapter is Peer Check's now, so the drafter only listens (Q29). */
+  const locked = !peer && (state.send === 'sent' || state.send === 'queued');
+  const startsInRecord = initialMode === 'record' && !peer && !locked;
+  const [open, setOpen] = React.useState(startsInRecord);
+
+  const [recordMode, setRecordMode] = React.useState(startsInRecord);
   const [playing, setPlaying] = React.useState(false);
   const [position, setPosition] = React.useState(0);
   const verseIndex = Math.max(
@@ -174,7 +275,12 @@ export function PassageScreen() {
   const [officialId, setOfficialId] = React.useState<string | null>(() =>
     state.recorded === true ? 'take-2' : null
   );
-  const [frontId, setFrontId] = React.useState(() => takes.at(-1)!.id);
+  /**
+   * Other accounts that recorded this passage on this phone, one tile each: the take they selected,
+   * listen only (#279, #910). Takes from other phones never reach this one.
+   */
+  const others: OwnedTake[] = !peer && state.graceTakes === true ? [graceSelected] : [];
+  const [frontId, setFrontId] = React.useState(() => officialId ?? takes.at(-1)!.id);
   const [pendingId, setPendingId] = React.useState<string | null>(null);
   const [held, setHeld] = React.useState<'none' | 'recording' | 'paused'>('none');
   const [live, setLive] = React.useState<number[]>([]);
@@ -184,7 +290,8 @@ export function PassageScreen() {
   const inTake = held !== 'none';
   const nextNumber = takes.reduce((n, t) => Math.max(n, t.number), 0) + 1;
   const full = takes.length >= MAX_TAKES;
-  const front = takes.find(t => t.id === frontId);
+  const front: (Take & { owner?: string }) | undefined =
+    takes.find(t => t.id === frontId) ?? others.find(t => t.id === frontId);
 
   useTicker(playing && !recordMode, () => {
     if (position + 0.1 < TAKE_SECONDS) return setPosition(position + 0.1);
@@ -214,6 +321,24 @@ export function PassageScreen() {
     setProgress(0);
     setFrontId(id);
   };
+  /** Making a take official. After changes, a take other than the one Ravi heard can go back. */
+  const makeOfficial = (id: string) => {
+    setOfficialId(id);
+    if (!changes) return;
+    const take = takes.find(t => t.id === id);
+    setState({ newOfficial: take && id !== OFFICIAL_TAKE ? take.number : 0 });
+  };
+  const officialNumber = takes.find(t => t.id === officialId)?.number;
+  // A take recorded since the comments came back, in front and not official yet: ask once.
+  const askToUse =
+    changes &&
+    !inTake &&
+    front !== undefined &&
+    !front.owner &&
+    !earlierTakes.some(t => t.id === front.id) &&
+    front.id !== officialId &&
+    front.id !== pendingId &&
+    officialNumber !== undefined;
   const finishTake = () => {
     const take = { id: `take-${nextNumber}`, number: nextNumber, levels: live };
     setTakes(ts => [...ts, take]);
@@ -235,8 +360,9 @@ export function PassageScreen() {
   } else if (!full) {
     fan.push({ id: 'placeholder', takeNumber: nextNumber, placeholder: true });
   }
+  // Everyone else's after yours, so the next take always lands with your own.
+  fan.push(...others.map(t => ({ id: t.id, takeNumber: t.number, owner: t.owner })));
 
-  const takesLine = `${takes.length} ${takes.length === 1 ? 'take' : 'takes'}`;
   const openPlayer = (mode: 'listen' | 'record') => {
     setRecordMode(mode === 'record');
     setPlaying(false);
@@ -253,7 +379,7 @@ export function PassageScreen() {
         <div className='bg-bg-default pb-1 text-fg-primary' data-mode='canvas'>
           <header className='relative flex items-center justify-between gap-3 px-5 py-3'>
             <BackButton variant='flat' />
-            <Title align='center' />
+            <Title align='center' sheet={!peer} />
             <SyncCloud variant='flat' />
           </header>
           <div className='relative'>
@@ -264,7 +390,6 @@ export function PassageScreen() {
             />
           </div>
           <div className='flex flex-col items-center gap-3 px-5 pt-4'>
-            <p className='text-meta text-fg-secondary'>{takesLine}</p>
             <div className='flex items-center justify-center gap-3'>
               <IconButton
                 size='xl'
@@ -276,9 +401,24 @@ export function PassageScreen() {
               >
                 <PlayIcon weight='fill' />
               </IconButton>
-              <RecordAction onClick={() => openPlayer('record')} />
+              {peer ? (
+                <ProtoLink link='passage-peer.review'>
+                  <PeerCheckButton label='Review the official take' text='Review' />
+                </ProtoLink>
+              ) : commented ? (
+                <ProtoLink link='passage-changes.comments'>
+                  <PeerCheckButton label={`Hear ${ravi.name}’s comments`} text='Comments' />
+                </ProtoLink>
+              ) : locked ? null : recordLink ? (
+                <ProtoLink link={recordLink}>
+                  <RecordAction onClick={() => openPlayer('record')} />
+                </ProtoLink>
+              ) : (
+                <RecordAction onClick={() => openPlayer('record')} />
+              )}
             </div>
           </div>
+          {peer ? null : <ChapterRecorded changes={changes} newOfficial={newOfficial} />}
           <Grip onClick={() => openPlayer('listen')} />
         </div>
         <ResourcesCard />
@@ -293,7 +433,7 @@ export function PassageScreen() {
         data-mode='canvas'
       >
         <header className='flex shrink-0 items-center justify-between gap-3 px-5 py-3'>
-          <Title align='start' />
+          <Title align='start' sheet={!peer} />
           <IconButton
             size='xl'
             label='Close the player'
@@ -310,11 +450,6 @@ export function PassageScreen() {
             verse={verses[verseIndex]!.number}
           />
         </div>
-        {changes ? (
-          <p className='shrink-0 px-5 pb-3 text-meta text-fg-secondary'>
-            Changes requested · Re-record where the comments point
-          </p>
-        ) : null}
         {recordMode ? (
           <div className='flex shrink-0 flex-col gap-3 px-4 pb-4'>
             <TakeFan
@@ -330,6 +465,23 @@ export function PassageScreen() {
               onSelect={id => (id === pendingId ? setPendingId(null) : bringForward(id))}
               takes={fan}
             />
+            {askToUse && front ? (
+              <div className='flex items-center gap-3 rounded-[16px] bg-surface-default py-2 ps-4 pe-2'>
+                <p className='min-w-0 flex-1 text-body text-fg-primary'>
+                  {`Use take ${front.number} instead of take ${officialNumber}?`}
+                </p>
+                <IconButton
+                  className='px-4'
+                  label={`Make take ${front.number} official`}
+                  onClick={() => makeOfficial(front.id)}
+                  size='xl'
+                  text='Make official'
+                  variant='flat'
+                >
+                  <CheckCircleIcon weight='bold' />
+                </IconButton>
+              </div>
+            ) : null}
             {inTake ? (
               <TakeCard
                 bars={live.length ? live.slice(-BARS) : [0]}
@@ -343,9 +495,12 @@ export function PassageScreen() {
               <TakeCard
                 bars={fit(front.levels, BARS)}
                 duration={front.levels.length / LEVELS_PER_SECOND}
-                label={takeLabel(front.number)}
+                label={`${front.owner ? `${front.owner} · ` : ''}${takeLabel(front.number)}`}
                 official={officialId === front.id}
-                onMakeOfficial={front.id === pendingId ? undefined : () => setOfficialId(front.id)}
+                onMakeOfficial={
+                  front.owner || front.id === pendingId ? undefined : () => makeOfficial(front.id)
+                }
+                owner={front.owner}
                 onUndo={front.id === pendingId ? () => setPendingId(null) : undefined}
                 progress={progress}
                 verse='17'
@@ -369,7 +524,7 @@ export function PassageScreen() {
         )}
       </div>
       <HardwarePanel
-        modeLocked={inTake}
+        modeLocked={inTake || peer || locked}
         onRecordModeChange={on => {
           setPlaying(false);
           setRecordMode(on);

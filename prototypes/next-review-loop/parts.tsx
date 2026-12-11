@@ -1,11 +1,11 @@
 'use client';
 
+import { ChatsCircleIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { DialogAction } from '@/components/prototype/mobile/dialog';
 import {
   AvatarButton,
-  CoverRing,
   NextHeader,
   NextScreen,
   SyncCloud,
@@ -13,10 +13,51 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
+import { countFills, phaseOf } from '@/registry/web/lib/workflow';
 import { BookCover } from '@/registry/web/ui/cover';
+import { IconButton } from '@/registry/web/ui/icon-button';
+import { StageRing } from '@/registry/web/ui/stage-ring';
 import { toast } from '@/registry/web/ui/toaster';
 
 import { books } from './data';
+
+export interface PeerCheckButtonProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof IconButton>,
+  'children' | 'variant' | 'size'
+> {
+  label: string;
+  text: string;
+}
+
+/**
+ * Anything that moves a chapter into Peer Check or works in it, like Send to peers on the book page
+ * and Review on a peer checker's passage. One look for both: Peer Check's phase action color (the
+ * tint on paper, the solid amber with dark ink on canvas and accent) and the chat icon, which says
+ * "peers" where a stage ring wouldn't. The icon sits 12px in on every side, centred in the pill's round end.
+ */
+export const PeerCheckButton = React.forwardRef<HTMLButtonElement, PeerCheckButtonProps>(
+  function PeerCheckButton({ className, style, ...props }, ref) {
+    return (
+      <IconButton
+        className={cn('pr-5 pl-3', className)}
+        data-phase={phaseOf('peer_check')}
+        ref={ref}
+        size='xl'
+        style={
+          {
+            '--tone-tint': 'var(--phase-action)',
+            '--tone-ink': 'var(--phase-action-fg)',
+            ...style,
+          } as React.CSSProperties
+        }
+        variant='soft'
+        {...props}
+      >
+        <ChatsCircleIcon weight='fill' />
+      </IconButton>
+    );
+  }
+);
 
 /** Calls `tick` every 100ms while `on`, like the recorder's level samples. */
 export function useTicker(on: boolean, tick: () => void) {
@@ -58,7 +99,7 @@ export function useQueuedSend() {
 }
 
 export interface HomeShellProps {
-  person: { name: string; initials: string; chapters: number };
+  person: { name: string; chapters: number };
   /** Something that needs this person, above Books, like the app's Changes requested card. */
   attention?: React.ReactNode;
   /** Give it to open Mark's book page from its cover. */
@@ -73,7 +114,7 @@ export interface HomeShellProps {
 export function HomeShell({ person, attention, bookLink, children }: HomeShellProps) {
   const header = (
     <NextHeader>
-      <AvatarButton initials={person.initials} label={`${person.name}. Accounts`} />
+      <AvatarButton name={person.name} label={`${person.name}. Accounts`} />
       <SyncCloud />
     </NextHeader>
   );
@@ -91,6 +132,28 @@ export function HomeShell({ person, attention, bookLink, children }: HomeShellPr
 }
 
 /** Home's Books: two across, each with its milestone and counts under the cover. */
+/**
+ * A cover's ring, as Figma draws a passage through its states: one segment per verse (a book: per
+ * chapter; past 12, one arc), in the cover's text colour, with no words. A pericope fills in one
+ * take, stays full while it waits to send and while it's in peer check, and shows the check only
+ * once it's peer checked. The passage row carries the words.
+ */
+export function TileRing({
+  done,
+  total,
+  checked = false,
+}: {
+  done: number;
+  total: number;
+  checked?: boolean;
+}) {
+  return total > 12 ? (
+    <StageRing complete={checked} value={total > 0 ? done / total : 0} />
+  ) : (
+    <StageRing complete={checked} fills={countFills(done, total)} />
+  );
+}
+
 export function Books({ link }: { link?: string }) {
   return (
     <section>
@@ -100,7 +163,13 @@ export function Books({ link }: { link?: string }) {
           const content = (
             <>
               <BookCover
-                badge={<CoverRing value={book.recorded} />}
+                badge={
+                  <TileRing
+                    checked={book.peerChecked === true}
+                    done={Math.round(book.recorded * book.chapters)}
+                    total={book.chapters}
+                  />
+                }
                 eyebrow='Book'
                 groupSeed={book.name}
                 heading={book.name}
@@ -145,7 +214,7 @@ export function SendDialog({ link }: { link: string }) {
       <ProtoLink link={link} when={online}>
         <DialogAction
           onClick={() => {
-            setState({ send: online ? 'sent' : 'queued' });
+            setState({ send: online ? 'sent' : 'queued', newOfficial: 0 });
             if (online) toast.info('Sent. This is Ravi’s phone now.');
             else back();
           }}

@@ -1,11 +1,11 @@
 export const project = { name: 'Living Water Initiative', target: 'Spanish' };
 
-export const me = { initials: 'AR', name: 'Ana Ruiz', first: 'Ana' };
+export const me = { name: 'Ana Ruiz', first: 'Ana' };
 
 /** This phone's accounts, as the Accounts sheet lists them: a name, and an email under it. */
 export const accounts = [
-  { initials: 'AR', name: 'Ana Ruiz', email: 'ana.ruiz@livingwater.org' },
-  { initials: 'TV', name: 'Tomás Vega', email: 'tomas.vega@livingwater.org' },
+  { name: 'Ana Ruiz', email: 'ana.ruiz@livingwater.org' },
+  { name: 'Tomás Vega', email: 'tomas.vega@livingwater.org' },
 ];
 
 /** Accounts a phone can hold, as Fluent Mobile's MAX_DEVICE_ACCOUNTS. */

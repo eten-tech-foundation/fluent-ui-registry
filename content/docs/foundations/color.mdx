@@ -171,6 +171,22 @@ Not started reads `fg-secondary`. Inside a [phase scope](/docs/foundations/workf
 | Check    | blue                                      | blue                                   | the accent |
 | Complete | green                                     | green                                  | the accent |
 
+## Phase actions
+
+Inside a phase scope, `--phase-action` and `--phase-action-fg` color an action that belongs to a
+stage, like Send to peers, and `--phase-mark` colors a small mark beside a stage's words, like a
+banner's icon or chevron. On paper they're the phase tint and the phase text, so the action reads
+like a chip. On the black canvas and the blue accent screen the tint turns muddy, so an action takes
+the phase's solid hue with dark ink, like a lit key, and a mark takes the solid hue. Surfaces, like
+a banner, keep the tint in every mode, so a banner never outshouts the button on it. Each mode
+sets `--mode-solid-weight` to pick between them.
+
+| Role                | Hardware       | Canvas and accent     |
+| ------------------- | -------------- | --------------------- |
+| `--phase-action`    | the phase tint | the phase's solid hue |
+| `--phase-action-fg` | the phase text | bone 950              |
+| `--phase-mark`      | the phase text | the phase's solid hue |
+
 ## Status
 
 Status colors come from [tones](/docs/theming/tones), not from fixed utilities. A component takes a

@@ -2,7 +2,6 @@
 
 import {
   BackButton,
-  CoverRing,
   NextHeader,
   NextScreen,
   SyncCloud,
@@ -10,18 +9,27 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { PassageCover } from '@/registry/web/ui/cover';
-import { IconButton } from '@/registry/web/ui/icon-button';
 
-import { chapter, type Passage, passages, project, versesOf } from '../data';
-import { SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
+import { chapter, type Passage, passages, project, verseCount, versesOf } from '../data';
+import {
+  PeerCheckButton,
+  SendStatus,
+  TileRing,
+  useCanSend,
+  useQueuedSend,
+  useStageLabel,
+} from '../parts';
 
-function Cover({ passage }: { passage: Passage }) {
+/** One passage cover. `link` opens the passage the prototype follows; the rest don't open. */
+export function Cover({ passage, link = 'book.passage' }: { passage: Passage; link?: string }) {
   const { state } = useProto();
-  const recorded = !passage.current || state.recorded === true ? 1 : 0.6;
+  // Pericope mode: a passage's ring fills in one take.
+  const total = verseCount(passage);
+  const recorded = !passage.current || state.recorded === true ? 1 : 0;
   const cover = (
     <PassageCover
       asChild={passage.current}
-      badge={<CoverRing value={recorded} />}
+      badge={<TileRing done={recorded * total} total={total} />}
       className='w-[47%]'
       eyebrow={chapter.name}
       groupSeed={chapter.book}
@@ -33,7 +41,7 @@ function Cover({ passage }: { passage: Passage }) {
       {passage.current ? <button type='button' /> : null}
     </PassageCover>
   );
-  return passage.current ? <ProtoLink link='book.passage'>{cover}</ProtoLink> : cover;
+  return passage.current ? <ProtoLink link={link}>{cover}</ProtoLink> : cover;
 }
 
 /**
@@ -43,6 +51,7 @@ function Cover({ passage }: { passage: Passage }) {
 export function BookScreen() {
   const { state } = useProto();
   useQueuedSend();
+  const sendingBack = state.send === 'changes';
   const canSend = useCanSend();
   const stage = useStageLabel();
   const recorded = passages.length - (state.recorded === true ? 0 : 1);
@@ -72,13 +81,12 @@ export function BookScreen() {
           </div>
           {canSend ? (
             <ProtoLink link='book.send'>
-              <IconButton
-                className='px-5'
-                label='Send to Peer Check'
-                size='xl'
-                text='Send'
-                variant='tactile'
-              />
+              {/* Once Mark 14 has come back, the same button returns it to its peer checker. */}
+              {sendingBack ? (
+                <PeerCheckButton label='Send Mark 14 back to Ravi' text='Send back' />
+              ) : (
+                <PeerCheckButton label='Send to Peer Check' text='Send to peers' />
+              )}
             </ProtoLink>
           ) : null}
         </div>

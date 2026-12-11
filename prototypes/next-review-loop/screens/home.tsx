@@ -1,15 +1,21 @@
 'use client';
 
-import { ArrowRightIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ChatsCircleIcon } from '@phosphor-icons/react';
 
-import { CoverRing } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { CoverFace } from '@/registry/web/ui/cover';
 
-import { chapter, joseph, passages, project, versesOf } from '../data';
-import { HomeShell, SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
+import { chapter, joseph, passages, project, verseCount, versesOf } from '../data';
+import {
+  HomeShell,
+  SendStatus,
+  TileRing,
+  useCanSend,
+  useQueuedSend,
+  useStageLabel,
+} from '../parts';
 
 const current = passages.find(p => p.current)!;
 
@@ -26,9 +32,10 @@ export function HomeScreen() {
   const attention = ready ? (
     <ProtoLink link='home.send'>
       <AttentionCard
-        actionLabel='Send to Peer Check'
         eyebrow='Ready to send'
-        title={`${chapter.name} is recorded`}
+        icon={<ChatsCircleIcon weight='fill' />}
+        stage='peer_check'
+        title={`Send ${chapter.name} to your peers`}
       />
     </ProtoLink>
   ) : (
@@ -46,12 +53,14 @@ export function HomeScreen() {
             type='button'
           >
             <CoverFace
-              badge={<CoverRing value={recorded ? 1 : 0.8} />}
+              badge={
+                <TileRing done={recorded ? verseCount(current) : 0} total={verseCount(current)} />
+              }
               className='w-30 shrink-0'
               eyebrow={chapter.name}
               groupSeed={chapter.book}
               heading={versesOf(current)}
-              progress={recorded ? 1 : 0.8}
+              progress={recorded ? 1 : 0}
               seed={current.reference}
             />
             <span className='flex min-w-0 flex-1 flex-col justify-center gap-0.5'>

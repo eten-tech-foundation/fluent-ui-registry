@@ -1,12 +1,11 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AttentionCard } from '@/registry/web/ui/attention-card';
-import { Avatar, avatarFace, AvatarTurnOrder } from '@/registry/web/ui/avatar';
+import { Avatar, avatarFace } from '@/registry/web/ui/avatar';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { Key, KeyDeck } from '@/registry/web/ui/key';
-import { NoteCard } from '@/registry/web/ui/note-card';
-import { HOLD_TO_PASS_MS, PassButton } from '@/registry/web/ui/pass-button';
+import { NoteCard, NoteCardWriting } from '@/registry/web/ui/note-card';
 import { clampRange, markerLanes, RangeWaveform } from '@/registry/web/ui/range-waveform';
 import { fanPlacement, TakeCard, TakeFan } from '@/registry/web/ui/take-fan';
 import { Word } from '@/registry/web/ui/word';
@@ -85,6 +84,25 @@ describe('TakeFan', () => {
     expect(screen.queryByRole('button', { name: /^Take 3/ })).toBeNull();
   });
 
+  it('names someone else’s take by its owner and never deletes it', () => {
+    const onDelete = vi.fn();
+    render(
+      <TakeFan
+        frontId='grace-1'
+        onDelete={onDelete}
+        onSelect={vi.fn()}
+        takes={[
+          { id: 'take-1', takeNumber: 1 },
+          { id: 'grace-1', takeNumber: 1, owner: 'Grace' },
+        ]}
+      />
+    );
+    const theirs = screen.getByRole('button', { name: 'Grace’s take 1' });
+    fireEvent.keyDown(theirs, { key: 'Delete' });
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(theirs.querySelector('svg')).not.toBeNull();
+  });
+
   it('offers Undo on a deleted take, and the official toggle otherwise', async () => {
     const onUndo = vi.fn();
     const onMakeOfficial = vi.fn();
@@ -101,23 +119,25 @@ describe('TakeFan', () => {
 });
 
 describe('Avatar faces', () => {
-  it('colors faces by turn: green, then pink, purple, and yellow', () => {
-    expect(
-      ['Naomi', 'Joseph', 'Grace', 'Amani'].map((name, turn) => avatarFace(name, turn).face)
-    ).toEqual([
-      'var(--sys-cat-green)',
-      'var(--sys-cat-pink)',
-      'var(--sys-cat-purple)',
-      'var(--sys-cat-yellow)',
-    ]);
+  it('colors a face by its seed, so it holds on every screen and changes with neither name nor place', () => {
+    expect(avatarFace('acct-42').face).toBe(avatarFace('acct-42').face);
+    const { container } = render(
+      <>
+        <Avatar name='Joseph' seed='acct-42' />
+        <Avatar name='Joseph S.' seed='acct-42' />
+      </>
+    );
+    const [a, b] = container.querySelectorAll('svg');
+    const face = (svg: Element) => svg.innerHTML.replace(/face-[^"#)]+/g, 'face');
+    expect(face(a!)).toBe(face(b!));
   });
 
   it('draws the same face for the same name, and names it only when labelled', () => {
     const { container } = render(
-      <AvatarTurnOrder.Provider value={['Naomi', 'Joseph']}>
+      <>
         <Avatar label='Joseph' name='Joseph' />
         <Avatar name='Joseph' />
-      </AvatarTurnOrder.Provider>
+      </>
     );
     expect(screen.getAllByRole('img', { name: 'Joseph' })).toHaveLength(1);
     const [a, b] = container.querySelectorAll('svg');
@@ -249,32 +269,44 @@ describe('NoteCard compact', () => {
   });
 });
 
-describe('PassButton', () => {
-  afterEach(() => vi.useRealTimers());
-
-  it('passes after a full hold, not a short one', () => {
-    vi.useFakeTimers();
-    const onPass = vi.fn();
-    render(<PassButton nextReviewer='Grace' onPass={onPass} />);
-    const button = screen.getByRole('button', { name: 'Pass to Grace' });
-    expect(button).toHaveAccessibleDescription('Hold to pass');
-
-    fireEvent.pointerDown(button);
-    act(() => vi.advanceTimersByTime(HOLD_TO_PASS_MS / 2));
-    fireEvent.pointerUp(button);
-    act(() => vi.advanceTimersByTime(HOLD_TO_PASS_MS));
-    expect(onPass).not.toHaveBeenCalled();
-
-    fireEvent.keyDown(button, { key: ' ' });
-    act(() => vi.advanceTimersByTime(HOLD_TO_PASS_MS));
-    expect(onPass).toHaveBeenCalledTimes(1);
+describe('Written comments', () => {
+  it('shows a written note’s words in place of bars, with nothing to play', () => {
+    render(
+      <NoteCard
+        label='Naomi’s comment, 0:14 to 0:21'
+        onPlay={() => undefined}
+        onSelect={() => undefined}
+        selected
+        size='compact'
+        text='Match how we said it in 3:28.'
+      />
+    );
+    expect(screen.getByText('Match how we said it in 3:28.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /play/i })).not.toBeInTheDocument();
   });
 
-  it('passes straight away for a screen reader’s activate', () => {
-    const onPass = vi.fn();
-    render(<PassButton nextReviewer='Grace' onPass={onPass} />);
-    fireEvent.click(screen.getByRole('button'), { detail: 0 });
-    expect(onPass).toHaveBeenCalledTimes(1);
+  it('saves only once something is written', async () => {
+    const onSave = vi.fn();
+    const { rerender } = render(
+      <NoteCardWriting
+        onSave={onSave}
+        onValueChange={() => undefined}
+        rangeLabel='0:36 – 0:46'
+        value=''
+      />
+    );
+    expect(screen.getByRole('textbox', { name: 'Write a comment on 0:36 – 0:46' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Save the comment' })).toBeDisabled();
+    rerender(
+      <NoteCardWriting
+        onSave={onSave}
+        onValueChange={() => undefined}
+        rangeLabel='0:36 – 0:46'
+        value='Slow down here.'
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save the comment' }));
+    expect(onSave).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -285,7 +317,7 @@ describe('AttentionCard', () => {
       <AttentionCard
         actionLabel='Make changes'
         eyebrow='Changes requested'
-        faces={['RK']}
+        faces={['Ravi']}
         onClick={onClick}
         title='Ravi left 3 notes on your Mark 14'
       />
@@ -293,7 +325,28 @@ describe('AttentionCard', () => {
     const card = screen.getByRole('button', {
       name: 'Changes requested. Ravi left 3 notes on your Mark 14. Make changes.',
     });
+    // The action label is read, not shown: the whole card is the action.
+    expect(card).not.toHaveTextContent('Make changes');
     await userEvent.click(card);
     expect(onClick).toHaveBeenCalled();
+  });
+
+  it('becomes its stage’s banner, with its icon for the dot', () => {
+    render(
+      <AttentionCard
+        eyebrow='Ready to send'
+        icon={<svg data-testid='chat' />}
+        stage='peer_check'
+        title='Send Mark 14 to your peers'
+      />
+    );
+    const card = screen.getByRole('button', {
+      name: 'Ready to send. Send Mark 14 to your peers.',
+    });
+    expect(card).not.toHaveTextContent('Send to Peer Check');
+    expect(card).toHaveAttribute('data-phase', 'draft');
+    expect(card).toHaveClass('bg-phase-tint');
+    expect(screen.getByTestId('chat')).toBeInTheDocument();
+    expect(card.querySelector('[data-slot="stage-ring"]')).toBeNull();
   });
 });

@@ -42,19 +42,25 @@ import { StageRing } from '@/components/fluent/stage-ring';
 
 <StageRing
   fills={ringFills({ status: chapter.status, versesDone, totalVerses })}
+  kind='stage'
   label={t('stage.drafting.verses', { done: versesDone, total: totalVerses })}
 />;
 ```
 
-The ring does two jobs, with the same drawing:
+The ring does two jobs, and draws each its own way so a count never passes for a stage:
 
-- **Stage ring:** four segments, one for each stage of work: drafting, peer check, community
-  review, and the checks. Drafting fills by verses done, the last segment fills a third per check,
-  and the others fill when their stage is done. `ringFills()` gives the four.
-- **Count ring:** a segment for each verse or chapter, up to 12, from `countFills(done, total)`.
-  Past 12, pass the share as `value` and the ring fills as one arc.
+- **Stage ring** (`kind='stage'`): a solid disc cut into quarters by a cross through the center,
+  one quarter for each stage of work: drafting, peer check, community review, and the checks. Drafting fills by verses done, the
+  last quarter fills a third per check, and the others fill when their stage is done. `ringFills()`
+  gives the four. A [Stage label](/docs/components/data-display/stage-label) draws one.
+- **Count ring** (`kind='count'`, the default): an outlined ring with a segment for each verse or
+  chapter, up to 12, from `countFills(done, total)`. Past 12, pass the share as `value` and the ring
+  fills as one arc.
 
-Once every segment is full, a check appears inside the ring.
+Once every segment is full, the ring becomes a solid disc in the same color, with the check cut out
+of it, so whatever is behind the ring shows through the check. Pass `complete` to choose when that
+happens yourself: a count ring that's full but not yet checked, like a recorded passage still in peer
+check, takes `complete={false}`, and only peer checked work takes the disc.
 [Workflow](/docs/foundations/workflow#how-the-ring-fills) explains each status.
 
 The ring draws in the current text color, with its track at 32% of it, so it reads on any surface
@@ -65,7 +71,7 @@ the other way in right-to-left pages.
 
 When `fills` changes, each segment animates from where it was to its new value, using the release
 duration and standard easing from [Motion](/docs/foundations/motion). When the last stage is done,
-its segment finishes filling before the ring turns into a check. As a ring first appears, its
+its segment finishes filling before the disc grows in over the ring. As a ring first appears, its
 segments fill in turn from empty. Step through the demo above to see each change. With reduced
 motion, the ring changes at once.
 
@@ -156,6 +162,19 @@ stages, and [Progress](/docs/components/feedback/progress) for a task like an up
       name: 'value',
       type: 'number',
       description: 'A share from 0 to 1, drawn as one arc. Use it instead of fills past 12.',
+    },
+    {
+      name: 'kind',
+      type: "'count' | 'stage'",
+      default: "'count'",
+      description:
+        'count is an outlined ring, a segment per verse or chapter. stage fills solid quarters split by a cross through the center, for the stages of work.',
+    },
+    {
+      name: 'complete',
+      type: 'boolean',
+      description:
+        'Shows the done disc with the check cut out. Defaults to every segment being full; pass false for full work that is not done yet.',
     },
     {
       name: 'label',

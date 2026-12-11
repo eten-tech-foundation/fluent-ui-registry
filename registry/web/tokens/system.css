@@ -91,6 +91,8 @@
     --tone-tint-base: initial;
     --record-weight: var(--alpha-100);
     --tactile-flat: initial;
+    /* How far a phase's actions and marks lean from its tint to its solid hue: not at all on paper. */
+    --mode-solid-weight: 0%;
   }
 
   [data-theme],
@@ -127,6 +129,7 @@
     --sys-fg-on-accent: var(--brand-primary-fg);
     --record-weight: var(--alpha-82);
     --tactile-flat: 0 0 #0000;
+    --mode-solid-weight: var(--alpha-100);
   }
 
   .dark [data-theme]:not([data-mode]),
@@ -164,6 +167,7 @@
     --sys-fg-on-accent: var(--blue-800);
     --record-weight: var(--alpha-48);
     --tactile-flat: 0 0 #0000;
+    --mode-solid-weight: var(--alpha-100);
   }
 
   /* Derived roles: the clear wash, the subtle line, record, and shadows. */
@@ -294,6 +298,23 @@
     --phase-border: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-paper));
     --phase-fg: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-ink-gray));
     --phase-ink: color-mix(in oklch, var(--phase-solid) var(--alpha-40), var(--phase-ink-gray));
+    /*
+     * An action in the phase's color, like Send to peers, and a mark beside its words, like a
+     * banner's icon. On paper they're the tint and the phase text. On the black canvas and the blue
+     * accent screen the tint goes muddy, so an action takes the solid hue with dark ink, like a lit
+     * key, and a mark takes the solid hue; surfaces such as banners keep the tint.
+     */
+    --phase-action: color-mix(
+      in oklch,
+      var(--phase-solid) var(--mode-solid-weight),
+      var(--phase-tint)
+    );
+    --phase-action-fg: color-mix(
+      in oklch,
+      var(--bone-950) var(--mode-solid-weight),
+      var(--phase-fg)
+    );
+    --phase-mark: color-mix(in oklch, var(--phase-solid) var(--mode-solid-weight), var(--phase-fg));
   }
 
   [data-phase='not-started'] {

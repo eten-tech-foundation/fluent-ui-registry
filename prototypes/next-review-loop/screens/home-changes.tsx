@@ -1,46 +1,49 @@
 'use client';
 
-import { EarIcon } from '@phosphor-icons/react';
+import { ChatsCircleIcon } from '@phosphor-icons/react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
-import { IconButton } from '@/registry/web/ui/icon-button';
 
-import { chapter, initials, joseph, reviewRounds } from '../data';
+import { chapter, joseph } from '../data';
 import { HomeShell } from '../parts';
 
 /** Joseph's Home once Mark 14 comes back, after the app's dev-only Changes requested card. */
 export function HomeChangesScreen() {
   const { state } = useProto();
-  const round = state.reviewers === 'group' ? reviewRounds.group : reviewRounds.ravi;
-  const who =
-    round.length === 1 ? round[0] : `${round.slice(0, -1).join(', ')}, and ${round.at(-1)}`;
-  const notes = typeof state.comments === 'number' && state.comments > 0 ? state.comments : 3;
+  // Ravi's comments, plus Naomi's from her own phone: everyone who commented, not a turn order.
+  const people = state.naomi === true ? ['Ravi', 'Naomi'] : ['Ravi'];
+  const whose = people.length > 1 ? `${people.join(' and ')}’s` : `${people[0]}’s`;
+  const ravis = typeof state.comments === 'number' && state.comments > 0 ? state.comments : 2;
+  const notes = ravis + (state.naomi === true ? 2 : 0);
+  const newOfficial = typeof state.newOfficial === 'number' ? state.newOfficial : 0;
   return (
     <HomeShell
       attention={
-        <>
-          <ProtoLink link='changes.passage'>
+        // Once a newer take is official, the card sends Mark 14 back to Ravi.
+        newOfficial > 0 ? (
+          <ProtoLink link='passage-resend.send'>
             <AttentionCard
-              actionLabel='Make changes'
-              eyebrow='Changes requested'
-              faces={round.map(name => initials[name] ?? name[0]!)}
-              title={`${who} left ${notes} ${notes === 1 ? 'note' : 'notes'} on your ${chapter.name}`}
+              eyebrow={`Take ${newOfficial} is official`}
+              icon={<ChatsCircleIcon weight='fill' />}
+              stage='peer_check'
+              title={`Send ${chapter.name} back to Ravi`}
             />
           </ProtoLink>
-          <ProtoLink link='changes.hear'>
-            <IconButton
-              className='self-start px-5'
-              size='xl'
-              variant='tactile'
-              label='Hear the comments'
-              text='Hear the comments'
-            >
-              <EarIcon />
-            </IconButton>
+        ) : (
+          // The card opens take mode, where the comments are and Re-record waits, so hearing them
+          // and making changes are one action.
+          <ProtoLink link='changes.make'>
+            <AttentionCard
+              eyebrow='Changes requested'
+              faces={people}
+              icon={<ChatsCircleIcon weight='fill' />}
+              stage='peer_check'
+              title={`Hear ${whose} ${notes} ${notes === 1 ? 'comment' : 'comments'} on ${chapter.name}`}
+            />
           </ProtoLink>
-        </>
+        )
       }
       person={joseph}
     />

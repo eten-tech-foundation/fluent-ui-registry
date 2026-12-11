@@ -33,7 +33,13 @@ export function StageRingDemo() {
   return (
     <div className='flex flex-col items-center gap-6'>
       <div className='flex items-center gap-4'>
-        <StageRing className='size-16' fills={ringFills(unit)} label={label} size='md' />
+        <StageRing
+          className='size-16'
+          fills={ringFills(unit)}
+          kind='stage'
+          label={label}
+          size='md'
+        />
         <span aria-live='polite' className='w-56 text-body'>
           {label}
         </span>
@@ -62,7 +68,7 @@ export function StageRingStages() {
     <ul className='grid w-full max-w-2xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3'>
       {passages.map(({ label, unit }) => (
         <li key={label} className='flex items-center gap-3'>
-          <StageRing fills={ringFills(unit)} label={label} size='md' />
+          <StageRing fills={ringFills(unit)} kind='stage' label={label} size='md' />
           <span className='text-body-sm'>{label}</span>
         </li>
       ))}
@@ -99,6 +105,7 @@ export function StageRingBooks() {
             <StageRing
               className='text-tone-ink'
               fills={book.fills}
+              kind='stage'
               label={`${book.name}, ${percent}% done`}
             />
             {book.name}

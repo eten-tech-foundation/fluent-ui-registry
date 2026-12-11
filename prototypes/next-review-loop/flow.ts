@@ -7,28 +7,25 @@ export const nextReviewLoopFlow = defineFlow({
   id: 'next-review-loop',
   title: 'Draft, Peer Check, and changes requested',
   description:
-    'Fluent Mobile, Next UI. Joseph records Mark 14 and sends it to Peer Check. Ravi reviews the official take in Range Review and sends it back with comments, and Joseph makes changes. Each row is one person’s phone, and Home is drawn once per person and stage, so arrows between rows show who has the chapter next.',
+    'Fluent Mobile, Next UI. Joseph records Mark 14 and sends it to Peer Check. Ravi reviews the official take in take mode, commenting by voice or in writing, and sends it back. Joseph hears the comments in take mode and re-records. Each row is one person’s phone, and Home is drawn once per person and stage, so arrows between rows show who has the chapter next.',
   device: 'phone',
   initialScreen: 'home',
   state: {
     online: true,
     recorded: true,
-    reviewers: 'ravi',
+    graceTakes: true,
+    naomi: false,
     send: 'none',
     comments: 0,
+    newOfficial: 0,
+    passageComments: true,
   },
   knobs: [
     { key: 'online', label: 'Online', kind: 'toggle' },
     { key: 'recorded', label: 'Every passage in Mark 14 recorded', kind: 'toggle' },
-    {
-      key: 'reviewers',
-      label: 'Reviewers',
-      kind: 'select',
-      options: [
-        { value: 'ravi', label: 'Ravi alone, on his phone' },
-        { value: 'group', label: 'Ravi, Naomi, and Grace on one phone' },
-      ],
-    },
+    { key: 'graceTakes', label: 'Grace recorded on this phone too', kind: 'toggle' },
+    { key: 'naomi', label: 'Naomi commented from her phone', kind: 'toggle' },
+    { key: 'passageComments', label: 'Ravi commented on this passage', kind: 'toggle' },
   ],
   statusBar: { onlineKey: 'online' },
   screens: {
@@ -64,6 +61,40 @@ export const nextReviewLoopFlow = defineFlow({
       figma: figma('2555-743'),
       statusBarMode: 'canvas',
     },
+    'passage-record': {
+      title: 'Mark 14:17–21 · Record mode',
+      description:
+        'The player in Record mode, where the takes live: Joseph’s on the fan, the next take’s slot, then one tile for each other account that recorded on this phone, their selected take with their face, listen only. The Record key always adds to his own.',
+      route: '(app)/(stack)/passage',
+      statusBarMode: 'canvas',
+    },
+    'passage-changes': {
+      title: 'Mark 14:17–21 · Changes requested',
+      description:
+        'The passage page once Ravi sends Mark 14 back. Record gives way to an amber Comments button, like Ravi’s Review, which opens take mode, where Re-record sits beside each comment.',
+      route: '(app)/(stack)/passage',
+      statusBarMode: 'canvas',
+    },
+    'passage-resend': {
+      title: 'Mark 14:17–21 · Ready to send back',
+      description:
+        'Joseph re-recorded and made take 3 official, so the hero’s banner turns from the comments to sending Mark 14 back to Ravi.',
+      route: '(app)/(stack)/passage',
+      statusBarMode: 'canvas',
+    },
+    'send-back': {
+      title: 'Send Mark 14 back to Ravi?',
+      description: 'Ravi gets take 3 for this passage. Ravi’s comments stay with take 2.',
+      presentation: 'dialog',
+      over: 'passage-resend',
+    },
+    'send-passage': {
+      title: 'Send to Peer Check?',
+      description: 'This sends all of Mark 14 to Peer Check, not just this passage.',
+      presentation: 'dialog',
+      over: 'passage',
+      figma: figma('2648-616'),
+    },
     'title-sheet': {
       title: 'One of you will betray me',
       presentation: 'sheet',
@@ -71,20 +102,34 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'home-peer': {
       title: 'Home · Ravi',
-      description: 'Ravi’s work, once Mark 14 is in his Peer Check.',
+      description:
+        'Ravi’s work, once Mark 14 is in his Peer Check: a card saying it arrived, its passages under Checking and observing, and the Mark book.',
       route: '(app)/(stack)/index',
     },
-    'range-review': {
-      title: 'Range Review',
+    'book-peer': {
+      title: 'Mark · Ravi',
       description:
-        'Ravi plays the official take, picks a range, and records a comment on it. In a group, the phone passes round.',
-      figma: figma('2765-4492'),
+        'The book page on Ravi’s phone: Joseph’s Mark 14, in his peer check, with no Send.',
+      route: '(app)/(stack)/chapters',
+    },
+    'passage-peer': {
+      title: 'Mark 14:17–21 · Ravi',
+      description:
+        'The passage page on Ravi’s phone. Review takes Record’s place and opens take mode on Joseph’s official take. The player only listens.',
+      route: '(app)/(stack)/passage',
+      statusBarMode: 'canvas',
+    },
+    review: {
+      title: 'Take mode · Ravi reviews',
+      description:
+        'Ravi picks a range on Joseph’s official take and records or writes a comment on it. In a group, one person comments for everyone.',
+      figma: figma('3576-3982'),
     },
     'finish-review': {
       title: 'Finish the peer check',
       description: 'Send Mark 14 back to Joseph with your comments, or on to Community Review.',
       presentation: 'sheet',
-      over: 'range-review',
+      over: 'review',
     },
     'community-review': {
       title: 'Community Review',
@@ -96,27 +141,58 @@ export const nextReviewLoopFlow = defineFlow({
       description: 'Joseph’s Home once Ravi sends Mark 14 back.',
       route: '(app)/(stack)/index',
     },
-    'hear-comments': {
-      title: 'Hear the comments',
-      description: 'Joseph’s turn in the review: every comment on his take, in order.',
-      stub: true,
+    takes: {
+      title: 'Take mode · Joseph hears the comments',
+      description:
+        'Once Mark 14 comes back: Joseph’s official take with every comment on it, starting on the first. Re-record opens the player in Record mode.',
+      figma: figma('3576-3982'),
     },
   },
   flows: [
     {
       id: 'draft',
       title: 'Joseph records the last passage and sends Mark 14',
-      steps: ['home', 'passage', 'title-sheet', 'book', 'send-book'],
+      steps: ['home', 'passage', 'send-passage'],
+    },
+    {
+      id: 'record',
+      title: 'Record opens the player in Record mode, with everyone’s takes',
+      steps: ['home', 'passage', 'passage-record'],
+    },
+    {
+      id: 'draft-book',
+      title: 'Or later, from the Mark book',
+      steps: ['home', 'book', 'send-book'],
     },
     {
       id: 'review',
-      title: 'Ravi peer checks it in Range Review',
-      steps: ['home-peer', 'range-review', 'finish-review', 'community-review'],
+      title: 'Ravi peer checks it in take mode',
+      steps: ['home-peer', 'review', 'finish-review', 'community-review'],
+    },
+    {
+      id: 'review-checking',
+      title: 'Or from a passage under Checking and observing',
+      steps: ['home-peer', 'passage-peer', 'review'],
+    },
+    {
+      id: 'review-book',
+      title: 'Or from the Mark book',
+      steps: ['home-peer', 'book-peer', 'passage-peer', 'review'],
     },
     {
       id: 'changes',
       title: 'Joseph makes the changes',
-      steps: ['home-changes', 'hear-comments', 'passage'],
+      steps: ['home-changes', 'takes', 'passage-record'],
+    },
+    {
+      id: 'resend',
+      title: 'Then he makes a new take official and sends Mark 14 back',
+      steps: ['passage-resend', 'send-back', 'home-peer'],
+    },
+    {
+      id: 'changes-passage',
+      title: 'Or from the passage page',
+      steps: ['passage-changes', 'takes'],
     },
   ],
   links: [
@@ -138,10 +214,25 @@ export const nextReviewLoopFlow = defineFlow({
     },
     { id: 'book.passage', from: 'book', to: 'passage', kind: 'navigate' },
     { id: 'passage.title', from: 'passage', to: 'title-sheet', kind: 'overlay' },
+    {
+      id: 'passage.send',
+      from: 'passage',
+      to: 'send-passage',
+      kind: 'conditional',
+      when: 'this take finished the chapter',
+    },
+    { id: 'passage.record', from: 'passage', to: 'passage-record', kind: 'navigate' },
     { id: 'title.book', from: 'title-sheet', to: 'book', kind: 'navigate' },
     {
       id: 'send-home.sent',
       from: 'send-home',
+      to: 'home-peer',
+      kind: 'conditional',
+      when: 'online, so Ravi gets it',
+    },
+    {
+      id: 'send-passage.sent',
+      from: 'send-passage',
       to: 'home-peer',
       kind: 'conditional',
       when: 'online, so Ravi gets it',
@@ -153,41 +244,80 @@ export const nextReviewLoopFlow = defineFlow({
       kind: 'conditional',
       when: 'online, so Ravi gets it',
     },
-    { id: 'peer.review', from: 'home-peer', to: 'range-review', kind: 'navigate' },
-    { id: 'review.finish', from: 'range-review', to: 'finish-review', kind: 'overlay' },
+    { id: 'peer.review', from: 'home-peer', to: 'review', kind: 'navigate' },
+    { id: 'peer.passage', from: 'home-peer', to: 'passage-peer', kind: 'navigate' },
+    { id: 'peer.book', from: 'home-peer', to: 'book-peer', kind: 'navigate' },
+    { id: 'book-peer.passage', from: 'book-peer', to: 'passage-peer', kind: 'navigate' },
+    { id: 'passage-peer.review', from: 'passage-peer', to: 'review', kind: 'navigate' },
+    { id: 'review.finish', from: 'review', to: 'finish-review', kind: 'overlay' },
     { id: 'finish.back', from: 'finish-review', to: 'home-changes', kind: 'navigate' },
     { id: 'finish.on', from: 'finish-review', to: 'community-review', kind: 'navigate' },
-    { id: 'changes.passage', from: 'home-changes', to: 'passage', kind: 'navigate' },
-    { id: 'changes.hear', from: 'home-changes', to: 'hear-comments', kind: 'navigate' },
-    { id: 'hear.passage', from: 'hear-comments', to: 'passage', kind: 'navigate' },
+    { id: 'changes.make', from: 'home-changes', to: 'takes', kind: 'navigate' },
+    { id: 'takes.rerecord', from: 'takes', to: 'passage-record', kind: 'navigate' },
+    { id: 'passage-changes.comments', from: 'passage-changes', to: 'takes', kind: 'navigate' },
     {
-      id: 'title-sheet~send-book',
-      from: 'title-sheet',
-      to: 'send-book',
-      kind: 'related',
-      label:
-        'Today’s Next build sends from a row in this sheet, until Home and the book page have Send',
+      id: 'passage-resend.send',
+      from: 'passage-resend',
+      to: 'send-back',
+      kind: 'conditional',
+      when: 'a take newer than the one Ravi heard is official',
     },
     {
-      id: 'passage~range-review',
+      id: 'send-back.sent',
+      from: 'send-back',
+      to: 'home-peer',
+      kind: 'conditional',
+      when: 'online, so Ravi gets it',
+    },
+    {
+      id: 'record~passage-resend',
+      from: 'passage-record',
+      to: 'passage-resend',
+      kind: 'related',
+      label: 'After changes: make the new take official, close the player',
+    },
+    {
+      id: 'book~passage-changes',
+      from: 'book',
+      to: 'passage-changes',
+      kind: 'related',
+      label: 'The same passage once Mark 14 comes back',
+    },
+    {
+      id: 'passage~review',
       from: 'passage',
-      to: 'range-review',
+      to: 'review',
       kind: 'related',
-      label: 'Review plays the official take Joseph picked on the fan',
+      label: 'Review comments on the official take Joseph picked on the fan',
     },
     {
-      id: 'range-review~hear-comments',
-      from: 'range-review',
-      to: 'hear-comments',
+      id: 'review~takes',
+      from: 'review',
+      to: 'takes',
       kind: 'related',
-      label: 'One review round: the translator hears every comment last',
+      label: 'The same take mode on two phones: comments sync like takes',
     },
   ],
   notes: [
     {
+      on: 'passage-record',
+      kind: 'decision',
+      text: 'After changes, a take recorded since the comments came back asks once: “Use take 3 instead of take 2?”, with Make official. It never turns official on its own, since the new take may be worse. Once it is, the passage, Home and the book all offer sending Mark 14 back to Ravi.',
+    },
+    {
+      on: 'send-back',
+      kind: 'question',
+      text: 'Can Joseph send it back without a new official take, to answer that the comment doesn’t need a change? Allowed here from the book page; not designed.',
+    },
+    {
+      on: 'passage-changes',
+      kind: 'decision',
+      text: 'Once Mark 14 comes back, Record becomes Comments: amber, the chat icon, in Record’s spot, as Review is on Ravi’s phone. Joseph hears the comments first and re-records from take mode, so the page needs no Record. Only on passages with comments: the rest of Mark 14 keeps Record, since the chapter is Joseph’s again (turn off “Ravi commented on this passage”). The button is for this passage (Record, Review, Comments); the banner is for the chapter (send it, send it back), so it stays empty until a newer take is official.',
+    },
+    {
       on: 'home',
       kind: 'decision',
-      text: 'Q29: a chapter is sent from Home and the book page, never the player, and only once every passage in it is recorded.',
+      text: 'Q29, revised: a chapter is sent from Home, the book page, and, the moment its last take is saved, a banner on that passage’s hero. Never from the player’s controls, and only once every passage in it is recorded.',
     },
     {
       on: 'book',
@@ -195,34 +325,59 @@ export const nextReviewLoopFlow = defineFlow({
       text: 'Q30: before Send shows, should the header say what’s left, like “5 of 6 recorded”? And does Send show only for whoever Legacy offers it to?',
     },
     {
+      on: 'passage',
+      kind: 'decision',
+      text: 'When the take that finishes Mark 14 is saved, the hero shows Peer Check’s banner: “Mark 14 is recorded · Send Mark 14 to your peers”. It names the chapter so nobody thinks only this passage goes. On canvas the banner keeps the dark tint and its marks turn solid amber; buttons there take the solid amber with dark ink.',
+    },
+    {
+      on: 'passage',
+      kind: 'decision',
+      text: 'Q29: once Mark 14 is sent, it’s Peer Check’s and there’s no undo. Record leaves the hero and the hardware panel stays in Listen; the hero says whose peer check it’s in and that Re-record comes back if they send it back. A send still waiting offline locks it too, since it goes once the phone is online.',
+    },
+    {
       on: 'send-book',
       kind: 'note',
       text: 'Offline, the send waits in the stage-advance queue (#770) and shows as “Waiting to send” on the cover and here.',
     },
     {
-      on: 'title-sheet',
-      kind: 'decision',
-      text: 'Q29: this sheet’s Send row is a bridge in today’s Next build. It goes once Home and the book page send.',
-    },
-    {
       on: 'home-peer',
-      kind: 'todo',
-      text: 'Not in Fluent Mobile: what a peer checker’s Home shows for a chapter waiting on them. The copy follows the stage (Q30).',
+      kind: 'note',
+      text: 'Checking and observing is the app’s: it lists the chapters you check, and each cover opens its passage. The card that says Mark 14 arrived is this prototype’s, and goes straight to take mode.',
     },
     {
-      on: 'range-review',
+      on: 'passage-peer',
+      kind: 'decision',
+      text: 'Review opens take mode: Joseph’s official take and the comments on it, nothing else. Other people’s takes are on the fan in Record mode, not here. Review takes Record’s place on the hero; in the app a peer checker can also record their own take, which isn’t drawn here.',
+    },
+    {
+      on: 'book-peer',
       kind: 'question',
-      text: 'Q21: one phone passed round, or each reviewer on their own? Pass and “holding the turn” read like one phone. Flip Reviewers to compare.',
+      text: 'Should the book page say whose chapter it is and that it waits on you, or is the cover enough? Home’s book counts here are still Joseph’s.',
     },
     {
-      on: 'range-review',
+      on: 'review',
+      kind: 'decision',
+      text: 'Review is one mode: anyone reviewing marks a range on the official take and records or writes a comment, credited to their account. No turns, seats, or Pass (#910, 4 Dec). Together, one person comments for the group; apart, each on their own phone.',
+    },
+    {
+      on: 'review',
+      kind: 'decision',
+      text: 'Other people’s takes live here, by owner, not in a separate sheet. Another owner’s takes are listen only: no official check, no delete, no comments. Comments go on the official take only.',
+    },
+    {
+      on: 'review',
       kind: 'question',
-      text: 'Q22: who reviews, and do they need accounts? Faces come from names, and their colors from the turn order.',
+      text: 'Q22: who can comment at each stage, from Peer Check through the three checks? Ravi can here; Joseph, the translator, only listens.',
     },
     {
-      on: 'range-review',
+      on: 'review',
       kind: 'question',
       text: 'Q34: nothing times a take’s words yet. The script here lights up at an even pace, the best case.',
+    },
+    {
+      on: 'finish-review',
+      kind: 'decision',
+      text: 'Dialog or sheet: a dialog confirms one thing already chosen (every send with one destination: Send or Cancel, as Fluent Mobile’s stage send does). A sheet offers a choice or more content (the title sheet, and this one: two destinations and Keep reviewing), so picking here is the decision and no confirm follows. If Community Review left this sheet, it would become a dialog like the others.',
     },
     {
       on: 'finish-review',
@@ -232,17 +387,27 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'home-changes',
       kind: 'note',
-      text: 'In Next this card is a dev-only sample: the API can’t send a chapter back yet. Make changes opens the passage.',
+      text: 'In Next this card is a dev-only sample: the API can’t send a chapter back yet, and Make changes opens the passage.',
     },
     {
-      on: 'hear-comments',
+      on: 'home-changes',
+      kind: 'decision',
+      text: 'The card opens take mode, where the comments are and Re-record waits, so there’s no separate Hear the comments. Each Home card is its stage’s banner (Peer Check’s amber, with the stage ring for the dot), and its sentence names the action, with a chevron in place of an action line.',
+    },
+    {
+      on: 'passage-record',
       kind: 'question',
-      text: 'Q23: do turn-based voice comments replace #451’s comment drawer and #703’s comment counts, or sit beside them?',
+      text: 'Open: if Grace isn’t Mark 14’s assigned drafter, can her account record it at all? If not, a group records on one account and none of this shows. Switching accounts from the drawer drops you on Home and throws away a take in progress (#568); a “Who’s recording?” switcher here could keep the passage. Takes uploaded from two phones for one passage are a conflict a manager resolves, not drawn yet.',
     },
     {
-      on: 'hear-comments',
-      kind: 'todo',
-      text: 'Design the translator’s turn: hearing every comment on the take, then re-recording.',
+      on: 'passage-record',
+      kind: 'decision',
+      text: 'Other people’s takes are a shared-phone case (#279, #910): a team records on one phone, each on their own account, then agrees on one take. This fan shows yours, the next take’s slot, then one tile per other account on this phone, the take they selected, with their face. Theirs play but never delete, and Make official shows only on your own; the official take is blue whoever recorded it. Takes from other phones never arrive here. Take mode is only the official take and its comments.',
+    },
+    {
+      on: 'takes',
+      kind: 'question',
+      text: 'Can the translator answer a comment, or mark it handled? Not designed. Joseph hears them and re-records.',
     },
   ],
 });
