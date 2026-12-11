@@ -24,6 +24,7 @@ import {
 import type { Direction, Prototype } from './define';
 import { BottomSheet } from './mobile/bottom-sheet';
 import { MobileDialog } from './mobile/dialog';
+import { type OverlayHeading, OverlayHeadingContext } from './overlay-heading';
 import { useProto } from './provider';
 import { StubScreen } from './stub-screen';
 
@@ -48,8 +49,14 @@ function Presentation({
   children: React.ReactNode;
 }) {
   const { flow, back, embed } = useProto();
-  const screen = flow.screens[id];
-  if (!screen) return null;
+  const [heading, setHeading] = React.useState<OverlayHeading>({});
+  const flowScreen = flow.screens[id];
+  if (!flowScreen) return null;
+  const screen = {
+    ...flowScreen,
+    title: heading.title ?? flowScreen.title,
+    description: heading.description ?? flowScreen.description,
+  };
 
   const onOpenChange = (open: boolean) => {
     if (!open) back();
@@ -114,10 +121,10 @@ function Presentation({
   }
 
   return (
-    <>
+    <OverlayHeadingContext.Provider value={setHeading}>
       {modal ? null : <div className={overlayStyles} data-slot='proto-backdrop' />}
       {overlay}
-    </>
+    </OverlayHeadingContext.Provider>
   );
 }
 
