@@ -2,7 +2,7 @@
 
 import { UserPlusIcon } from '@phosphor-icons/react';
 
-import { fillsTotal, stageOf } from '@/registry/web/lib/workflow';
+import { fillsTotal } from '@/registry/web/lib/workflow';
 import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
 import { Badge } from '@/registry/web/ui/badge';
 import { Button } from '@/registry/web/ui/button';
@@ -25,6 +25,7 @@ import {
   type Passage,
   passageFills,
   passageLine,
+  passageRing,
   passageRange,
   peerCheckerLocked,
   recordedVerses,
@@ -72,11 +73,10 @@ function Cover({
   return (
     <PassageCover
       asChild
-      badge={<StageRing fills={fills} label={line} />}
+      badge={<StageRing label={line} {...passageRing(chapter, passage)} />}
       eyebrow={chapterName(chapter)}
       groupSeed={chapter.book}
       heading={verseRange(passage)}
-      meta={line}
       progress={fillsTotal(fills)}
       seed={`${chapter.id}-${passage.start}`}
       title={passage.title ?? `${chapter.book} ${passageRange(chapter, passage)}`}
@@ -165,9 +165,7 @@ function ChapterTable({
                 <PersonCell initials={chapter.peerChecker} />
               </td>
               <td className='px-3 py-3'>
-                <StageLabel stage={stageOf(chapter.status)}>
-                  {statusLabels[chapter.status]}
-                </StageLabel>
+                <StageLabel stage={chapter.status}>{statusLabels[chapter.status]}</StageLabel>
               </td>
               <td className='px-3 py-3'>
                 <div className='flex w-28 flex-col gap-1.5'>

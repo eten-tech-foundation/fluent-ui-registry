@@ -3,11 +3,11 @@ title: Key
 description: A hardware key, raised at rest and sunk while pressed or latched.
 ---
 
-import { KeyDemo } from './key.demo';
+import { KeyDemo, KeySmall } from './key.demo';
 
-<Callout type='info' title='Mobile only'>
-  Built for Fluent Mobile's screens, ported from its component gallery (Controls › Key). Fluent's web
-  app doesn't use it.
+<Callout type='info' title='Shared with Fluent Mobile'>
+  One key for both apps. `lg` (96px tall) is Fluent Mobile's key in the hardware panel; `sm` (56×48)
+  is web's, for the recording deck on stage pages. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -27,9 +27,10 @@ Keys are the player's transport: Play, Previous and Next in Listen, and Record, 
 Record. A key is 96px tall and stretches to fill its slot in a `KeyDeck`, the dark strip keys sit in
 with a 2px gap between them.
 
-A pressed key drops 4px onto its sunken face and its lip narrows. `active` holds it there, for Play
-while it plays or Record while it records. When the label already says what pressing does next, like
-Play turning into Pause, set `announceLatched={false}` so the key isn't also read out as pressed.
+A pressed key drops onto its sunken face and its lip narrows, 4px at `lg` and 2px at `sm`.
+`active` holds it there, for Play while it plays or Record while it records. When the label already
+says what pressing does next, like Play turning into Pause, set `announceLatched={false}` so the key
+isn't also read out as pressed.
 
 ## Installation
 
@@ -53,6 +54,26 @@ import { Key, KeyDeck } from '@/components/fluent/key';
 </KeyDeck>
 ```
 
+## Examples
+
+### Small keys
+
+`size='sm'` is a 48px key with a 20px icon and a 6px lip, at least 56px wide, for a recording deck
+on a web page.
+
+<ComponentPreview>
+<Preview>
+  <KeySmall />
+</Preview>
+<Code>
+
+```tsx file=./key.demo.tsx#region=KeySmall
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
@@ -66,6 +87,12 @@ import { Key, KeyDeck } from '@/components/fluent/key';
       description: 'Set false when the label already names the next action.',
     },
     { name: 'lip', type: 'boolean', default: 'true', description: 'The highlight lip along the bottom edge.' },
+    {
+      name: 'size',
+      type: "'lg' | 'sm'",
+      default: "'lg'",
+      description: '96px tall for the mobile hardware panel, or 48px for a web recording deck.',
+    },
     { name: 'disabled', type: 'boolean', default: 'false' },
   ]}
 />

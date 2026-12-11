@@ -1,12 +1,25 @@
 'use client';
 
-import { BooksIcon, FolderSimpleIcon, UsersIcon } from '@phosphor-icons/react';
+import {
+  BellIcon,
+  BooksIcon,
+  BuildingsIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  ChartBarIcon,
+  FolderSimpleIcon,
+  GearIcon,
+  SignOutIcon,
+  TrayIcon,
+} from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import { Avatar, AvatarFallback, AvatarStack } from '@/registry/web/ui/avatar';
+import { Badge } from '@/registry/web/ui/badge';
+import { Button } from '@/registry/web/ui/button';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -20,11 +33,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/registry/web/ui/dropdown-menu';
+import { IconButton } from '@/registry/web/ui/icon-button';
 import {
   Sidebar,
   SidebarContent,
@@ -34,15 +46,28 @@ import {
   SidebarNavItem,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
+import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 import { toast } from '@/registry/web/ui/toaster';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/web/ui/tooltip';
 
-import { me, project, roles } from './data';
+import { memberName, milestoneOf, project, roles, signedIn, withNotes } from './data';
+import { stagePageOf, stagePages, stagePeople } from './parts/stage-data';
+import { useProject } from './parts/use-project';
 
-const inProject = new Set(['project', 'translation', 'view']);
+const inProject = new Set(['project', 'milestone', 'chapter']);
 
+const notBuilt = (what: string) => (event: React.MouseEvent) => {
+  event.preventDefault();
+  toast(`${what} isn’t in this prototype`);
+};
+
+/** The account menu: the team first, then Settings, the Display setting, and Log out. */
 function AccountMenu() {
-  const { state, setState } = useProto();
-  const role = state.role === 'translator' ? roles.translator : roles.manager;
+  const { role, display, setState, base, state } = useProject();
+  // On a stage page, whoever's turn it is is signed in.
+  const stagePerson = base === 'chapter' ? stagePages[stagePageOf(state.page)].person : undefined;
+  const me = stagePerson ?? signedIn[role];
+  const roleLine = stagePerson ? stagePeople[stagePerson]?.role : roles[role];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -52,44 +77,58 @@ function AccountMenu() {
           type='button'
         >
           <Avatar size='sm'>
-            <AvatarFallback>{me.initials}</AvatarFallback>
+            <AvatarFallback>{me}</AvatarFallback>
           </Avatar>
           <span className='flex min-w-0 flex-col'>
-            <span className='truncate text-label'>{me.name}</span>
-            <span className='truncate text-body-sm text-fg-secondary'>{role}</span>
+            <span className='truncate text-label'>{stagePeople[me]?.name ?? memberName(me)}</span>
+            <span className='truncate text-body-sm text-fg-secondary'>{roleLine}</span>
           </span>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className='w-60' side='top'>
-        <DropdownMenuLabel>Scripture display</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={String(state.display)}
-          onValueChange={display => setState({ display })}
-        >
-          <DropdownMenuRadioItem value='verse'>Verse by verse</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value='pericope'>By pericope</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value='chapter'>Whole chapter</DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => toast.info('Profile isn’t in this prototype')}>
-          Profile
+      <DropdownMenuContent className='w-72' side='top'>
+        <DropdownMenuLabel>Organization</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => toast('Switching teams isn’t in this prototype')}>
+          <BuildingsIcon />
+          {project.organization}
         </DropdownMenuItem>
-        <DropdownMenuItem variant='danger'>Sign out</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => toast('Settings aren’t in this prototype')}>
+          <GearIcon />
+          Settings
+        </DropdownMenuItem>
+        <div className='flex flex-col gap-2 px-2 py-2'>
+          <div className='flex items-center justify-between gap-3'>
+            <span className='text-label'>Display</span>
+            <Tabs
+              value={display}
+              variant='segmented'
+              onValueChange={value => setState({ display: value })}
+            >
+              <TabsList aria-label='Display'>
+                <TabsTrigger value='standard'>Standard</TabsTrigger>
+                <TabsTrigger value='pericope'>Pericope</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+          <p className='text-meta text-fg-secondary'>
+            Standard groups books by chapter, Pericope by passage.
+          </p>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => toast('Logging out isn’t in this prototype')}>
+          <SignOutIcon />
+          Log out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 function Crumbs() {
-  const { base, back } = useProto();
-  if (base === 'users') {
-    return (
-      <BreadcrumbItem>
-        <BreadcrumbPage>Users</BreadcrumbPage>
-      </BreadcrumbItem>
-    );
-  }
-  const chapter = base === 'translation' ? 'Mark 1' : base === 'view' ? 'Mark 2' : null;
+  const { base, back, state } = useProto();
+  const milestone =
+    base === 'milestone' || base === 'chapter' ? milestoneOf(String(state.milestone)) : null;
+  const chapter = base === 'chapter';
   return (
     <>
       <BreadcrumbItem>
@@ -106,6 +145,8 @@ function Crumbs() {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             {chapter ? (
+              <span>{project.name}</span>
+            ) : milestone ? (
               <BreadcrumbLink
                 href='#'
                 onClick={event => {
@@ -121,11 +162,31 @@ function Crumbs() {
           </BreadcrumbItem>
         </>
       ) : null}
+      {milestone ? (
+        <>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            {chapter ? (
+              <BreadcrumbLink
+                href='#'
+                onClick={event => {
+                  event.preventDefault();
+                  back();
+                }}
+              >
+                {milestone.name}
+              </BreadcrumbLink>
+            ) : (
+              <BreadcrumbPage>{milestone.name}</BreadcrumbPage>
+            )}
+          </BreadcrumbItem>
+        </>
+      ) : null}
       {chapter ? (
         <>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{chapter}</BreadcrumbPage>
+            <BreadcrumbPage>Mark 14</BreadcrumbPage>
           </BreadcrumbItem>
         </>
       ) : null}
@@ -133,9 +194,57 @@ function Crumbs() {
   );
 }
 
+/** A chapter's top bar: who's on it, the chapters on either side, and notifications. */
+function ChapterBar() {
+  const { state } = useProto();
+  const page = stagePages[stagePageOf(state.page)];
+  const people = [page.person, ...page.people];
+  const elsewhere = () => toast('This prototype follows Mark 14 through its stages');
+  return (
+    <div className='ms-auto flex items-center gap-4'>
+      <AvatarStack max={4} overflowLabel={count => `${count} more`} size='sm'>
+        {people.map(person => (
+          <Tooltip key={person}>
+            <TooltipTrigger asChild>
+              <Avatar label={stagePeople[person]?.name ?? person}>
+                <AvatarFallback>{person}</AvatarFallback>
+              </Avatar>
+            </TooltipTrigger>
+            <TooltipContent>
+              {person === 'AR' && page.status === 'linguist_check'
+                ? 'Ana R. is editing v24'
+                : (stagePeople[person]?.name ?? person)}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </AvatarStack>
+      <div className='flex items-center gap-1 text-meta'>
+        <Button size='sm' variant='ghost' onClick={elsewhere}>
+          <CaretLeftIcon />
+          Mark 13
+        </Button>
+        <span className='text-fg-secondary tabular-nums'>14 of 16</span>
+        <Button size='sm' variant='ghost' onClick={elsewhere}>
+          Mark 15
+          <CaretRightIcon />
+        </Button>
+      </div>
+      <IconButton
+        label='Notifications'
+        variant='ghost'
+        onClick={() => toast('Notifications aren’t in this prototype')}
+      >
+        <BellIcon />
+      </IconButton>
+    </div>
+  );
+}
+
 /** fluent-web's app shell: sidebar, top bar with breadcrumbs, and the page. */
 export function WebShell({ children }: { children: React.ReactNode }) {
   const { base } = useProto();
+  const { chapters } = useProject();
+  const toReview = withNotes(chapters).length;
   return (
     <AppShell>
       <Sidebar closeLabel='Close' label='Navigation'>
@@ -151,21 +260,22 @@ export function WebShell({ children }: { children: React.ReactNode }) {
                 Projects
               </SidebarNavItem>
             </ProtoLink>
-            <ProtoLink root='users'>
-              <SidebarNavItem active={base === 'users'} href='#'>
-                <UsersIcon />
-                Users
-              </SidebarNavItem>
-            </ProtoLink>
-            <SidebarNavItem
-              href='#'
-              onClick={event => {
-                event.preventDefault();
-                toast.info('Resources isn’t in this prototype');
-              }}
-            >
+            <SidebarNavItem href='#' onClick={notBuilt('The review queue')}>
+              <TrayIcon />
+              Review queue
+              {toReview > 0 ? (
+                <Badge className='ms-auto' tone='info'>
+                  {toReview}
+                </Badge>
+              ) : null}
+            </SidebarNavItem>
+            <SidebarNavItem href='#' onClick={notBuilt('Resources')}>
               <BooksIcon />
               Resources
+            </SidebarNavItem>
+            <SidebarNavItem href='#' onClick={notBuilt('Reports')}>
+              <ChartBarIcon />
+              Reports
             </SidebarNavItem>
           </SidebarNav>
         </SidebarContent>
@@ -181,6 +291,7 @@ export function WebShell({ children }: { children: React.ReactNode }) {
               <Crumbs />
             </BreadcrumbList>
           </Breadcrumb>
+          {base === 'chapter' ? <ChapterBar /> : null}
         </AppShellHeader>
         <AppShellMain className='flex flex-col'>{children}</AppShellMain>
       </AppShellBody>

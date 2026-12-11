@@ -31,6 +31,8 @@ export function InputStates() {
   return (
     <div className='flex w-full max-w-sm flex-col gap-3'>
       <Input aria-label='Small' placeholder='Small' size='sm' />
+      <Input aria-label='Medium' placeholder='Medium' />
+      <Input aria-label='Large' placeholder='Large, for touch' size='lg' />
       <Input aria-label='Disabled' disabled placeholder='Disabled' />
       <Input aria-invalid aria-label='Invalid' defaultValue='Invalid value' />
     </div>

@@ -5,7 +5,7 @@ import { EarIcon } from '@phosphor-icons/react';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 
 import { chapter, initials, joseph, reviewRounds } from '../data';
 import { HomeShell } from '../parts';
@@ -30,13 +30,15 @@ export function HomeChangesScreen() {
             />
           </ProtoLink>
           <ProtoLink link='changes.hear'>
-            <RoundButton
+            <IconButton
               className='self-start px-5'
+              size='xl'
+              variant='tactile'
               label='Hear the comments'
               text='Hear the comments'
             >
               <EarIcon />
-            </RoundButton>
+            </IconButton>
           </ProtoLink>
         </>
       }

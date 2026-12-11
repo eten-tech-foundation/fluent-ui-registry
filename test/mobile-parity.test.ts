@@ -12,8 +12,8 @@ import {
 
 /**
  * Fluent Mobile's color roles, per mode, for the roles the web shares. Leave a mode out where the
- * web deliberately differs: hardware primary ink is darker, and accent surfaces step darker so body
- * text clears AA on them. Update this table when the mobile roles change.
+ * web deliberately differs: hardware primary ink is darker, so category chip labels clear AA. Update
+ * this table when the mobile roles change.
  */
 const mobileRoles: Record<string, Partial<Record<Mode, string>>> = {
   '--sys-bg-default': {
@@ -21,9 +21,21 @@ const mobileRoles: Record<string, Partial<Record<Mode, string>>> = {
     hardware: 'var(--bone-50)',
     accent: 'var(--blue-700)',
   },
-  '--sys-surface-default': { canvas: 'var(--bone-900)', hardware: 'var(--bone-100)' },
-  '--sys-surface-highlight': { canvas: 'var(--bone-800)', hardware: 'var(--bone-50)' },
-  '--sys-surface-sunken': { canvas: 'var(--bone-950)', hardware: 'var(--bone-200)' },
+  '--sys-surface-default': {
+    canvas: 'var(--bone-900)',
+    hardware: 'var(--bone-100)',
+    accent: 'var(--blue-600)',
+  },
+  '--sys-surface-highlight': {
+    canvas: 'var(--bone-800)',
+    hardware: 'var(--bone-50)',
+    accent: 'var(--blue-500)',
+  },
+  '--sys-surface-sunken': {
+    canvas: 'var(--bone-950)',
+    hardware: 'var(--bone-200)',
+    accent: 'var(--blue-800)',
+  },
   '--sys-surface-inverse': {
     canvas: 'var(--bone-100)',
     hardware: 'var(--bone-900)',
@@ -75,7 +87,12 @@ const mobileRoles: Record<string, Partial<Record<Mode, string>>> = {
     hardware: 'var(--bone-400)',
     accent: 'var(--blue-400)',
   },
-  '--sys-accent-comment': { canvas: '#ffc21a', hardware: '#ffc21a', accent: '#ffc21a' },
+  // The comment color is cat amber on both apps; mobile still draws yellow 400.
+  '--sys-accent-comment': {
+    canvas: 'var(--cat-amber)',
+    hardware: 'var(--cat-amber)',
+    accent: 'var(--cat-amber)',
+  },
 };
 
 /** Mobile's record reds. The web mixes them from the red hue, so they only need to land close. */
@@ -114,6 +131,14 @@ const mobileRoleNames = [
 /** Roles the web adds because desktop screens need them and mobile has no equivalent. */
 const webOnlyRoleNames = ['border/subtle', 'surface/raised'];
 
+/** Roles shared by both apps that mobile hasn't picked up yet. */
+const sharedRoleNames = [
+  'progress/draft',
+  'progress/review',
+  'progress/check',
+  'progress/complete',
+];
+
 const delta = differenceCiede2000();
 
 describe('Fluent Mobile parity', () => {
@@ -127,7 +152,9 @@ describe('Fluent Mobile parity', () => {
 
   it('declares no system role beyond mobile roles and the listed web roles', () => {
     const roles = new Set(
-      [...mobileRoleNames, ...webOnlyRoleNames].map(name => `--sys-${name.replace('/', '-')}`)
+      [...mobileRoleNames, ...webOnlyRoleNames, ...sharedRoleNames].map(
+        name => `--sys-${name.replace('/', '-')}`
+      )
     );
     const scales = /^--sys-(cat|stage|elevation)-/;
     const extra = [...new Set(blocks('system.css').flatMap(block => [...block.decls.keys()]))]
@@ -136,13 +163,15 @@ describe('Fluent Mobile parity', () => {
     expect(extra).toEqual([]);
   });
 
-  it('binds no color utility beyond mobile roles, web roles, tones, and stages', () => {
+  it('binds no color utility beyond mobile roles, web roles, tones, stages, and phases', () => {
     const roles = new Set(
-      [...mobileRoleNames, ...webOnlyRoleNames].map(name => `--color-${name.replace('/', '-')}`)
+      [...mobileRoleNames, ...webOnlyRoleNames, ...sharedRoleNames].map(
+        name => `--color-${name.replace('/', '-')}`
+      )
     );
     const extra = themeKeys('bindings.css')
       .filter(key => key.startsWith('--color-'))
-      .filter(key => !roles.has(key) && !/^--color-(tone|stage)\b/.test(key));
+      .filter(key => !roles.has(key) && !/^--color-(tone|stage|phase)\b/.test(key));
     expect(extra).toEqual([]);
   });
 

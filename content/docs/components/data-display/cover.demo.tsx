@@ -1,4 +1,11 @@
-import { fillsTotal, ringFills, ringFillsOf, type WorkUnit } from '@/registry/web/lib/workflow';
+import {
+  countFills,
+  fillsTotal,
+  MAX_SEGMENTS,
+  ringFills,
+  ringFillsOf,
+  type WorkUnit,
+} from '@/registry/web/lib/workflow';
 import { BookCover, PassageCover } from '@/registry/web/ui/cover';
 import { StageRing } from '@/registry/web/ui/stage-ring';
 
@@ -17,7 +24,7 @@ const passages: {
     verses: '12–21',
     title: 'Preparing the Passover',
     status: 'Complete',
-    unit: { status: 'complete' },
+    unit: { status: 'complete', totalVerses: 10 },
   },
   {
     id: 'mrk-14-22',
@@ -25,7 +32,7 @@ const passages: {
     verses: '22–26',
     title: 'The Last Supper',
     status: 'Community review',
-    unit: { status: 'community_review' },
+    unit: { status: 'community_review', totalVerses: 5 },
   },
   {
     id: 'mrk-14-27',
@@ -37,6 +44,12 @@ const passages: {
   },
 ];
 
+/** One segment per verse drafted, or one arc past 12 verses. */
+function verseRing({ status, versesDone = 0 }: WorkUnit, total: number) {
+  const done = status === 'not_started' ? 0 : status === 'draft' ? versesDone : total;
+  return total > MAX_SEGMENTS ? { value: done / total } : { fills: countFills(done, total) };
+}
+
 export function CoverDemo() {
   return (
     <div className='grid w-full max-w-2xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3'>
@@ -46,11 +59,15 @@ export function CoverDemo() {
           <PassageCover
             key={passage.id}
             asChild
-            badge={<StageRing fills={fills} label={passage.status} />}
+            badge={
+              <StageRing
+                label={passage.status}
+                {...verseRing(passage.unit, passage.unit.totalVerses ?? 0)}
+              />
+            }
             eyebrow={passage.chapter}
             groupSeed='Mark 14'
             heading={passage.verses}
-            meta={passage.status}
             progress={fillsTotal(fills)}
             seed={passage.id}
             title={passage.title}
@@ -98,10 +115,11 @@ export function CoverBooks() {
     <div className='grid w-full max-w-2xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3'>
       {books.map(book => {
         const fills = ringFillsOf(book.units);
+        const complete = book.units.filter(unit => unit.status === 'complete').length;
         return (
           <div key={book.name} className='flex flex-col gap-1'>
             <BookCover
-              badge={<StageRing fills={fills} label={book.detail} />}
+              badge={<StageRing label={book.detail} value={complete / book.units.length} />}
               eyebrow='Book'
               heading={book.name}
               progress={fillsTotal(fills)}

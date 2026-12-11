@@ -75,3 +75,21 @@ export function VerseFollowDemo() {
   );
 }
 // #endregion VerseFollowDemo
+
+// #region VerseEditedDemo
+export function VerseEditedDemo() {
+  return (
+    <div className='rounded-card bg-bg-default p-6 text-fg-primary' data-mode='accent'>
+      <VerseText className='max-w-md' lang='es'>
+        <Verse number={23}>
+          Luego tomó la copa, <VerseMark edited>dio gracias</VerseMark> y se la dio, y{' '}
+          <VerseMark edited recording>
+            todos bebieron
+          </VerseMark>{' '}
+          de ella.
+        </Verse>
+      </VerseText>
+    </div>
+  );
+}
+// #endregion VerseEditedDemo

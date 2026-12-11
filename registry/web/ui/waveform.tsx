@@ -235,7 +235,7 @@ export interface WaveformRegionProps extends Omit<
   selected?: boolean;
   /** A handled comment: dashed and unfilled. */
   resolved?: boolean;
-  /** A comment being recorded over this stretch: outlined in the comment yellow. */
+  /** A comment being recorded over this stretch: outlined in the comment amber. */
   recording?: boolean;
   /**
    * The row its bracket sits in above the bars, counting up from 0. Give overlapping regions

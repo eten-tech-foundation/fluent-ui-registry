@@ -10,7 +10,7 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { PassageCover } from '@/registry/web/ui/cover';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 
 import { chapter, type Passage, passages, project, versesOf } from '../data';
 import { SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
@@ -72,7 +72,13 @@ export function BookScreen() {
           </div>
           {canSend ? (
             <ProtoLink link='book.send'>
-              <RoundButton className='px-5' label='Send to Peer Check' text='Send' />
+              <IconButton
+                className='px-5'
+                label='Send to Peer Check'
+                size='xl'
+                text='Send'
+                variant='tactile'
+              />
             </ProtoLink>
           ) : null}
         </div>

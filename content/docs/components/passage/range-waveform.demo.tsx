@@ -3,6 +3,7 @@
 import { CircleIcon, EjectIcon, PauseIcon, PlayIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { AvatarTurnOrder } from '@/registry/web/ui/avatar';
 import { Key, KeyDeck } from '@/registry/web/ui/key';
 import {
   BARS_PER_SECOND,
@@ -11,10 +12,9 @@ import {
   RangeWaveform,
   type ReviewRange,
 } from '@/registry/web/ui/range-waveform';
-import { ReviewerTurnOrder } from '@/registry/web/ui/reviewer-avatar';
 import { formatTime } from '@/registry/web/ui/waveform';
 
-import { reviewers, speech, useTicker } from './sample';
+import { reviewers, speech, useTicker } from '../mobile-sample';
 
 const DURATION = 52;
 const levels = speech(DURATION * BARS_PER_SECOND);
@@ -46,7 +46,7 @@ export function RangeWaveformDemo() {
   };
 
   return (
-    <ReviewerTurnOrder.Provider value={reviewers}>
+    <AvatarTurnOrder.Provider value={reviewers}>
       <div className='flex w-full max-w-[412px] flex-col'>
         <div className='flex flex-col gap-2 rounded-t-card bg-bg-default pt-4' data-mode='accent'>
           <RangeWaveform
@@ -110,7 +110,7 @@ export function RangeWaveformDemo() {
           </Key>
         </KeyDeck>
       </div>
-    </ReviewerTurnOrder.Provider>
+    </AvatarTurnOrder.Provider>
   );
 }
 // #endregion RangeWaveformDemo

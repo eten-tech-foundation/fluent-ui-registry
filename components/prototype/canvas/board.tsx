@@ -40,7 +40,8 @@ interface BoardProps {
   /** False while the board is hidden behind prototype mode. */
   active: boolean;
   onSelect: (id: string | null) => void;
-  onOpen: (id: string) => void;
+  /** Opens a screen in the prototype, with a variant's state when it's one. */
+  onOpen: (id: string, pin?: FlowState) => void;
   onZoomChange: (zoom: number) => void;
 }
 
@@ -153,7 +154,7 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
       const right = left + width / k + marginX;
       const bottom = top + height / k + marginY;
       setMounted(previous => {
-        const visible = Object.values(layout.frames).filter(
+        const visible = [...Object.values(layout.frames), ...layout.variants].filter(
           box =>
             !previous.has(box.id) &&
             box.x < right &&
@@ -411,7 +412,7 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
     );
   }, []);
 
-  const frames = Object.values(layout.frames);
+  const frames = [...Object.values(layout.frames), ...layout.variants];
 
   return (
     <motion.div
@@ -471,6 +472,11 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
           >
             {row.id === unsortedRow ? (
               <span className='text-title text-fg-secondary'>Not in a flow yet</span>
+            ) : row.variantsOf ? (
+              <>
+                <span className='text-overline text-fg-secondary'>Variants</span>
+                <span className='text-title text-fg-primary'>{row.title}</span>
+              </>
             ) : (
               <>
                 <span className='text-overline text-fg-secondary'>Flow</span>

@@ -3,7 +3,11 @@ title: Dropdown menu
 description: A menu of actions or options, opened from a button.
 ---
 
-import { DropdownMenuDemo, DropdownMenuOptions } from './dropdown-menu.demo';
+import {
+  DropdownMenuDemo,
+  DropdownMenuDescriptions,
+  DropdownMenuOptions,
+} from './dropdown-menu.demo';
 
 <ComponentPreview>
 <Preview>
@@ -67,9 +71,29 @@ Use checkbox items for view toggles and a radio group for one-of choices such as
 </Code>
 </ComponentPreview>
 
+### Descriptions
+
+Give an item a `description` when each choice needs a reason, like the formats in Export. It sits
+on a second line in the secondary text color, lined up with the label when the item leads with an
+icon. Screen readers hear the label as the item's name and the description after it.
+
+<ComponentPreview>
+<Preview>
+  <DropdownMenuDescriptions />
+</Preview>
+<Code>
+
+```tsx file=./dropdown-menu.demo.tsx#region=DropdownMenuDescriptions
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
-`DropdownMenuItem` takes `variant='danger'` for destructive actions. Every other part passes its
+`DropdownMenuItem` takes `variant='danger'` for destructive actions and `description` for a second
+line. Every other part passes its
 props to the matching [Radix Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu)
 part.
 
@@ -80,6 +104,11 @@ part.
       type: "'default' | 'danger'",
       default: "'default'",
       description: 'On DropdownMenuItem. Danger colors the item red.',
+    },
+    {
+      name: 'description',
+      type: 'ReactNode',
+      description: 'On DropdownMenuItem. A second line under the label, in the secondary color.',
     },
     {
       name: 'align',

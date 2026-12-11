@@ -9,16 +9,16 @@ complete. Passages and pericopes are ways of showing a chapter; the status belon
 
 ## Statuses
 
-| Status              | Stage            | Who works on it                               | What moves it on                               |
-| ------------------- | ---------------- | --------------------------------------------- | ---------------------------------------------- |
-| `not_started`       | Not started      | Nobody yet                                    | A manager assigns a drafter and a peer checker |
-| `draft`             | Drafting         | The assigned drafter                          | The drafter sends it once every verse is done  |
-| `peer_check`        | Peer check       | The assigned peer checker, another translator | The peer checker sends it on                   |
-| `community_review`  | Community review | Anyone on the project except observers        | Sent on once the community has heard it        |
-| `linguist_check`    | Advanced checks  | Anyone on the project except observers        | Sent to the theological check                  |
-| `theological_check` | Advanced checks  | Anyone on the project except observers        | Sent to the consultant                         |
-| `consultant_check`  | Advanced checks  | The consultant, with anyone on the project    | Marked complete                                |
-| `complete`          | Complete         | Nobody; it is read-only                       | Nothing. It is done                            |
+| Status              | Stage             | Who works on it                               | What moves it on                               |
+| ------------------- | ----------------- | --------------------------------------------- | ---------------------------------------------- |
+| `not_started`       | Not started       | Nobody yet                                    | A manager assigns a drafter and a peer checker |
+| `draft`             | Drafting          | The assigned drafter                          | The drafter sends it once every verse is done  |
+| `peer_check`        | Peer check        | The assigned peer checker, another translator | The peer checker sends it on                   |
+| `community_review`  | Community review  | Anyone on the project except observers        | Sent on once the community has heard it        |
+| `linguist_check`    | Linguist check    | Anyone on the project except observers        | Sent to the theological check                  |
+| `theological_check` | Theological check | Anyone on the project except observers        | Sent to the consultant                         |
+| `consultant_check`  | Consultant check  | The consultant, with anyone on the project    | Marked complete                                |
+| `complete`          | Complete          | Nobody; it is read-only                       | Nothing. It is done                            |
 
 Only drafting and peer check belong to one person. From community review on, several people can
 work on a chapter at once, so screens should say who else is in it.
@@ -26,31 +26,80 @@ work on a chapter at once, so screens should say who else is in it.
 Verse counts only measure drafting: on mobile a verse is done when it is recorded, on the web when
 it has text. Past drafting, a chapter moves a whole stage at a time.
 
-`@fluent/workflow` has the statuses in order, and `stageOf()` turns a status into the stage people
-see. The three specialist checks show as one stage, Advanced checks, everywhere except where
-someone needs to know which check is next.
+`@fluent/workflow` has the statuses in order. Each status is its own stage, so `stageOf()` turns a
+status into the stage people see, `statusOfStage()` goes back, and `phaseOf()` gives the stage's
+phase.
+
+## Phases
+
+The stages group into three working phases, with Not started before them and Complete after. Each
+phase has one hue, and the stages inside it step along that hue, so a chart can show the three
+checks apart and still read as one phase. Amber deepens from drafting to peer check. The checks
+lighten from the brand blue, because darker blues vanish on the canvas surfaces.
+
+| Phase       | Step 1                    | Step 2                              | Step 3                            |
+| ----------- | ------------------------- | ----------------------------------- | --------------------------------- |
+| Not started | Not started (gray)        |                                     |                                   |
+| Draft       | Drafting (amber)          | Peer check (deep amber)             | A third stage (strong amber)      |
+| Review      | Community review (purple) | A second stage (purple + 24% white) | A third stage (purple + 64% bone) |
+| Check       | Linguist check (blue-700) | Theological check (blue-500)        | Consultant check (blue-300)       |
+| Complete    | Complete (green)          |                                     |                                   |
+
+The empty steps are there for custom workflows that add a stage to a phase. The scope fills them
+anyway: Not started's second step is gray + 12% black and Complete's is green + 16% black. Every
+step reads the phase's category hue, or a mix of it at a fixed alpha step. Check steps along the
+blue ramp instead, and Draft's deep and strong ambers are their own primitives, because no mix of
+amber reaches them.
+
+Labels, dots, segmented bars, and stage columns take a status anywhere they take a stage.
+`stageFill` and `statusFill` give each one's background utility, and `fillOf()` takes either.
+
+### Phase scope
+
+Set `data-phase` on an element to `not-started`, `draft`, `review`, `check` or `complete`, and
+everything inside it can read that phase's colors by one set of names:
+
+| Utility                                | Variable                         | What it is                                                                  |
+| -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `bg-phase`                             | `--phase-solid`                  | The phase's hue                                                             |
+| `bg-phase-tint`, `border-phase-border` | `--phase-tint`, `--phase-border` | A chip's fill and hairline, mixed into the page                             |
+| `text-phase-fg`, `text-phase-ink`      | `--phase-fg`, `--phase-ink`      | A chip's label, and longer text in the phase's color                        |
+| `bg-phase-step-1` to `bg-phase-step-3` | `--phase-step-1` to `-3`         | The stages inside the phase, in order                                       |
+| `bg-phase-progress`                    | `--phase-progress`               | The phase's [progress](/docs/foundations/color#progress) color in this mode |
+
+Tint, border and labels follow the [category chip](/docs/components/data-display/category-tag)
+recipe, so they work in every mode. Draft's labels on hardware are the one exception: they're
+hand-tuned browner, so they don't follow the recipe.
+
+```tsx
+<section data-phase='draft' className='rounded-chip border border-phase-border bg-phase-tint'>
+  <h3 className='text-phase-fg'>Mark 1 · Peer check</h3>
+</section>
+```
 
 ## Labels
 
 Use one name per stage, on every screen and in both apps. Pass them in with your translation
 function; the kit ships no text.
 
-| Stage         | Label            | Not                             |
-| ------------- | ---------------- | ------------------------------- |
-| `not-started` | Not started      |                                 |
-| `drafting`    | Drafting         | Draft                           |
-| `peer`        | Peer check       | Peer checking                   |
-| `community`   | Community review | Community check                 |
-| `advanced`    | Advanced checks  | Advanced review, Advanced check |
-| `complete`    | Complete         |                                 |
+| Stage         | Label             | Not              |
+| ------------- | ----------------- | ---------------- |
+| `not-started` | Not started       |                  |
+| `drafting`    | Drafting          | Draft            |
+| `peer`        | Peer check        | Peer checking    |
+| `community`   | Community review  | Community check  |
+| `linguist`    | Linguist check    |                  |
+| `theological` | Theological check | Theologian check |
+| `consultant`  | Consultant check  |                  |
+| `complete`    | Complete          |                  |
 
-Inside Advanced checks, the three checks are Linguist check, Theological check, and Consultant
-check. Say Theological check, not Theologian check.
+Say the check's own name. Don't group the three as Advanced checks.
 
 ## Showing progress and status
 
-Status says where a piece of work is. Progress says how far it has come. Show status as words, with
-the stage color as a dot beside them; show progress with one of three meters, each for one job.
+Status says where a piece of work is. Progress says how far it has come. Show status with a
+[Stage label](/docs/components/data-display/stage-label): the stage's ring and its name. Show
+progress with one of three meters, each for one job.
 
 - [Stage ring](/docs/components/data-display/stage-ring): how far one passage, chapter, or book has
   moved through the four stages of work. It sits on covers and in lists.
@@ -60,14 +109,26 @@ the stage color as a dot beside them; show progress with one of three meters, ea
 
 ### How the ring fills
 
-The ring has a segment for each stage of work: drafting, peer check, community review, and
-advanced checks. Each fills clockwise from the top.
+A stage ring has a segment for each stage of work: drafting, peer check, community review, and the
+checks. Each fills clockwise from the top.
 
 - Drafting fills by verses done, and the rest fill when their stage is done.
-- Advanced checks fills a third for each specialist check.
-- When every stage is done, the ring becomes a check.
+- The last segment fills a third for each of the three checks.
+- When every stage is done, a check appears inside the full ring.
 
 For a book or a chapter, each segment is the average across its passages, so a book with half its
 chapters through peer check shows a half-full second segment. `ringFills()` measures one chapter or
 passage, and `ringFillsOf()` measures a group. Every chapter counts the same, however many verses it
 has, as in both apps today.
+
+### Count rings
+
+A count ring counts one thing, like verses recorded or chapters done. `countFills(done, total)`
+gives a segment per verse or chapter, up to 12. Past 12, pass the share as `value` and the ring
+fills as one arc.
+
+### Ring color
+
+Only a stage ring inside a Stage label takes the phase's
+[progress color](/docs/foundations/color#progress). Every other ring, including count rings on
+covers, draws in the current text color. A finished chapter's check is the one green.

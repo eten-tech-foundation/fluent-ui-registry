@@ -14,10 +14,7 @@ export function baseOptions(): BaseLayoutProps {
         </span>
       ),
     },
-    links: [
-      { text: 'Book example', url: '/examples/project' },
-      { text: 'Review example', url: '/examples/passage' },
-    ],
+    links: [{ text: 'Prototypes', url: '/prototype' }],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }

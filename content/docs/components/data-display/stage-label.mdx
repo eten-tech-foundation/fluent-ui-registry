@@ -1,9 +1,9 @@
 ---
 title: Stage label
-description: A stage's color as a dot, alone or beside the stage's name.
+description: A stage's ring and name, or its color alone as a dot.
 ---
 
-import { StageDotDemo, StageLabelDemo } from './stage-label.demo';
+import { StageChecksDemo, StageDotDemo, StageLabelDemo } from './stage-label.demo';
 
 <ComponentPreview>
 <Preview>
@@ -36,20 +36,30 @@ import { StageLabel } from '@/components/fluent/stage-label';
 <StageLabel stage='peer'>{t('stages.peer')}</StageLabel>;
 ```
 
+The label is a 16px [stage ring](/docs/components/data-display/stage-ring) and the stage's name.
+The ring shows how far the chapter has come through the four stages of work, in its phase's
+[progress color](/docs/foundations/color#progress); Not started stays gray. Once a chapter is
+complete, a check sits inside the full ring. The label sets `data-phase`, so anything inside it can
+read the [phase colors](/docs/foundations/workflow#phase-scope).
+
 The label ships no text. Pass the stage's name as children, translated. Stage names are in
-[Workflow](/docs/foundations/workflow#labels), and `stageOf` maps a status to its stage. The dot
-uses the [stage colors](/docs/foundations/color#workflow-stages) and is hidden from screen readers,
-so the name carries the meaning.
+[Workflow](/docs/foundations/workflow#labels), and `stageOf` maps a status to its stage. The ring
+is hidden from screen readers, so the name carries the meaning.
+
+`stage` also takes a chapter's status, like `theological_check`, and the element gets
+`data-status` beside `data-stage`. Use the label in rows and headings: tiles carry a bare count
+ring on the art instead (see [Cover](/docs/components/data-display/cover)).
 
 For the color alone in your own markup, `stageFill` from Workflow gives each stage's background
-utility.
+utility, `statusFill` each status's, and `fillOf()` takes either.
 
 ## Examples
 
 ### Dot only
 
-`StageDot` is the dot by itself, for rows that already say the stage somewhere else. It's hidden
-from screen readers, so don't let the color be the only place the stage appears.
+`StageDot` is the stage's color by itself: the key under a segmented bar or beside stage columns,
+where color stands for a stage. It's hidden from screen readers, so don't let the color be the only
+place the stage appears.
 
 <ComponentPreview>
 <Preview>
@@ -64,11 +74,33 @@ from screen readers, so don't let the color be the only place the stage appears.
 </Code>
 </ComponentPreview>
 
+### The three checks
+
+Each check has its own stage and its own blue. Use the check's own name beside it.
+
+<ComponentPreview>
+<Preview>
+  <StageChecksDemo />
+</Preview>
+<Code>
+
+```tsx file=./stage-label.demo.tsx#region=StageChecksDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
   data={[
-    { name: 'stage', type: 'Stage', required: true, description: 'Which stage color to show.' },
+    {
+      name: 'stage',
+      type: 'Stage | Status',
+      required: true,
+      description: 'Which stage to show. Takes a chapter status too.',
+    },
     {
       name: 'children',
       type: 'ReactNode',

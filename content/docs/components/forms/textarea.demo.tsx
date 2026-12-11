@@ -14,3 +14,17 @@ export function TextareaDemo() {
   );
 }
 // #endregion TextareaDemo
+
+// #region TextareaReading
+export function TextareaReading() {
+  return (
+    <Field className='w-full max-w-md'>
+      <FieldLabel>Mark 14:22</FieldLabel>
+      <Textarea
+        defaultValue='While they were eating, Jesus took bread, and when he had given thanks, he broke it.'
+        size='reading'
+      />
+    </Field>
+  );
+}
+// #endregion TextareaReading

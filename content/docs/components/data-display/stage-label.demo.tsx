@@ -7,7 +7,9 @@ const stages: { stage: Stage; name: string }[] = [
   { stage: 'drafting', name: 'Drafting' },
   { stage: 'peer', name: 'Peer check' },
   { stage: 'community', name: 'Community review' },
-  { stage: 'advanced', name: 'Advanced checks' },
+  { stage: 'linguist', name: 'Linguist check' },
+  { stage: 'theological', name: 'Theological check' },
+  { stage: 'consultant', name: 'Consultant check' },
   { stage: 'complete', name: 'Complete' },
 ];
 
@@ -43,3 +45,15 @@ export function StageDotDemo() {
   );
 }
 // #endregion StageDotDemo
+
+// #region StageChecksDemo
+export function StageChecksDemo() {
+  return (
+    <div className='flex flex-wrap gap-x-5 gap-y-2'>
+      <StageLabel stage='linguist_check'>Linguist check</StageLabel>
+      <StageLabel stage='theological_check'>Theological check</StageLabel>
+      <StageLabel stage='consultant_check'>Consultant check</StageLabel>
+    </div>
+  );
+}
+// #endregion StageChecksDemo

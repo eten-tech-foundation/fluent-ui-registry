@@ -17,7 +17,8 @@ function registryStatusPlugin(): LoaderPlugin {
           .pop()
           ?.replace(/\.mdx?$/, '');
         const status = itemName ? getItemStatus(itemName) : undefined;
-        const platform = itemName ? getItemPlatform(itemName) : undefined;
+        const found = itemName ? getItemPlatform(itemName) : undefined;
+        const platform = found === 'web' ? undefined : found;
         if (!status && !platform) return node;
         node.name = (
           <>

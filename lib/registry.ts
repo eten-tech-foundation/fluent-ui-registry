@@ -2,8 +2,11 @@ import registry from '@/registry.json';
 
 export type ItemStatus = 'beta' | 'new';
 
-/** Set on items built only for Fluent Mobile's screens, like the hardware keys. */
-export type ItemPlatform = 'mobile';
+/**
+ * Which of Fluent's apps a component is for. `web`: the web app only. `mobile`: Fluent Mobile's
+ * screens only, like the Hardware panel. `shared`: one design both apps draw, like Cover.
+ */
+export type ItemPlatform = 'web' | 'mobile' | 'shared';
 
 interface RegistryItemMeta {
   status?: ItemStatus;
@@ -39,4 +42,9 @@ export function getItemStatus(name: string, now = new Date()): ItemStatus | unde
 
 export function getItemPlatform(name: string): ItemPlatform | undefined {
   return getRegistryItem(name)?.meta?.platform;
+}
+
+/** Components by platform, in registry order, for the Platforms page. */
+export function getItemsByPlatform(platform: ItemPlatform) {
+  return items.filter(item => item.type === 'registry:ui' && item.meta?.platform === platform);
 }

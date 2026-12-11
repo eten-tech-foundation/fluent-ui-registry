@@ -20,7 +20,7 @@ import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { Key } from '@/registry/web/ui/key';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 import { type FanTake, TAKE_UNDO_MS, TakeCard, TakeFan } from '@/registry/web/ui/take-fan';
 import { Waveform } from '@/registry/web/ui/waveform';
 
@@ -92,9 +92,9 @@ function Script({
 function RecordAction({ onClick }: { onClick: () => void }) {
   return (
     <span className='rounded-full border-2 border-accent-record p-0.5'>
-      <RoundButton label='Record a take' variant='flat' onClick={onClick}>
+      <IconButton size='xl' label='Record a take' variant='flat' onClick={onClick}>
         <RecordIcon className='text-accent-record' weight='fill' />
-      </RoundButton>
+      </IconButton>
     </span>
   );
 }
@@ -266,7 +266,8 @@ export function PassageScreen() {
           <div className='flex flex-col items-center gap-3 px-5 pt-4'>
             <p className='text-meta text-fg-secondary'>{takesLine}</p>
             <div className='flex items-center justify-center gap-3'>
-              <RoundButton
+              <IconButton
+                size='xl'
                 className='px-5'
                 label='Listen'
                 text='Listen'
@@ -274,7 +275,7 @@ export function PassageScreen() {
                 onClick={() => openPlayer('listen')}
               >
                 <PlayIcon weight='fill' />
-              </RoundButton>
+              </IconButton>
               <RecordAction onClick={() => openPlayer('record')} />
             </div>
           </div>
@@ -293,9 +294,14 @@ export function PassageScreen() {
       >
         <header className='flex shrink-0 items-center justify-between gap-3 px-5 py-3'>
           <Title align='start' />
-          <RoundButton label='Close the player' variant='flat' onClick={() => setOpen(false)}>
+          <IconButton
+            size='xl'
+            label='Close the player'
+            variant='flat'
+            onClick={() => setOpen(false)}
+          >
             <CaretDownIcon />
-          </RoundButton>
+          </IconButton>
         </header>
         <div className='min-h-0 flex-1 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)] pb-8'>
           <Script

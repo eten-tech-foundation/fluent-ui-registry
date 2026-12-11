@@ -11,7 +11,7 @@ import {
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 
 import { useProto } from '../provider';
 
@@ -74,13 +74,13 @@ export function NextHeader({ className, ...props }: React.ComponentPropsWithoutR
   );
 }
 
-/** Back, as a 48pt round button. Soft on a light page, flat on the dark passage hero. */
-export function BackButton({ variant = 'soft' }: { variant?: 'soft' | 'flat' }) {
+/** Back, as a 48pt round button. Tactile on a light page, flat on the dark passage hero. */
+export function BackButton({ variant = 'tactile' }: { variant?: 'tactile' | 'flat' }) {
   const { back } = useProto();
   return (
-    <RoundButton label='Back' variant={variant} onClick={back}>
+    <IconButton label='Back' size='xl' variant={variant} onClick={back}>
       <ArrowLeftIcon className='rtl:-scale-x-100' />
-    </RoundButton>
+    </IconButton>
   );
 }
 
@@ -95,15 +95,16 @@ export function useOnline() {
  * The header cloud: CloudCheck while online and synced, CloudSlash offline. The app's other states
  * (uploading, failed, updates available) aren't in these flows.
  */
-export function SyncCloud({ variant = 'soft' }: { variant?: 'soft' | 'flat' }) {
+export function SyncCloud({ variant = 'tactile' }: { variant?: 'tactile' | 'flat' }) {
   const online = useOnline();
   return (
-    <RoundButton
+    <IconButton
       label={online ? 'Online · all synced' : 'Offline · nothing pending'}
+      size='xl'
       variant={variant}
     >
       {online ? <CloudCheckIcon /> : <CloudSlashIcon />}
-    </RoundButton>
+    </IconButton>
   );
 }
 

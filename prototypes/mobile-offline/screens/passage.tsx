@@ -13,7 +13,7 @@ import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { ColorModeScope } from '@/registry/web/lib/scope';
-import { RoundButton } from '@/registry/web/ui/round-button';
+import { IconButton } from '@/registry/web/ui/icon-button';
 
 import { passage } from '../data';
 
@@ -65,9 +65,9 @@ function Script({ text }: { text: TextState }) {
 function RecordAction() {
   return (
     <span className='rounded-full border-2 border-accent-record p-0.5'>
-      <RoundButton label='Record, not recorded yet' variant='flat'>
+      <IconButton label='Record, not recorded yet' size='xl' variant='flat'>
         <RecordIcon className='text-accent-record' weight='fill' />
-      </RoundButton>
+      </IconButton>
     </span>
   );
 }
@@ -78,19 +78,20 @@ function Actions({ text }: { text: TextState }) {
   return (
     <div className='flex flex-col gap-4 px-5 pt-4'>
       <div className='flex items-center justify-center gap-3'>
-        <RoundButton className='px-5' label='Listen' text='Listen' variant='flat'>
+        <IconButton className='px-5' label='Listen' size='xl' text='Listen' variant='flat'>
           <PlayIcon weight='fill' />
-        </RoundButton>
+        </IconButton>
         <RecordAction />
         {text === 'on-phone' ? null : (
           <ProtoLink link='passage.download-offline' when={!online}>
-            <RoundButton
+            <IconButton
               disabled={text === 'downloading'}
               label={text === 'downloading' ? 'Downloading the text' : 'Download the text'}
+              size='xl'
               variant='flat'
             >
               <ArrowDownIcon />
-            </RoundButton>
+            </IconButton>
           </ProtoLink>
         )}
       </div>

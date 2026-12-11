@@ -79,7 +79,7 @@ function InviteDialog({ onInvite }: { onInvite: (member: Member) => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size='sm'>
+        <Button variant='solid' size='sm'>
           <UserPlusIcon />
           Invite
         </Button>
@@ -122,7 +122,9 @@ function InviteDialog({ onInvite }: { onInvite: (member: Member) => void }) {
             <Button type='button' variant='ghost' onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type='submit'>Send invite</Button>
+            <Button variant='solid' type='submit'>
+              Send invite
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
