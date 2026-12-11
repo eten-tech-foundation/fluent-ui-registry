@@ -4,6 +4,42 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `stage-ring`: a new `kind` prop. `kind='stage'` fills each segment in as a solid quarter, split by a
+  cross through the center, so a stage ring reads apart from a count ring; `count`, the default, stays an outlined ring. Pass
+  `kind='stage'` wherever you draw `ringFills()` or `ringFillsOf()`. `stage-label` already does.
+- `stage-label`: its ring is now drawn with `kind='stage'`, as solid quarters split by a cross.
+- `stage-ring`: the done state is a solid disc in the ring's color with the check cut out of it, in
+  place of a thin check inside the ring. Anything behind the ring shows through the check. The `xl`
+  check is larger to read as a hole. `complete` still decides when it shows; nothing to change in
+  callers.
+- `take-fan`: other people's takes can share the fan. A `FanTake` with an `owner` carries that
+  person's face, is named "Grace's take 1", and never deletes, whatever `onDelete` does. `TakeCard`
+  takes an `owner` too, whose face starts the caption. Now depends on `avatar`; reinstall to pick it
+  up.
+- `take-fan`: the official take card's wave is readable on blue. Its bars took the page's inks,
+  which go near black on the canvas, so played bars now take the on-accent ink and unplayed bars a
+  40% wash of it.
+- `theme`: phase actions. Inside a phase scope, `--phase-action`, `--phase-action-fg` and
+  `--phase-mark` (with `bg-phase-action`, `text-phase-action-fg` and `text-phase-mark`) color a
+  stage's action and the marks beside its words. They're the tint and phase text on paper, and the
+  solid hue (with dark ink for an action) on canvas and accent, where the tint goes muddy. Each mode
+  sets `--mode-solid-weight`.
+- `attention-card`: the action line is gone. The title names the action ("Hear Ravi's 3 comments
+  on Mark 14"), and a chevron at the card's end says the whole card is the button. `actionLabel`
+  is optional and only read to screen readers; rewrite titles that relied on it. Takes a `stage`:
+  the card becomes that stage's banner, in the phase tint and the phase's text color. Takes an
+  `icon` for the dot's place, like a chat bubble for Peer Check; the icon and chevron take
+  `--phase-mark`, solid on dark screens. Now depends on `workflow`.
+- `pass-button`: removed. Review is one mode, commenting on a take, with no turns to hand over.
+  Its docs redirect to Icon button, which draws the Write a comment button that took its place.
+- `avatar`: every person shows as their account's face. A face's hue comes from its seed, the
+  new `seed` prop (the account's ID; defaults to `name`), so it's the same on every phone and
+  screen. `AvatarTurnOrder` is removed, with color by turn or place: drop the provider.
+  `avatarFace` takes only the seed. Use faces for people, not initials.
+- `attention-card`: `faces` takes names and draws their account faces, not initials.
+- `note-card`: written comments. `NoteCardWriting` is the comment being written, in the recording
+  card's place, with a field that takes focus and a check that saves. A compact note takes `text`
+  in place of `levels` and shows the words, with nothing to play.
 - `workflow`: each status is its own stage. `Stage` gains `linguist`, `theological` and
   `consultant`, and `advanced` is removed, with `bg-stage-advanced`. Adds `phaseOf()`,
   `statusOfStage()`, `countFills()` and `MAX_SEGMENTS`.

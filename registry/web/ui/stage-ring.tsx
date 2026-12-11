@@ -11,16 +11,19 @@ export { countFills, MAX_SEGMENTS } from '@/registry/web/lib/workflow';
 
 /**
  * Each size's box, stroke, check, and the gap between segments in radians. Small rings keep a
- * wider gap so segments still read apart.
+ * wider gap so segments still read apart. The check is cut out of the done disc, so it's sized to
+ * read as a hole: about half the box.
  */
 const sizes = {
   xs: { box: 16, stroke: 1.75, gap: 0.2, check: 8, className: 'size-4' },
   sm: { box: 24, stroke: 2.625, gap: 0.2, check: 12, className: 'size-6' },
   md: { box: 28, stroke: 2.94, gap: 0.18, check: 14, className: 'size-7' },
-  xl: { box: 56, stroke: 3.08, gap: 0.1, check: 20, className: 'size-14' },
+  xl: { box: 56, stroke: 3.08, gap: 0.1, check: 26, className: 'size-14' },
 } as const;
 
 export type StageRingSize = keyof typeof sizes;
+
+export type StageRingKind = 'count' | 'stage';
 
 const TRACK_OPACITY = 0.32;
 
@@ -61,8 +64,14 @@ export interface StageRingProps extends Omit<
   fills?: readonly number[];
   /** A continuous ring instead of segments: the share done, 0–1. For more than 12 units. */
   value?: number;
-  /** Shows the check. Defaults to the ring being full. */
+  /** Shows the done state: a solid disc with the check cut out. Defaults to the ring being full. */
   complete?: boolean;
+  /**
+   * `count` (the default) is an outlined ring, a segment per verse or chapter. `stage` fills each
+   * segment in as a solid quarter, split by a cross through the center, so the stages of work never
+   * read as a count.
+   */
+  kind?: StageRingKind;
   size?: StageRingSize;
   /**
    * What the ring shows, read to screen readers, like "Peer check. Drafting done." Leave it out
@@ -72,16 +81,25 @@ export interface StageRingProps extends Omit<
 }
 
 /**
- * How far work has come, as a ring in the current text color. Segments fill clockwise from the
- * top and animate as they change; a continuous ring fills as one arc. A full ring shows a check.
+ * How far work has come, as a ring in the current text color: outlined for a count, solid quarters
+ * split by a cross for the stages of work. Segments fill clockwise from the top and animate as they change; a
+ * continuous ring fills as one arc. Once done, the ring becomes a
+ * solid disc with the check cut out of it.
  */
 export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(function StageRing(
-  { fills, value, complete, size = 'sm', label, className, ...props },
+  { fills, value, complete, kind = 'count', size = 'sm', label, className, ...props },
   ref
 ) {
   const { box, stroke, gap, check, className: boxClass } = sizes[size];
   const center = box / 2;
-  const radius = (box - stroke) / 2;
+  // A stage ring is a pie: each wedge is an arc halfway out, stroked as wide as the radius, so it
+  // fills from the center to the edge and still animates with pathLength like the outlined ring.
+  const wedges = kind === 'stage';
+  const radius = wedges ? center / 2 : (box - stroke) / 2;
+  const width = wedges ? center : stroke;
+  // The wedges meet with no angle between them; a cross of even width is cut through the center
+  // instead, so each wedge has a square corner there. As wide as the count ring's gaps.
+  const bar = round(((box - stroke) / 2) * gap);
   // A single unit has no segments to split, so it fills as one arc.
   const continuous = value !== undefined || !fills || fills.length < 2;
   const amounts = continuous
@@ -89,6 +107,10 @@ export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(funct
     : fills.slice(0, MAX_SEGMENTS).map(clamp01);
   const done = complete ?? amounts.every(amount => amount >= 1);
   const still = useReducedMotion() ?? false;
+  const id = React.useId().replace(/:/g, '');
+  const maskId = `stage-ring-check-${id}`;
+  const crossId = `stage-ring-cross-${id}`;
+  const checkPath = `M ${center - check * 0.38} ${center + check * 0.02} L ${center - check * 0.1} ${center + check * 0.3} L ${center + check * 0.4} ${center - check * 0.26}`;
   const ease = [...easing.standard] as [number, number, number, number];
   // Segments fill in turn only as the ring first appears; later changes start at once.
   const [entered, setEntered] = React.useState(false);
@@ -112,6 +134,7 @@ export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(funct
       aria-hidden={label ? undefined : true}
       aria-label={label}
       className={cn('relative inline-flex shrink-0', boxClass, className)}
+      data-kind={kind}
       data-segments={continuous ? 'continuous' : amounts.length}
       data-slot='stage-ring'
       data-state={done ? 'complete' : 'in-progress'}
@@ -127,10 +150,34 @@ export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(funct
         viewBox={`0 0 ${box} ${box}`}
         width={box}
       >
-        <g
+        {wedges && !continuous && (
+          <mask height={box} id={crossId} maskUnits='userSpaceOnUse' width={box} x={0} y={0}>
+            <rect fill='white' height={box} width={box} />
+            {amounts.map((_, i) => (
+              <rect
+                fill='black'
+                height={center + bar}
+                key={i}
+                transform={`rotate(${round((i * span * 180) / Math.PI)} ${center} ${center})`}
+                width={bar}
+                x={center - bar / 2}
+                y={0}
+              />
+            ))}
+          </mask>
+        )}
+        {/* Once the disc is in, the segments step out, so the check's hole shows what's behind. */}
+        <motion.g
+          animate={{ opacity: done ? 0 : 1 }}
           className='origin-center [transform-box:view-box] rtl:-scale-x-100'
+          initial={false}
+          mask={wedges && !continuous ? `url(#${crossId})` : undefined}
           stroke='currentColor'
-          strokeWidth={stroke}
+          strokeWidth={width}
+          transition={{
+            duration: 0,
+            delay: done && !still ? settle + duration.enter / 1000 : 0,
+          }}
         >
           {continuous ? (
             <>
@@ -139,7 +186,9 @@ export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(funct
             </>
           ) : (
             amounts.map((amount, i) => {
-              const d = arc(center, radius, i * span + gap / 2, (i + 1) * span - gap / 2);
+              const d = wedges
+                ? arc(center, radius, i * span, (i + 1) * span)
+                : arc(center, radius, i * span + gap / 2, (i + 1) * span - gap / 2);
               return (
                 <g key={i}>
                   <path d={d} opacity={TRACK_OPACITY} />
@@ -148,20 +197,33 @@ export const StageRing = React.forwardRef<HTMLSpanElement, StageRingProps>(funct
               );
             })
           )}
-        </g>
+        </motion.g>
         {done && (
-          <motion.path
-            animate={{ opacity: 1, scale: 1 }}
-            d={`M ${center - check * 0.38} ${center + check * 0.02} L ${center - check * 0.1} ${center + check * 0.3} L ${center + check * 0.4} ${center - check * 0.26}`}
-            data-slot='stage-ring-check'
-            initial={still ? false : { opacity: 0, scale: 0.6 }}
-            stroke='currentColor'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            strokeWidth={stroke}
-            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-            transition={{ duration: still ? 0 : duration.enter / 1000, delay: settle, ease }}
-          />
+          <>
+            {/* The check is a hole in the disc, so whatever sits behind the ring shows through it. */}
+            <mask height={box} id={maskId} maskUnits='userSpaceOnUse' width={box} x={0} y={0}>
+              <rect fill='white' height={box} width={box} />
+              <path
+                d={checkPath}
+                stroke='black'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                strokeWidth={stroke}
+              />
+            </mask>
+            <motion.circle
+              animate={{ opacity: 1, scale: 1 }}
+              cx={center}
+              cy={center}
+              data-slot='stage-ring-check'
+              fill='currentColor'
+              initial={still ? false : { opacity: 0, scale: 0.6 }}
+              mask={`url(#${maskId})`}
+              r={center}
+              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+              transition={{ duration: still ? 0 : duration.enter / 1000, delay: settle, ease }}
+            />
+          </>
         )}
       </svg>
     </span>

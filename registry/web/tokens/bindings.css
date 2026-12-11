@@ -68,6 +68,9 @@
   --color-phase-step-2: var(--phase-step-2);
   --color-phase-step-3: var(--phase-step-3);
   --color-phase-progress: var(--phase-progress);
+  --color-phase-action: var(--phase-action);
+  --color-phase-action-fg: var(--phase-action-fg);
+  --color-phase-mark: var(--phase-mark);
 
   --font-display: var(--brand-font-display);
   --font-text: var(--brand-font-text);

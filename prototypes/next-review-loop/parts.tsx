@@ -1,18 +1,63 @@
 'use client';
 
-import { CaretRightIcon } from '@phosphor-icons/react';
+import { ChatsCircleIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { DialogAction } from '@/components/prototype/mobile/dialog';
+import {
+  AvatarButton,
+  NextHeader,
+  NextScreen,
+  SyncCloud,
+} from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
-import { Button } from '@/registry/web/ui/button';
+import { countFills, phaseOf } from '@/registry/web/lib/workflow';
 import { BookCover } from '@/registry/web/ui/cover';
-import { DialogFooter } from '@/registry/web/ui/dialog';
+import { IconButton } from '@/registry/web/ui/icon-button';
+import { StageRing } from '@/registry/web/ui/stage-ring';
 import { toast } from '@/registry/web/ui/toaster';
 
-import { books, project } from './data';
+import { books } from './data';
+
+export interface PeerCheckButtonProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof IconButton>,
+  'children' | 'variant' | 'size'
+> {
+  label: string;
+  text: string;
+}
+
+/**
+ * Anything that moves a chapter into Peer Check or works in it, like Send to peers on the book page
+ * and Review on a peer checker's passage. One look for both: Peer Check's phase action color (the
+ * tint on paper, the solid amber with dark ink on canvas and accent) and the chat icon, which says
+ * "peers" where a stage ring wouldn't. The icon sits 12px in on every side, centred in the pill's round end.
+ */
+export const PeerCheckButton = React.forwardRef<HTMLButtonElement, PeerCheckButtonProps>(
+  function PeerCheckButton({ className, style, ...props }, ref) {
+    return (
+      <IconButton
+        className={cn('pr-5 pl-3', className)}
+        data-phase={phaseOf('peer_check')}
+        ref={ref}
+        size='xl'
+        style={
+          {
+            '--tone-tint': 'var(--phase-action)',
+            '--tone-ink': 'var(--phase-action-fg)',
+            ...style,
+          } as React.CSSProperties
+        }
+        variant='soft'
+        {...props}
+      >
+        <ChatsCircleIcon weight='fill' />
+      </IconButton>
+    );
+  }
+);
 
 /** Calls `tick` every 100ms while `on`, like the recorder's level samples. */
 export function useTicker(on: boolean, tick: () => void) {
@@ -53,48 +98,106 @@ export function useQueuedSend() {
   }, [due, setState]);
 }
 
-/** After Fluent Mobile Next's Home header: the account, then "My work". */
-export function HomeHeader({ initials, name }: { initials: string; name: string }) {
+export interface HomeShellProps {
+  person: { name: string; chapters: number };
+  /** Something that needs this person, above Books, like the app's Changes requested card. */
+  attention?: React.ReactNode;
+  /** Give it to open Mark's book page from its cover. */
+  bookLink?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * After Fluent Mobile Next's Home: avatar and sync cloud, "My work", what needs me, Books, then
+ * whatever follows (Next up on Joseph's phone).
+ */
+export function HomeShell({ person, attention, bookLink, children }: HomeShellProps) {
+  const header = (
+    <NextHeader>
+      <AvatarButton name={person.name} label={`${person.name}. Accounts`} />
+      <SyncCloud />
+    </NextHeader>
+  );
   return (
-    <header className='flex shrink-0 items-center gap-3 px-5 pt-4 pb-3'>
-      <Avatar aria-label={name} size='lg'>
-        <AvatarFallback>{initials}</AvatarFallback>
-      </Avatar>
-      <div className='flex min-w-0 flex-1 flex-col'>
-        <span className='truncate text-meta text-fg-secondary'>{project.name}</span>
-        <h1 className='truncate text-heading'>My work</h1>
+    <NextScreen header={header}>
+      <div className='flex flex-col gap-1 px-5 pt-4 pb-2'>
+        <h1 className='text-heading text-fg-primary'>My work</h1>
+        <p className='text-meta text-fg-secondary'>{person.chapters} chapters</p>
       </div>
-    </header>
+      {attention ? <div className='flex flex-col gap-3 px-5 pt-5'>{attention}</div> : null}
+      <Books link={bookLink} />
+      {children}
+    </NextScreen>
   );
 }
 
-/** Books on Home. Give `link` to open Mark's book page. */
+/** Home's Books: two across, each with its milestone and counts under the cover. */
+/**
+ * A cover's ring, as Figma draws a passage through its states: one segment per verse (a book: per
+ * chapter; past 12, one arc), in the cover's text colour, with no words. A pericope fills in one
+ * take, stays full while it waits to send and while it's in peer check, and shows the check only
+ * once it's peer checked. The passage row carries the words.
+ */
+export function TileRing({
+  done,
+  total,
+  checked = false,
+}: {
+  done: number;
+  total: number;
+  checked?: boolean;
+}) {
+  return total > 12 ? (
+    <StageRing complete={checked} value={total > 0 ? done / total : 0} />
+  ) : (
+    <StageRing complete={checked} fills={countFills(done, total)} />
+  );
+}
+
 export function Books({ link }: { link?: string }) {
   return (
-    <section className='flex flex-col gap-3'>
-      <h2 className='text-overline text-fg-secondary'>Your books</h2>
-      <div className='grid grid-cols-3 gap-3'>
+    <section>
+      <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Books</h2>
+      <div className='flex flex-wrap justify-between gap-y-5 px-5'>
         {books.map(book => {
-          const cover = (
-            <BookCover
-              eyebrow='Book'
-              heading={book.name}
-              progress={book.progress}
-              seed={book.seed}
-            />
+          const content = (
+            <>
+              <BookCover
+                badge={
+                  <TileRing
+                    checked={book.peerChecked === true}
+                    done={Math.round(book.recorded * book.chapters)}
+                    total={book.chapters}
+                  />
+                }
+                eyebrow='Book'
+                groupSeed={book.name}
+                heading={book.name}
+                progress={book.recorded}
+                seed={`${book.name}:book`}
+              />
+              <span className='truncate text-meta text-fg-secondary'>{book.milestone}</span>
+              <span className='text-meta text-fg-secondary'>{book.counts}</span>
+            </>
           );
+          const className = 'flex w-[47%] flex-col gap-1 text-start';
           return link && book.linked ? (
             <ProtoLink key={book.name} link={link}>
               <button
-                aria-label={book.name}
-                className='cursor-pointer rounded-card text-start focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none'
+                aria-label={`${book.name}, ${book.milestone}, ${book.counts}. Open book page.`}
+                className={cn(
+                  className,
+                  'cursor-pointer rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-tone-ink active:opacity-70'
+                )}
                 type='button'
               >
-                {cover}
+                {content}
               </button>
             </ProtoLink>
           ) : (
-            <div key={book.name}>{cover}</div>
+            <div className={className} key={book.name}>
+              {content}
+            </div>
           );
         })}
       </div>
@@ -107,69 +210,42 @@ export function SendDialog({ link }: { link: string }) {
   const { state, setState, back } = useProto();
   const online = state.online === true;
   return (
-    <DialogFooter>
-      <Button variant='ghost' onClick={back}>
-        Cancel
-      </Button>
+    <>
       <ProtoLink link={link} when={online}>
-        <Button
+        <DialogAction
           onClick={() => {
-            setState({ send: online ? 'sent' : 'queued' });
+            setState({ send: online ? 'sent' : 'queued', newOfficial: 0 });
             if (online) toast.info('Sent. This is Ravi’s phone now.');
             else back();
           }}
         >
           Send
-        </Button>
+        </DialogAction>
       </ProtoLink>
-    </DialogFooter>
+      <DialogAction quiet onClick={back}>
+        Cancel
+      </DialogAction>
+    </>
   );
 }
 
 /** A send that's waiting on the server, or that the server has, in place of Send. */
 export function SendStatus({ className }: { className?: string }) {
   const { state } = useProto();
-  if (state.send === 'queued') {
-    return (
-      <p className={cn('flex flex-col rounded-box bg-surface-highlight px-4 py-3', className)}>
-        <span className='text-label'>Waiting to send to Peer Check</span>
-        <span className='text-body-sm text-fg-secondary'>
-          Saved on this phone. The server doesn’t have it yet.
-        </span>
-      </p>
-    );
-  }
-  if (state.send === 'sent') {
-    return (
-      <p className={cn('flex flex-col rounded-box bg-surface-highlight px-4 py-3', className)}>
-        <span className='text-label'>Sent to Peer Check</span>
-        <span className='text-body-sm text-fg-secondary'>The server has it.</span>
-      </p>
-    );
-  }
-  return null;
-}
-
-/** After Fluent Mobile's ListRow: a title, a line under it, and a chevron when it opens something. */
-export const ListRow = React.forwardRef<
-  HTMLButtonElement,
-  React.ComponentPropsWithoutRef<'button'> & { title: string; subtitle?: string }
->(function ListRow({ title, subtitle, className, ...props }, ref) {
+  const status =
+    state.send === 'queued'
+      ? {
+          title: 'Waiting to send to Peer Check',
+          line: 'Saved on this phone. The server doesn’t have it yet.',
+        }
+      : state.send === 'sent'
+        ? { title: 'Sent to Peer Check', line: 'The server has it.' }
+        : null;
+  if (!status) return null;
   return (
-    <button
-      className={cn(
-        'flex w-full cursor-pointer items-center gap-3 rounded-box px-1 py-3 text-start hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:outline-none',
-        className
-      )}
-      ref={ref}
-      type='button'
-      {...props}
-    >
-      <span className='flex min-w-0 flex-1 flex-col'>
-        <span className='truncate text-label'>{title}</span>
-        {subtitle ? <span className='text-body-sm text-fg-secondary'>{subtitle}</span> : null}
-      </span>
-      <CaretRightIcon className='size-5 shrink-0 text-fg-secondary rtl:-scale-x-100' />
-    </button>
+    <p className={cn('flex flex-col gap-0.5 rounded-[16px] bg-surface-default p-4', className)}>
+      <span className='text-body text-fg-primary'>{status.title}</span>
+      <span className='text-meta text-fg-secondary'>{status.line}</span>
+    </p>
   );
-});
+}

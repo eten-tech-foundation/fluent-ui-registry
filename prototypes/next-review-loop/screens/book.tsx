@@ -1,64 +1,102 @@
 'use client';
 
-import { MobileScreen, ScreenHeader } from '@/components/prototype/mobile/screen';
+import {
+  BackButton,
+  NextHeader,
+  NextScreen,
+  SyncCloud,
+} from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { Button } from '@/registry/web/ui/button';
 import { PassageCover } from '@/registry/web/ui/cover';
 
-import { chapter, type Passage, passages, project } from '../data';
-import { SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
+import { chapter, type Passage, passages, project, verseCount, versesOf } from '../data';
+import {
+  PeerCheckButton,
+  SendStatus,
+  TileRing,
+  useCanSend,
+  useQueuedSend,
+  useStageLabel,
+} from '../parts';
 
-function Cover({ passage }: { passage: Passage }) {
+/** One passage cover. `link` opens the passage the prototype follows; the rest don't open. */
+export function Cover({ passage, link = 'book.passage' }: { passage: Passage; link?: string }) {
   const { state } = useProto();
-  const recorded = !passage.current || state.recorded === true;
+  // Pericope mode: a passage's ring fills in one take.
+  const total = verseCount(passage);
+  const recorded = !passage.current || state.recorded === true ? 1 : 0;
   const cover = (
     <PassageCover
       asChild={passage.current}
+      badge={<TileRing done={recorded * total} total={total} />}
+      className='w-[47%]'
       eyebrow={chapter.name}
-      groupSeed='mark-14'
-      heading={passage.heading}
-      progress={recorded ? 1 : 0.6}
+      groupSeed={chapter.book}
+      heading={versesOf(passage)}
+      progress={recorded}
       seed={passage.reference}
       title={passage.title}
     >
-      {passage.current ? <button type='button' /> : undefined}
+      {passage.current ? <button type='button' /> : null}
     </PassageCover>
   );
-  return passage.current ? <ProtoLink link='book.passage'>{cover}</ProtoLink> : cover;
+  return passage.current ? <ProtoLink link={link}>{cover}</ProtoLink> : cover;
 }
 
+/**
+ * After Fluent Mobile Next's book page. Send in the chapter's header is this prototype's (Q29):
+ * the app sends from the title sheet for now.
+ */
 export function BookScreen() {
   const { state } = useProto();
   useQueuedSend();
+  const sendingBack = state.send === 'changes';
   const canSend = useCanSend();
+  const stage = useStageLabel();
   const recorded = passages.length - (state.recorded === true ? 0 : 1);
   return (
-    <MobileScreen
-      className='flex flex-col gap-4'
-      header={<ScreenHeader eyebrow={project.name} title='Mark' />}
+    <NextScreen
+      header={
+        <NextHeader>
+          <BackButton />
+          <SyncCloud />
+        </NextHeader>
+      }
     >
-      <div className='flex min-h-11 items-center gap-3'>
-        <span className='flex min-w-0 flex-1 flex-col'>
-          <h2 className='text-title'>{chapter.name}</h2>
-          <span className='text-meta text-fg-secondary'>
-            {recorded} of {passages.length} passages recorded
-          </span>
-        </span>
-        {canSend ? (
-          <ProtoLink link='book.send'>
-            <Button variant='solid' size='sm'>
-              Send
-            </Button>
-          </ProtoLink>
-        ) : null}
+      <div className='flex flex-col gap-1 px-5 pt-2 pb-3'>
+        <h1 className='text-heading text-fg-primary'>{chapter.book}</h1>
+        <p className='text-meta text-fg-secondary'>
+          {project.name} · {project.language}
+        </p>
+        <p className='text-meta text-fg-secondary'>
+          {recorded} of {passages.length} pericopes recorded
+        </p>
       </div>
-      <SendStatus />
-      <div className='grid grid-cols-2 gap-x-3 gap-y-5'>
-        {passages.map(passage => (
-          <Cover key={passage.reference} passage={passage} />
-        ))}
-      </div>
-    </MobileScreen>
+      <section className='flex flex-col gap-3 pt-6'>
+        <div className='flex items-center gap-3 px-5'>
+          <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
+            <h2 className='text-title text-fg-primary'>Chapter {chapter.number}</h2>
+            <p className='text-meta text-fg-secondary'>{stage} · Yours</p>
+          </div>
+          {canSend ? (
+            <ProtoLink link='book.send'>
+              {/* Once Mark 14 has come back, the same button returns it to its peer checker. */}
+              {sendingBack ? (
+                <PeerCheckButton label='Send Mark 14 back to Ravi' text='Send back' />
+              ) : (
+                <PeerCheckButton label='Send to Peer Check' text='Send to peers' />
+              )}
+            </ProtoLink>
+          ) : null}
+        </div>
+        <SendStatus className='mx-5' />
+        <div className='flex flex-wrap justify-between gap-y-5 px-5'>
+          {passages.map(passage => (
+            <Cover key={passage.reference} passage={passage} />
+          ))}
+        </div>
+      </section>
+    </NextScreen>
   );
 }

@@ -8,10 +8,11 @@ import {
   NoteCardDemo,
   NoteCardRecordingDemo,
   NoteCardStatesDemo,
+  NoteCardWritingDemo,
 } from './note-card.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  One note for both apps. Web floats the Card size beside the text; Fluent Mobile's Range Review
+  One note for both apps. Web floats the Card size beside the text; Fluent Mobile's take mode
   stacks the Compact size beside each reviewer. Change them together.
 </Callout>
 
@@ -124,6 +125,26 @@ its recording ring. It shows the locked range and the bars as they come in.
 </Code>
 </ComponentPreview>
 
+### Writing
+
+A comment can be written instead of spoken. `NoteCardWriting` takes the recording card's place
+over the text, with the range locked, and its field takes focus so the phone's keyboard comes up.
+The check stays off until something is written. Once saved, a compact note with `text` shows the
+words in place of bars: one line at rest, up to four once it's open, with nothing to play.
+
+<ComponentPreview>
+<Preview>
+  <NoteCardWritingDemo />
+</Preview>
+<Code>
+
+```tsx file=./note-card.demo.tsx#region=NoteCardWritingDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 ### NoteCard
@@ -141,6 +162,7 @@ Compact notes also take:
 <PropsTable
   data={[
     { name: 'levels', type: 'number[]', description: 'The recording’s levels, 0–1.' },
+    { name: 'text', type: 'string', description: 'A written comment, shown in place of the bars. It has nothing to play.' },
     { name: 'label', type: 'string', description: 'Like "Naomi’s comment, 0:36 to 0:46".' },
     { name: 'onSelect', type: '() => void' },
     { name: 'onPlay', type: '() => void', description: 'Plays the open note.' },
@@ -190,5 +212,20 @@ Compact notes also take:
     { name: 'rangeLabel', type: 'string', description: 'The locked range, like "0:36 – 0:46".' },
     { name: 'levels', type: 'number[]', description: 'The recording so far. It grows as the reviewer speaks.' },
     { name: 'label', type: 'string', default: "'Recording a comment on 0:36 – 0:46'" },
+  ]}
+/>
+
+### NoteCardWriting
+
+<PropsTable
+  data={[
+    { name: 'rangeLabel', type: 'string', description: 'The locked range, like "0:36 – 0:46".' },
+    { name: 'author', type: 'string', description: 'Who’s writing, after the range.' },
+    { name: 'value', type: 'string' },
+    { name: 'onValueChange', type: '(value: string) => void' },
+    { name: 'onSave', type: '() => void', description: 'The check. Off while the comment is empty.' },
+    { name: 'label', type: 'string', default: "'Write a comment on 0:36 – 0:46'" },
+    { name: 'placeholder', type: 'string', default: "'Write a comment'" },
+    { name: 'saveLabel', type: 'string', default: "'Save the comment'" },
   ]}
 />

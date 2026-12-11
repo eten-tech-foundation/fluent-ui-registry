@@ -5,6 +5,7 @@ import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
 import { prefersReducedMotion } from '@/registry/web/lib/motion';
+import { Avatar } from '@/registry/web/ui/avatar';
 import { formatTime, WaveformBars } from '@/registry/web/ui/waveform';
 
 const TILE_W = 80;
@@ -70,6 +71,11 @@ export interface FanTake {
   deleted?: boolean;
   /** A passage take over this verse: its verses, like "v. 22–25". */
   passage?: string;
+  /**
+   * Someone else's take, by their name: their face sits on the tile, and it's listen only, so it
+   * can't be deleted. Leave it out for your own takes.
+   */
+  owner?: string;
 }
 
 export interface TakeFanProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'onSelect'> {
@@ -93,16 +99,20 @@ function describeTake(take: FanTake) {
       : take.deleted
         ? 'deleted'
         : [take.official && 'official', take.selected && 'selected'].filter(Boolean).join(', ');
-  const name = take.passage
-    ? `Passage take ${take.takeNumber}, ${take.passage}`
-    : `Take ${take.takeNumber}`;
+  const kind = take.passage
+    ? `passage take ${take.takeNumber}, ${take.passage}`
+    : `take ${take.takeNumber}`;
+  const name = take.owner
+    ? `${take.owner}’s ${kind}`
+    : kind.charAt(0).toUpperCase() + kind.slice(1);
   return `${name}${status ? `, ${status}` : ''}${take.deleted ? '. Undo' : ''}`;
 }
 
 /**
  * A verse's takes as a fanned stack, like Fluent Mobile's recorder: the front take full size, the
  * rest smaller either side, the official one blue. Tap a take to bring it to the front. On the phone
- * a take is deleted by dragging it to a bin; here it's the Delete key.
+ * a take is deleted by dragging it to a bin; here it's the Delete key. Other people's takes can sit
+ * on the same fan, after yours, each with its owner's face: they play, but never delete.
  */
 export const TakeFan = React.forwardRef<HTMLDivElement, TakeFanProps>(function TakeFan(
   { takes, frontId, onSelect, onDelete, takeLabel = describeTake, className, ...props },
@@ -125,7 +135,12 @@ export const TakeFan = React.forwardRef<HTMLDivElement, TakeFanProps>(function T
           front={i === front}
           label={takeLabel(take)}
           onDelete={
-            onDelete && !take.recording && !take.paused && !take.placeholder && !take.deleted
+            onDelete &&
+            !take.owner &&
+            !take.recording &&
+            !take.paused &&
+            !take.placeholder &&
+            !take.deleted
               ? () => onDelete(take.id)
               : undefined
           }
@@ -231,6 +246,15 @@ function TakeTile({
       >
         {take.takeNumber}
       </span>
+      {take.owner ? (
+        <Avatar
+          aria-hidden
+          className='absolute end-1 top-1'
+          name={take.owner}
+          ring={official ? 'none' : 'gap'}
+          size={20}
+        />
+      ) : null}
       {official ? (
         <span className='absolute end-1 bottom-1 grid size-5 place-items-center rounded-full bg-fg-on-accent text-accent-primary'>
           <CheckIcon aria-hidden className='size-3' weight='bold' />
@@ -307,6 +331,8 @@ export interface TakeCardProps extends React.ComponentPropsWithoutRef<'div'> {
   officialLabel?: string;
   /** The Undo button's name. Defaults to "Undo deleting v. 23 · Take 3". */
   undoLabel?: string;
+  /** Someone else's take, by their name: their face starts the caption. Leave out for your own. */
+  owner?: string;
 }
 
 /**
@@ -327,6 +353,7 @@ export const TakeCard = React.forwardRef<HTMLDivElement, TakeCardProps>(function
     blockedReason,
     officialLabel = official ? `${label} is the official take` : `Make ${label} official`,
     undoLabel = `Undo deleting ${label}`,
+    owner,
     className,
     ...props
   },
@@ -356,9 +383,21 @@ export const TakeCard = React.forwardRef<HTMLDivElement, TakeCardProps>(function
             {verse}
           </span>
         ) : null}
-        <WaveformBars bars={bars} className='min-w-0 flex-1' progress={recording ? 1 : progress} />
+        <WaveformBars
+          bars={bars}
+          className={cn(
+            'min-w-0 flex-1',
+            // On the blue card the page's inks go dark: played bars take the on-accent ink, and
+            // unplayed bars a faint wash of it.
+            official &&
+              !undoing &&
+              '[--sys-fg-inactive:color-mix(in_oklch,var(--sys-fg-on-accent)_var(--alpha-40),transparent)] [--sys-fg-primary:var(--sys-fg-on-accent)]'
+          )}
+          progress={recording ? 1 : progress}
+        />
       </div>
       <div className={cn('flex min-h-[30px] items-center gap-3', undoing && 'invisible')}>
+        {owner ? <Avatar aria-hidden name={owner} size={30} /> : null}
         <span
           aria-live={blockedReason ? 'polite' : undefined}
           className={cn(

@@ -1,13 +1,13 @@
 ---
 title: Avatar
-description: A person, as a photo, their initials, or a face generated from their name.
+description: A person, as their account's generated face, or a photo.
 ---
 
 import { AvatarDemo, AvatarFacesDemo, AvatarRingsDemo, AvatarStackDemo } from './avatar.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
-  One avatar for both apps. Web shows initials at Sm, Md and Lg; Fluent Mobile uses Xl for the
-  account and the generated faces that tell reviewers apart. Change them together.
+  One avatar for both apps, and one face per account on both: web at Sm, Md and Lg, Fluent Mobile
+  at Xl for the account and smaller on comments. Change them together.
 </Callout>
 
 <ComponentPreview>
@@ -48,10 +48,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar'
 
 ### Faces
 
-Give `name` and the avatar draws a face for that name, the same every time the person appears and
-on every device, with nothing uploaded. Its color comes from the person's turn: the first reviewer
-is green, then pink, purple, yellow, orange, and blue. Give `AvatarTurnOrder` the session's names in
-turn order, and every avatar inside picks up its color. Without it, the color comes from the name.
+Every account has a face, made when the account is, with nothing to pick or upload. Give `name`,
+and `seed` with the account's ID, and the avatar draws that face: the same on every phone and every
+screen, wherever the person shows up, from the Home header to a comment's marker. Its color is one
+of six hues, from the seed, so two people can share a color; their faces still differ, and their
+names always sit beside them, so color never has to say who someone is. Use faces for people, not
+initials. Initials stay for an account still loading, and a photo covers the face if there is
+one.
 
 A face is hidden from screen readers unless you pass `label`. Leave `label` out when the row or
 marker around it already names the person.
@@ -114,12 +117,17 @@ one while they record. Rings are 2px at every size.
       type: "'sm' | 'md' | 'lg' | 'xl' | number",
       default: "'md'",
       description:
-        'On Avatar and AvatarStack. 24, 32, 40, or 48px. Avatar also takes a size in px, like 28 on a marker or 132 for a handover.',
+        'On Avatar and AvatarStack. 24, 32, 40, or 48px. Avatar also takes a size in px, like 28 on a comment’s marker or 44 in a caption.',
     },
     {
       name: 'name',
       type: 'string',
-      description: 'On Avatar. Draws a generated face for the name, colored by turn.',
+      description: 'On Avatar. Draws the account’s generated face, in place of initials.',
+    },
+    {
+      name: 'seed',
+      type: 'string',
+      description: 'On Avatar. What the face is drawn from, ideally the account’s ID. Defaults to `name`.',
     },
     {
       name: 'ring',
