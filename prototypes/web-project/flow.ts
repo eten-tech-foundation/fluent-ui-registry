@@ -1,5 +1,7 @@
 import { defineFlow } from '@/components/prototype/define';
 
+import { stagePageIds, stagePages } from './parts/stage-data';
+
 export const webProjectFlow = defineFlow({
   id: 'web-project',
   title: 'Projects, milestones, and assigning chapters',
@@ -16,6 +18,7 @@ export const webProjectFlow = defineFlow({
     rail: 'mar-14',
     assigning: 'mar-14',
     assignments: '',
+    page: 'drafting',
   },
   knobs: [
     {
@@ -44,6 +47,12 @@ export const webProjectFlow = defineFlow({
         { value: 'grid', label: 'Grid' },
         { value: 'list', label: 'List' },
       ],
+    },
+    {
+      key: 'page',
+      label: 'Stage page',
+      kind: 'select',
+      options: stagePageIds.map(id => ({ value: id, label: stagePages[id].label })),
     },
   ],
   roots: ['projects'],
@@ -86,6 +95,17 @@ export const webProjectFlow = defineFlow({
       presentation: 'dialog',
       over: 'milestone',
     },
+    chapter: {
+      title: 'Chapter',
+      description:
+        'Mark 14 at each stage, seen by whoever’s turn it is: drafting, peer check, community review, the three checks, and complete.',
+      route: '/projects/$projectId/chapters/$chapterId',
+      variants: {
+        key: 'page',
+        label: 'every stage',
+        values: stagePageIds.map(id => ({ value: id, label: stagePages[id].label })),
+      },
+    },
   },
   flows: [
     { id: 'new-project', title: 'Start a project', steps: ['projects', 'new-project'] },
@@ -99,6 +119,11 @@ export const webProjectFlow = defineFlow({
       title: 'Assign a chapter',
       steps: ['projects', 'project', 'milestone', 'assign'],
     },
+    {
+      id: 'stages',
+      title: 'Take a chapter through its stages',
+      steps: ['projects', 'project', 'milestone', 'chapter'],
+    },
   ],
   links: [
     { id: 'projects.open', from: 'projects', to: 'project', kind: 'navigate' },
@@ -107,6 +132,14 @@ export const webProjectFlow = defineFlow({
     { id: 'project.add-milestone', from: 'project', to: 'add-milestone', kind: 'overlay' },
     { id: 'project.assign', from: 'project', to: 'assign', kind: 'overlay' },
     { id: 'milestone.assign', from: 'milestone', to: 'assign', kind: 'overlay' },
+    {
+      id: 'milestone.chapter',
+      from: 'milestone',
+      to: 'chapter',
+      kind: 'conditional',
+      when: 'Mark 14 is assigned',
+      label: 'Open chapter',
+    },
     {
       id: 'display~milestone',
       from: 'projects',
@@ -133,8 +166,28 @@ export const webProjectFlow = defineFlow({
     },
     {
       on: 'milestone',
-      kind: 'todo',
-      text: 'Review and Open passage go to the stage pages, which aren’t in this prototype yet.',
+      kind: 'decision',
+      text: 'The stage pages follow Mark 14 only. Once it’s assigned, its name in the rail and Open passage take you there; other chapters say so instead.',
+    },
+    {
+      on: 'chapter',
+      kind: 'decision',
+      text: 'The stage band, its ring and its one main action change with the stage. Advance and Mark complete move the prototype to the next stage page, signed in as whoever does it.',
+    },
+    {
+      on: 'chapter',
+      kind: 'decision',
+      text: 'Verse, Pericope and Chapter switch how the text is shown, not the Display setting. Chapter view stays off in drafting until every verse has text.',
+    },
+    {
+      on: 'chapter',
+      kind: 'decision',
+      text: 'The recordings player sits in the corner of the text column on every stage. When mobile has two takes for a verse, it names the conflict and a PM keeps one.',
+    },
+    {
+      on: 'chapter',
+      kind: 'question',
+      text: 'Does a send-back move the chapter back to Ana’s drafting, or keep it in this stage with her edits allowed?',
     },
     {
       on: 'assign',

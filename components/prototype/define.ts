@@ -41,6 +41,19 @@ export interface ScreenDef {
   position?: { x: number; y: number };
   /** The phone status bar's color mode on this screen, like canvas over a dark hero. */
   statusBarMode?: ColorMode;
+  /**
+   * Draws the screen again for each value of one state key, side by side in a row of its own on
+   * the canvas, like a chapter page at every stage. The prototype still shows it once.
+   */
+  variants?: ScreenVariants;
+}
+
+export interface ScreenVariants {
+  /** The state key each frame pins. */
+  key: string;
+  /** Names the row, like "every stage". */
+  label: string;
+  values: { value: StateValue; label: string }[];
 }
 
 export interface FlowDef {

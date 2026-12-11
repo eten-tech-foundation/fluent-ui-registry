@@ -4,6 +4,7 @@ import { CaretLeftIcon, CaretRightIcon, LockSimpleIcon, XIcon } from '@phosphor-
 import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
+import { useProto } from '@/components/prototype/provider';
 import { fillsTotal } from '@/registry/web/lib/workflow';
 import { AudioClip } from '@/registry/web/ui/audio-clip';
 import { Button } from '@/registry/web/ui/button';
@@ -32,11 +33,34 @@ import {
   verseRange,
 } from '../data';
 import { ChapterThumb, passageKey } from './book';
+import { pageForStatus } from './stage-data';
 import type { Display } from './use-project';
 
 /** A recording's length in this prototype: about ten seconds a verse. */
 const SECONDS_PER_VERSE = 10;
 const BAR_COUNT = 48;
+/** The chapter the stage pages follow. */
+const STORY = 'mar-14';
+
+/** Opens Mark 14's stage page once it's assigned. Other chapters say why they don't open. */
+function useOpenChapter(chapter: Chapter) {
+  const { setState } = useProto();
+  const allowed = chapter.id === STORY && isAssigned(chapter);
+  const onClick = (event: React.MouseEvent) => {
+    if (allowed) {
+      setState({ page: pageForStatus(chapter.status) });
+      return;
+    }
+    event.preventDefault();
+    toast(
+      chapter.id === STORY
+        ? 'Assign Mark 14 to start it'
+        : 'This prototype follows Mark 14 through its stages'
+    );
+  };
+  return { allowed, onClick };
+}
+
 /** Passages listed in the chapter rail before "more". */
 const LISTED = 4;
 
@@ -153,6 +177,7 @@ export function ChapterRail({
   onAssign: (ids: string[]) => void;
 }) {
   const [all, setAll] = React.useState(false);
+  const openChapter = useOpenChapter(chapter);
   const listed = all ? chapter.passages : chapter.passages.slice(0, LISTED);
   const more = chapter.passages.length - listed.length;
 
@@ -173,7 +198,18 @@ export function ChapterRail({
       <div className='flex items-center gap-4'>
         <ChapterThumb chapter={chapter} className='w-16' />
         <div className='flex min-w-0 flex-col gap-1'>
-          <h2 className='text-title'>{chapterName(chapter)}</h2>
+          <h2 className='text-title'>
+            <ProtoLink link='milestone.chapter' when={openChapter.allowed}>
+              <button
+                className='flex cursor-pointer items-center gap-1 rounded-control text-start outline-none hover:underline focus-visible:ring-2 focus-visible:ring-tone-ink'
+                type='button'
+                onClick={openChapter.onClick}
+              >
+                {chapterName(chapter)}
+                <CaretRightIcon aria-hidden className='size-4 text-fg-secondary' />
+              </button>
+            </ProtoLink>
+          </h2>
           <span className='text-meta text-fg-secondary'>{chapter.verses} verses</span>
           <StageLabel stage={chapter.status}>{statusLabels[chapter.status]}</StageLabel>
         </div>
@@ -263,6 +299,7 @@ export function PassageRail({
   onRail: (rail: string) => void;
 }) {
   const line = passageLine(chapter, passage);
+  const openChapter = useOpenChapter(chapter);
   const reference = `${chapter.book} ${passageRange(chapter, passage)}`;
   const seed = passageKey(chapter, passage);
   const duration = passage.recorded * SECONDS_PER_VERSE;
@@ -318,12 +355,11 @@ export function PassageRail({
       )}
 
       <div className='flex flex-col gap-2'>
-        <Button
-          variant={notes > 0 ? 'inverse' : 'outline'}
-          onClick={() => toast('The stage pages aren’t in this prototype yet')}
-        >
-          {notes > 0 ? `Review ${notes} ${notes === 1 ? 'note' : 'notes'}` : 'Open passage'}
-        </Button>
+        <ProtoLink link='milestone.chapter' when={openChapter.allowed}>
+          <Button variant={notes > 0 ? 'inverse' : 'outline'} onClick={openChapter.onClick}>
+            {notes > 0 ? `Review ${notes} ${notes === 1 ? 'note' : 'notes'}` : 'Open passage'}
+          </Button>
+        </ProtoLink>
         {notes > 0 ? (
           <span className='text-meta text-fg-secondary'>
             Opens the passage in Community review.

@@ -1,8 +1,11 @@
 'use client';
 
 import {
+  BellIcon,
   BooksIcon,
   BuildingsIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
   ChartBarIcon,
   FolderSimpleIcon,
   GearIcon,
@@ -14,8 +17,9 @@ import * as React from 'react';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import { Avatar, AvatarFallback, AvatarStack } from '@/registry/web/ui/avatar';
 import { Badge } from '@/registry/web/ui/badge';
+import { Button } from '@/registry/web/ui/button';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -32,6 +36,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/registry/web/ui/dropdown-menu';
+import { IconButton } from '@/registry/web/ui/icon-button';
 import {
   Sidebar,
   SidebarContent,
@@ -43,11 +48,13 @@ import {
 } from '@/registry/web/ui/sidebar';
 import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 import { toast } from '@/registry/web/ui/toaster';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/web/ui/tooltip';
 
 import { memberName, milestoneOf, project, roles, signedIn, withNotes } from './data';
+import { stagePageOf, stagePages, stagePeople } from './parts/stage-data';
 import { useProject } from './parts/use-project';
 
-const inProject = new Set(['project', 'milestone']);
+const inProject = new Set(['project', 'milestone', 'chapter']);
 
 const notBuilt = (what: string) => (event: React.MouseEvent) => {
   event.preventDefault();
@@ -56,8 +63,11 @@ const notBuilt = (what: string) => (event: React.MouseEvent) => {
 
 /** The account menu: the team first, then Settings, the Display setting, and Log out. */
 function AccountMenu() {
-  const { role, display, setState } = useProject();
-  const me = signedIn[role];
+  const { role, display, setState, base, state } = useProject();
+  // On a stage page, whoever's turn it is is signed in.
+  const stagePerson = base === 'chapter' ? stagePages[stagePageOf(state.page)].person : undefined;
+  const me = stagePerson ?? signedIn[role];
+  const roleLine = stagePerson ? stagePeople[stagePerson]?.role : roles[role];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -70,8 +80,8 @@ function AccountMenu() {
             <AvatarFallback>{me}</AvatarFallback>
           </Avatar>
           <span className='flex min-w-0 flex-col'>
-            <span className='truncate text-label'>{memberName(me)}</span>
-            <span className='truncate text-body-sm text-fg-secondary'>{roles[role]}</span>
+            <span className='truncate text-label'>{stagePeople[me]?.name ?? memberName(me)}</span>
+            <span className='truncate text-body-sm text-fg-secondary'>{roleLine}</span>
           </span>
         </button>
       </DropdownMenuTrigger>
@@ -116,7 +126,9 @@ function AccountMenu() {
 
 function Crumbs() {
   const { base, back, state } = useProto();
-  const milestone = base === 'milestone' ? milestoneOf(String(state.milestone)) : null;
+  const milestone =
+    base === 'milestone' || base === 'chapter' ? milestoneOf(String(state.milestone)) : null;
+  const chapter = base === 'chapter';
   return (
     <>
       <BreadcrumbItem>
@@ -132,7 +144,9 @@ function Crumbs() {
         <>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            {milestone ? (
+            {chapter ? (
+              <span>{project.name}</span>
+            ) : milestone ? (
               <BreadcrumbLink
                 href='#'
                 onClick={event => {
@@ -152,11 +166,77 @@ function Crumbs() {
         <>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{milestone.name}</BreadcrumbPage>
+            {chapter ? (
+              <BreadcrumbLink
+                href='#'
+                onClick={event => {
+                  event.preventDefault();
+                  back();
+                }}
+              >
+                {milestone.name}
+              </BreadcrumbLink>
+            ) : (
+              <BreadcrumbPage>{milestone.name}</BreadcrumbPage>
+            )}
+          </BreadcrumbItem>
+        </>
+      ) : null}
+      {chapter ? (
+        <>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Mark 14</BreadcrumbPage>
           </BreadcrumbItem>
         </>
       ) : null}
     </>
+  );
+}
+
+/** A chapter's top bar: who's on it, the chapters on either side, and notifications. */
+function ChapterBar() {
+  const { state } = useProto();
+  const page = stagePages[stagePageOf(state.page)];
+  const people = [page.person, ...page.people];
+  const elsewhere = () => toast('This prototype follows Mark 14 through its stages');
+  return (
+    <div className='ms-auto flex items-center gap-4'>
+      <AvatarStack max={4} overflowLabel={count => `${count} more`} size='sm'>
+        {people.map(person => (
+          <Tooltip key={person}>
+            <TooltipTrigger asChild>
+              <Avatar label={stagePeople[person]?.name ?? person}>
+                <AvatarFallback>{person}</AvatarFallback>
+              </Avatar>
+            </TooltipTrigger>
+            <TooltipContent>
+              {person === 'AR' && page.status === 'linguist_check'
+                ? 'Ana R. is editing v24'
+                : (stagePeople[person]?.name ?? person)}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </AvatarStack>
+      <div className='flex items-center gap-1 text-meta'>
+        <Button size='sm' variant='ghost' onClick={elsewhere}>
+          <CaretLeftIcon />
+          Mark 13
+        </Button>
+        <span className='text-fg-secondary tabular-nums'>14 of 16</span>
+        <Button size='sm' variant='ghost' onClick={elsewhere}>
+          Mark 15
+          <CaretRightIcon />
+        </Button>
+      </div>
+      <IconButton
+        label='Notifications'
+        variant='ghost'
+        onClick={() => toast('Notifications aren’t in this prototype')}
+      >
+        <BellIcon />
+      </IconButton>
+    </div>
   );
 }
 
@@ -211,6 +291,7 @@ export function WebShell({ children }: { children: React.ReactNode }) {
               <Crumbs />
             </BreadcrumbList>
           </Breadcrumb>
+          {base === 'chapter' ? <ChapterBar /> : null}
         </AppShellHeader>
         <AppShellMain className='flex flex-col'>{children}</AppShellMain>
       </AppShellBody>

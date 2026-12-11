@@ -90,7 +90,7 @@ function NeedsAttention({ chapters }: { chapters: Chapter[] }) {
                 <Button
                   size='sm'
                   variant='outline'
-                  onClick={() => toast('The stage pages aren’t in this prototype yet')}
+                  onClick={() => toast('This prototype follows Mark 14 through its stages')}
                 >
                   Review
                 </Button>

@@ -7,19 +7,20 @@ import { cn } from '@/registry/web/lib/cn';
 
 import { type Display, type FromFrame, frameUrl, type Rect, receive, send } from '../bridge';
 import type { Flow, FlowState } from '../define';
-import type { FrameBox } from '../layout';
+import type { FrameBox, VariantBox } from '../layout';
 import { hatched } from '../stub-screen';
 
 interface CanvasFrameProps {
   flow: Flow;
-  box: FrameBox;
+  /** A screen's frame, or one of its variants. */
+  box: FrameBox | VariantBox;
   /** Load the screen. Frames stay as placeholders until they first scroll into view. */
   mounted: boolean;
   selected: boolean;
   state: FlowState;
   display: Display;
   onSelect: (id: string) => void;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, pin?: FlowState) => void;
   onHotspots: (id: string, rects: Record<string, Rect>) => void;
 }
 
@@ -35,8 +36,15 @@ export const CanvasFrame = React.memo(function CanvasFrame({
   onOpen,
   onHotspots,
 }: CanvasFrameProps) {
-  const screen = flow.screens[box.id];
+  const variant = 'screen' in box ? box : undefined;
+  const screenId = variant?.screen ?? box.id;
+  const screen = flow.screens[screenId];
   const phone = flow.device === 'phone';
+  const title = variant?.label ?? screen?.title ?? box.id;
+  const frameState = React.useMemo(
+    () => (variant ? { ...state, ...variant.pin } : state),
+    [state, variant]
+  );
   return (
     <div
       className='absolute'
@@ -45,9 +53,9 @@ export const CanvasFrame = React.memo(function CanvasFrame({
       style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
       onClick={event => {
         event.stopPropagation();
-        onSelect(box.id);
+        onSelect(screenId);
       }}
-      onDoubleClick={() => onOpen(box.id)}
+      onDoubleClick={() => onOpen(screenId, variant?.pin)}
     >
       <div
         className='absolute start-0 bottom-full flex origin-bottom-left scale-(--frame-label) flex-col pb-2'
@@ -58,12 +66,16 @@ export const CanvasFrame = React.memo(function CanvasFrame({
             'truncate text-label',
             selected ? 'text-accent-primary' : 'text-fg-primary'
           )}
-          title={screen?.title ?? box.id}
+          title={title}
         >
-          {screen?.title ?? box.id}
+          {title}
         </span>
         <span className='truncate font-meta text-meta text-fg-secondary'>
-          {box.id}
+          {variant
+            ? `${screenId} · ${Object.entries(variant.pin)
+                .map(([key, value]) => `${key} ${String(value)}`)
+                .join(', ')}`
+            : box.id}
           {screen?.presentation ? ` · ${screen.presentation}` : null}
         </span>
       </div>
@@ -81,10 +93,11 @@ export const CanvasFrame = React.memo(function CanvasFrame({
           <LiveFrame
             display={display}
             flow={flow}
-            id={box.id}
+            frameId={box.id}
+            id={screenId}
             size={box}
-            state={state}
-            title={screen?.title ?? box.id}
+            state={frameState}
+            title={title}
             onHotspots={onHotspots}
           />
         ) : (
@@ -126,7 +139,10 @@ function StubFrame({ title, figma }: { title: string; figma?: string }) {
 
 interface LiveFrameProps {
   flow: Flow;
+  /** The screen it loads. */
   id: string;
+  /** The frame's own id on the board, for its hotspots. */
+  frameId: string;
   title: string;
   size: { width: number; height: number };
   state: FlowState;
@@ -134,7 +150,7 @@ interface LiveFrameProps {
   onHotspots: (id: string, rects: Record<string, Rect>) => void;
 }
 
-function LiveFrame({ flow, id, title, size, state, display, onHotspots }: LiveFrameProps) {
+function LiveFrame({ flow, id, frameId, title, size, state, display, onHotspots }: LiveFrameProps) {
   const ref = React.useRef<HTMLIFrameElement>(null);
   // The address is fixed at mount so knob changes post a message instead of reloading the frame.
   const [src] = React.useState(() =>
@@ -155,12 +171,12 @@ function LiveFrame({ flow, id, title, size, state, display, onHotspots }: LiveFr
         send(ref.current?.contentWindow, { type: 'state', state: latest.current.state });
         send(ref.current?.contentWindow, { type: 'display', display: latest.current.display });
       } else if (message?.type === 'hotspots') {
-        onHotspots(id, message.rects);
+        onHotspots(frameId, message.rects);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [id, onHotspots]);
+  }, [frameId, onHotspots]);
 
   return (
     <iframe

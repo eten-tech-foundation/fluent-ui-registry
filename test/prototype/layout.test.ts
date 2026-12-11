@@ -45,10 +45,31 @@ describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s'
     expect(layoutFlow({ ...flow, links: [] }, size).frames).toEqual(layout.frames);
   });
 
+  it('draws each variant once, in a row right after the screen’s own row', () => {
+    for (const [id, screen] of Object.entries(flow.screens)) {
+      const boxes = layout.variants.filter(box => box.screen === id);
+      expect(boxes.map(box => box.pin[screen.variants?.key ?? ''])).toEqual(
+        screen.variants?.values.map(option => option.value) ?? []
+      );
+      if (!boxes.length) continue;
+      const rowIds = layout.rows.map(row => row.id);
+      const own = rowIds.indexOf(layout.frames[id]?.row ?? '');
+      const variantsRow = rowIds.indexOf(`${id}~variants`);
+      expect(variantsRow, id).toBeGreaterThan(own);
+      expect(
+        rowIds
+          .slice(own + 1, variantsRow)
+          .every(row => layout.rows.find(r => r.id === row)?.variantsOf),
+        id
+      ).toBe(true);
+    }
+  });
+
   it('keeps rows and their labels from overlapping', () => {
     const rowIds = layout.rows.map(row => row.id);
+    const boxes = [...Object.values(layout.frames), ...layout.variants];
     for (let index = 1; index < rowIds.length; index++) {
-      const above = Object.values(layout.frames).filter(box => box.row === rowIds[index - 1]);
+      const above = boxes.filter(box => box.row === rowIds[index - 1]);
       const bottom = Math.max(...above.map(box => box.y + box.height));
       const labelTop = layout.rows[index]!.y - layout.labels.row;
       expect(labelTop).toBeGreaterThan(bottom);
@@ -57,10 +78,15 @@ describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s'
 
   it('mirrors for right-to-left', () => {
     const rtl = layoutFlow(flow, { ...size, dir: 'rtl' });
-    const right = Math.max(...Object.values(layout.frames).map(box => box.x + box.width));
+    const right = Math.max(
+      ...[...Object.values(layout.frames), ...layout.variants].map(box => box.x + box.width)
+    );
     for (const [id, box] of Object.entries(layout.frames)) {
       expect(rtl.frames[id]?.x, id).toBe(right - box.x - box.width);
       expect(rtl.frames[id]?.y, id).toBe(box.y);
     }
+    layout.variants.forEach((box, index) => {
+      expect(rtl.variants[index]?.x, box.id).toBe(right - box.x - box.width);
+    });
   });
 });

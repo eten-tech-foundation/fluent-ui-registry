@@ -1,4 +1,4 @@
-import type { Direction, Flow } from './define';
+import type { Direction, Flow, FlowState } from './define';
 import { notesOn } from './graph';
 
 export interface FrameBox {
@@ -11,9 +11,20 @@ export interface FrameBox {
   row: string;
 }
 
+/** One extra frame of a screen with variants, pinned to one value of its state key. */
+export interface VariantBox extends FrameBox {
+  /** The screen it draws. */
+  screen: string;
+  /** What it overrides in the scenario's state. */
+  pin: FlowState;
+  label: string;
+}
+
 export interface RowBox {
   id: string;
   title: string;
+  /** Set on a row of variants: the screen they're of. */
+  variantsOf?: string;
   /** Where the row's label anchors: its bottom corner on the start side, above the frame labels. */
   x: number;
   y: number;
@@ -21,6 +32,8 @@ export interface RowBox {
 
 export interface Layout {
   frames: Record<string, FrameBox>;
+  /** Extra frames for screens with variants, each row after the row the screen is in. */
+  variants: VariantBox[];
   /** Frames in reading order, for stepping with Tab. */
   order: string[];
   rows: RowBox[];
@@ -49,6 +62,8 @@ export const unsortedRow = 'unsorted';
  */
 export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOptions): Layout {
   const gap = Math.max(160, Math.round(width * 0.3));
+  // Variants have no links between them, so they sit closer together.
+  const variantGap = Math.max(64, Math.round(width * 0.08));
   const labels = { frame: Math.round(height * 0.1), row: Math.round(height * 0.16) };
   const rowGap = Math.max(160, Math.round(height * 0.15));
   const noteSlot = Math.round(Math.min(260, Math.max(140, width * 0.35)));
@@ -82,6 +97,7 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
   if (unsorted.length) sequences.push({ id: unsortedRow, title: 'Unsorted', screens: unsorted });
 
   const frames: Record<string, FrameBox> = {};
+  const variants: VariantBox[] = [];
   const rows: RowBox[] = [];
   const order: string[] = [];
   let y = 0;
@@ -102,6 +118,34 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
     rows.push({ id: sequence.id, title: sequence.title, x: 0, y: top - labels.frame });
     const mostNotes = Math.max(0, ...sequence.screens.map(id => notesOn(flow, id).length));
     y = top + height + mostNotes * noteSlot + rowGap;
+
+    for (const id of sequence.screens) {
+      const screen = flow.screens[id];
+      if (!screen?.variants) continue;
+      const rowId = `${id}~variants`;
+      const variantTop = y + labels.row + labels.frame;
+      screen.variants.values.forEach((option, index) => {
+        variants.push({
+          id: `${id}~${String(option.value)}`,
+          screen: id,
+          pin: { [screen.variants!.key]: option.value },
+          label: option.label,
+          x: index * (width + variantGap),
+          y: variantTop,
+          width,
+          height,
+          row: rowId,
+        });
+      });
+      rows.push({
+        id: rowId,
+        title: `${screen.title}, ${screen.variants.label}`,
+        variantsOf: id,
+        x: 0,
+        y: variantTop - labels.frame,
+      });
+      y = variantTop + height + rowGap;
+    }
   }
 
   if (dir === 'rtl') {
@@ -109,21 +153,24 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
       0,
       ...Object.values(frames)
         .filter(frame => !flow.screens[frame.id]?.position)
-        .map(frame => frame.x + frame.width)
+        .map(frame => frame.x + frame.width),
+      ...variants.map(frame => frame.x + frame.width)
     );
     for (const frame of Object.values(frames)) {
       if (!flow.screens[frame.id]?.position) frame.x = right - frame.x - frame.width;
     }
+    for (const frame of variants) frame.x = right - frame.x - frame.width;
     for (const row of rows) row.x = right;
   }
 
-  const boxes = Object.values(frames);
+  const boxes = [...Object.values(frames), ...variants];
   const minX = Math.min(0, ...boxes.map(frame => frame.x));
   const minY = Math.min(0, ...boxes.map(frame => frame.y));
   const maxX = Math.max(0, ...boxes.map(frame => frame.x + frame.width));
   const maxY = Math.max(0, ...boxes.map(frame => frame.y + frame.height));
   return {
     frames,
+    variants,
     order,
     rows,
     bounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
