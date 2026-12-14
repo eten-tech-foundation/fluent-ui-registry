@@ -91,6 +91,19 @@ offline), keep it **one screen** driven by a state key, not one screen per state
    **Gaps · N** tab: not built, nothing leads here, related, conditional, and notes. Report what's there
    when you hand back, along with where the screens differ from their source.
 
+### Leave the person's canvas alone
+
+The person usually has the prototype's canvas open in the same browser you're checking with, and works
+from it while you work. Checking a screen must never take them out of it.
+
+- **Check in your own tab.** Open a new background tab for any check, do everything there (frame URLs,
+  viewport sizes, clicks), and close it when you're done. Never navigate, resize or click through in
+  the tab they're looking at.
+- **Prefer the canvas itself.** A variant row or a frame on the canvas often shows the state already;
+  read it there before opening anything.
+- **If their tab moved anyway**, put it straight back on `/prototype/<id>` in Canvas view (C) and say
+  so.
+
 ## Landing it
 
 - One prototype, or one coherent step of one, per PR.
