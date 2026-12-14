@@ -261,7 +261,7 @@ function TakeModeBody({
               className='relative pt-10 transition-transform duration-release ease-standard motion-reduce:transition-none'
               style={{ transform: `translateY(${scroll}px)` }}
             >
-              <div className='ms-[76px] me-6 flex flex-wrap gap-y-1' ref={wordsRef}>
+              <div className='ms-[56px] me-6 flex flex-wrap gap-y-1' ref={wordsRef}>
                 {script.map((w, i) => (
                   <Word key={i} size='lead' variant={styleOf(w)}>
                     {w.text}
@@ -289,7 +289,7 @@ function TakeModeBody({
               ) : null}
               {recording ? (
                 <NoteCardRecording
-                  className='absolute start-[60px]'
+                  className='absolute start-[56px]'
                   levels={live}
                   rangeLabel={rangeLabel}
                   style={{ top: lineAt(range.start) }}
@@ -298,7 +298,7 @@ function TakeModeBody({
               {writing !== null ? (
                 <NoteCardWriting
                   author={me}
-                  className='absolute start-[60px] end-6 z-10'
+                  className='absolute start-[56px] end-6 z-10'
                   onSave={() => {
                     save({ text: writing.trim() });
                     setWriting(null);

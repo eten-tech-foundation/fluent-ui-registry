@@ -331,6 +331,25 @@ describe('AttentionCard', () => {
     expect(onClick).toHaveBeenCalled();
   });
 
+  it('opens a piece of work when it has media, with no dot and its action read', () => {
+    render(
+      <AttentionCard
+        actionLabel='Start recording'
+        eyebrow='Draft · Gospels Phase 1'
+        media={<span data-testid='cover' />}
+        title='One of you will betray me'
+      />
+    );
+    const card = screen.getByRole('button', {
+      name: 'Draft · Gospels Phase 1. One of you will betray me. Start recording.',
+    });
+    expect(card.querySelector('[data-slot=attention-card-media]')).toContainElement(
+      screen.getByTestId('cover')
+    );
+    expect(card.querySelector('.rounded-full.bg-accent-primary')).toBeNull();
+    expect(card).not.toHaveAttribute('data-phase');
+  });
+
   it('becomes its stage’s banner, with its icon for the dot', () => {
     render(
       <AttentionCard

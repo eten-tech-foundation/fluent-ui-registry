@@ -733,7 +733,7 @@
       "name": "cover",
       "type": "registry:ui",
       "title": "Cover",
-      "description": "Book and passage covers: generated art, a large heading, and a status badge.",
+      "description": "Book, chapter and passage covers: generated art, a ring in the corner, and a large heading with its eyebrow just above it.",
       "dependencies": ["motion", "radix-ui"],
       "registryDependencies": [
         "@fluent/cn",
@@ -964,7 +964,7 @@
       "name": "attention-card",
       "type": "registry:ui",
       "title": "Attention card",
-      "description": "Something on Home that needs me, told as a sentence, with what to do about it. Give it a stage and it becomes that stage’s banner.",
+      "description": "Something on Home that needs me, told as a sentence, with what to do about it. Give it a stage and it becomes that stage’s banner; give it media, like a cover, and it opens that work, as Next up does.",
       "dependencies": ["@phosphor-icons/react"],
       "registryDependencies": ["@fluent/cn", "@fluent/workflow", "@fluent/avatar"],
       "files": [

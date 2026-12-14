@@ -4,6 +4,8 @@ import { ChatsCircleIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { AttentionCard } from '@/registry/web/ui/attention-card';
+import { CoverFace } from '@/registry/web/ui/cover';
+import { countFills, StageRing } from '@/registry/web/ui/stage-ring';
 
 const fixtures = [
   {
@@ -73,3 +75,36 @@ export function AttentionCardDemo() {
   );
 }
 // #endregion AttentionCardDemo
+
+// #region AttentionCardMedia
+export function AttentionCardMedia() {
+  return (
+    <div
+      className='flex w-full max-w-sm flex-col gap-3 rounded-card bg-bg-default p-5'
+      data-mode='hardware'
+    >
+      <AttentionCard
+        eyebrow='Ready to send'
+        icon={<ChatsCircleIcon weight='fill' />}
+        stage='peer_check'
+        title='Send Mark 14 to your peers'
+      />
+      <AttentionCard
+        actionLabel='Start recording'
+        eyebrow='Draft · Gospels Phase 1'
+        media={
+          <CoverFace
+            badge={<StageRing fills={countFills(0, 5)} />}
+            eyebrow='Mark 14'
+            groupSeed='Mark'
+            heading='17–21'
+            progress={0}
+            seed='Mark 14:17–21'
+          />
+        }
+        title='One of you will betray me'
+      />
+    </div>
+  );
+}
+// #endregion AttentionCardMedia

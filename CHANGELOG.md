@@ -4,6 +4,15 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `cover`: the eyebrow moves from the top corner to just above the heading, and is optional. Use it
+  only over a verse range, like "Mark 14" above "17–21"; books and chapters drop it, so remove
+  `eyebrow='Book'`. The top of the art now holds only the ring, so a cover reads when cropped or
+  blown up. `BookCover` and `PassageCover` take `meta`, one quieter line under the cover only when
+  something needs me, like "3 yours" or "2 comments". `CoverFace` takes `title`, the passage's
+  name on the art, for large covers.
+- `attention-card`: a new `media` slot, a small picture at the start like a passage's cover. With
+  it the card opens that piece of work, as Fluent Mobile's Next up does, so Home's banners and Next
+  up are one card. No dot shows with media.
 - `stage-ring`: a new `kind` prop. `kind='stage'` fills each segment in as a solid quarter, split by a
   cross through the center, so a stage ring reads apart from a count ring; `count`, the default, stays an outlined ring. Pass
   `kind='stage'` wherever you draw `ringFills()` or `ringFillsOf()`. `stage-label` already does.

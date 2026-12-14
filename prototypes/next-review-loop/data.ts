@@ -10,12 +10,15 @@ export const project = {
 export const joseph = { name: 'Joseph', chapters: 3 };
 export const ravi = { name: 'Ravi', chapters: 2 };
 
-/** Home's books. Art is seeded as the app seeds it: `${book}:book`, grouped by book. */
+/**
+ * Home's books. Art is seeded as the app seeds it: `${book}:book`, grouped by book. `yours` is how
+ * many of its chapters are each person's to do, drafting or checking.
+ */
 export const books = [
   {
     name: 'Mark',
     milestone: project.milestone,
-    counts: '3 yours · 2 with others · 11 open',
+    yours: { Joseph: 3, Ravi: 1 } as Record<string, number>,
     recorded: 0.42,
     chapters: 16,
     linked: true,
@@ -23,7 +26,7 @@ export const books = [
   {
     name: 'Ruth',
     milestone: 'Old Testament stories',
-    counts: '2 yours · 2 open',
+    yours: { Joseph: 2 } as Record<string, number>,
     recorded: 0.62,
     chapters: 4,
     linked: false,
@@ -31,7 +34,7 @@ export const books = [
   {
     name: 'Jonah',
     milestone: 'Old Testament stories',
-    counts: '4 peer checked',
+    yours: {} as Record<string, number>,
     recorded: 1,
     chapters: 4,
     peerChecked: true,

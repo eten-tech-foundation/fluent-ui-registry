@@ -35,6 +35,12 @@ export interface AttentionCardProps extends Omit<
    * way anyone can read, like a chat bubble for Peer Check. It takes the eyebrow's color.
    */
   icon?: React.ReactNode;
+  /**
+   * A small picture at the start, like the cover of the passage the card opens. With it, the card
+   * opens a piece of work rather than asking for something: the eyebrow says where it stands and
+   * the title names it, and `actionLabel` says what opening it does.
+   */
+  media?: React.ReactNode;
   /** The card's name. Defaults to the eyebrow, title and action label as sentences. */
   label?: string;
 }
@@ -43,7 +49,8 @@ export interface AttentionCardProps extends Omit<
  * Something on Fluent Mobile's Home that needs me: what kind of thing, then what to do, as one
  * sentence. The whole card is one button, with a chevron at its end like a row. Give it a `stage`
  * and it becomes that stage's banner, in the phase tint and the phase's text color; give it an
- * `icon` to say what the stage is about.
+ * `icon` to say what the stage is about. Give it `media`, like a cover, and it opens that piece of
+ * work instead, as Next up does: the same card, so Home reads as one list.
  */
 export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardProps>(
   function AttentionCard(
@@ -54,6 +61,7 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
       faces = [],
       stage,
       icon,
+      media,
       label = [eyebrow, title, actionLabel].filter(Boolean).join('. ') + '.',
       className,
       ...props
@@ -66,6 +74,7 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
         className={cn(
           'flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-scale-md)] bg-surface-default p-4 text-start transition-opacity duration-press ease-standard outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default active:opacity-70',
           stage && 'bg-phase-tint',
+          media != null && 'gap-4 p-3 pe-4',
           className
         )}
         data-phase={stage ? phaseOf(stage) : undefined}
@@ -74,6 +83,11 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
         type='button'
         {...props}
       >
+        {media != null ? (
+          <span aria-hidden className='w-16 shrink-0' data-slot='attention-card-media'>
+            {media}
+          </span>
+        ) : null}
         <span className='flex min-w-0 flex-1 flex-col gap-1.5'>
           <span
             className={cn('flex items-center gap-2', stage ? 'text-phase-fg' : 'text-fg-secondary')}
@@ -85,7 +99,7 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
               >
                 {icon}
               </span>
-            ) : stage ? null : (
+            ) : stage || media != null ? null : (
               <span className='size-2 shrink-0 rounded-full bg-accent-primary' />
             )}
             <span className='truncate text-meta'>{eyebrow}</span>

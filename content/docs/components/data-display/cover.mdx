@@ -3,7 +3,7 @@ title: Cover
 description: Book and passage covers, with generated art that grows bluer as the work gets done.
 ---
 
-import { CoverBooks, CoverDemo } from './cover.demo';
+import { CoverAnatomy, CoverBooks, CoverDemo, CoverLarge } from './cover.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
   Fluent Mobile draws the same covers in `BookCover`, `PassageCover` and `CoverFace`, from the same
@@ -68,6 +68,64 @@ everywhere, and covers that share a `groupSeed` share a style. The art starts da
 blue as `progress` goes from 0 to 1, and finished work sits on a dark blue ground, so it reads as
 done at a glance. Pass the same share the ring shows, so the art and the ring agree.
 
+### What goes where
+
+Every tile follows one rule: the heading names the work, and only what tells it apart from its
+neighbours goes on the art. Under it goes the work's name, and one more line only when something
+there needs me.
+
+<ComponentPreview>
+<Preview>
+  <CoverAnatomy />
+</Preview>
+<Code>
+
+```tsx file=./cover.demo.tsx#region=CoverAnatomy
+
+```
+
+</Code>
+</ComponentPreview>
+
+| Tile    | On the art                                              | Under it, always            | Under it, only when it needs me                          |
+| ------- | ------------------------------------------------------- | --------------------------- | -------------------------------------------------------- |
+| Book    | The ring, and the book's name                           | Nothing                     | `meta`: "3 yours", or "Open peer check"                  |
+| Chapter | The ring, and its reference, like "Mark 14"             | Nothing                     | `meta`: whose it is, with their face, when it isn't mine |
+| Passage | The ring, "Mark 14" as the eyebrow, and the verse range | `title`: the passage's name | `meta`: "2 comments" once changes are requested          |
+
+- **The eyebrow only appears above a verse range.** A range like "17–21" means nothing without its
+  book and chapter, so "Mark 14" sits directly above it, in sentence case. A book's name and a
+  chapter's reference already say what they are, so they get no eyebrow. Never label the kind of
+  tile, like "Book": the section heading already says it.
+- **The passage's name is the line people know.** Many recognise the story before its reference,
+  so it always goes under a passage.
+- **Leave out what the ring or the page already says:** how much is done or complete, the
+  milestone every book shares, and work that's with someone else.
+- **Stage stays out of tiles.** "In peer check" and "Waiting to send" go in rows, with a
+  [Stage label](/docs/components/data-display/stage-label). A count of what to act on, like
+  comments, isn't a stage.
+- **The top of the art holds only the ring.** With the words at the bottom, a cover can be cropped
+  from the top or blown up large and still read.
+
+### Large
+
+The layout holds at any size, so a cover can be a hero, or bigger than the card it sits in. On a
+large `CoverFace`, the passage's name can move onto the art with `title`. Keep it under small tiles,
+where it would be too small to read.
+
+<ComponentPreview>
+<Preview>
+  <CoverLarge />
+</Preview>
+<Code>
+
+```tsx file=./cover.demo.tsx#region=CoverLarge
+
+```
+
+</Code>
+</ComponentPreview>
+
 ### The badge
 
 The top end corner holds a bare count ring: no plate behind it and no words, in the cover's text
@@ -96,15 +154,15 @@ With `asChild`, `PassageCover` renders your link or button as the tile, with the
 inside it, and a focus ring around it. Everything inside is a span, so it is valid in
 either. Without `asChild`, it is a plain block.
 
-All text comes from props: the eyebrow, heading, title, and the ring's label. Build
+All text comes from props: the eyebrow, heading, title, meta, and the ring's label. Build
 them with your translation function.
 
 ## Examples
 
 ### Books
 
-`BookCover` uses the darker ground, with page edges stacked above it. Put the book's details under
-it yourself.
+`BookCover` uses the darker ground, with page edges stacked above it. Its `meta` line sits under
+it.
 
 <ComponentPreview>
 <Preview>
@@ -132,14 +190,14 @@ it yourself.
     {
       name: 'eyebrow',
       type: 'ReactNode',
-      required: true,
-      description: 'The small line at the top, like "Mark 14".',
+      description:
+        'A small line just above the heading, like "Mark 14" over a verse range. Leave it out for books and chapters.',
     },
     {
       name: 'heading',
       type: 'string',
       required: true,
-      description: 'Set large at the bottom, like a verse range or a book name.',
+      description: "Set large at the bottom: a book's name, a chapter's reference, or a verse range.",
     },
     {
       name: 'seed',
@@ -159,7 +217,18 @@ it yourself.
       description: 'Covers with the same group seed share an art style. Defaults to seed.',
     },
     { name: 'badge', type: 'ReactNode', description: 'The top end corner: a bare count ring.' },
-    { name: 'title', type: 'ReactNode', description: 'On PassageCover. Up to two lines.' },
+    {
+      name: 'title',
+      type: 'ReactNode',
+      description:
+        "The passage's name, up to two lines. Under the cover on PassageCover; on the art on CoverFace, for large covers only.",
+    },
+    {
+      name: 'meta',
+      type: 'ReactNode',
+      description:
+        'On PassageCover and BookCover. One quieter line under the cover, only when something needs me, like "2 comments".',
+    },
     {
       name: 'asChild',
       type: 'boolean',
