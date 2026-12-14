@@ -125,13 +125,17 @@ export function HomeShell({ person, attention, bookLink, children }: HomeShellPr
         <p className='text-meta text-fg-secondary'>{person.chapters} chapters</p>
       </div>
       {attention ? <div className='flex flex-col gap-3 px-5 pt-5'>{attention}</div> : null}
-      <Books link={bookLink} />
       {children}
+      {/* Books close Home: first what needs you, then what's next, then everything. */}
+      <Books link={bookLink} person={person.name} />
     </NextScreen>
   );
 }
 
-/** Home's Books: two across, each with its milestone and counts under the cover. */
+/**
+ * Home's Books: two across. Under a cover, only how many chapters are yours, and nothing when none
+ * are: the ring says how far the book is, and the milestone is the same for most books.
+ */
 /**
  * A cover's ring, as Figma draws a passage through its states: one segment per verse (a book: per
  * chapter; past 12, one arc), in the cover's text colour, with no words. A pericope fills in one
@@ -154,12 +158,13 @@ export function TileRing({
   );
 }
 
-export function Books({ link }: { link?: string }) {
+export function Books({ link, person }: { link?: string; person: string }) {
   return (
     <section>
       <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Books</h2>
       <div className='flex flex-wrap justify-between gap-y-5 px-5'>
         {books.map(book => {
+          const yours = book.yours[person];
           const content = (
             <>
               <BookCover
@@ -170,21 +175,19 @@ export function Books({ link }: { link?: string }) {
                     total={book.chapters}
                   />
                 }
-                eyebrow='Book'
                 groupSeed={book.name}
                 heading={book.name}
+                meta={yours ? `${yours} yours` : undefined}
                 progress={book.recorded}
                 seed={`${book.name}:book`}
               />
-              <span className='truncate text-meta text-fg-secondary'>{book.milestone}</span>
-              <span className='text-meta text-fg-secondary'>{book.counts}</span>
             </>
           );
           const className = 'flex w-[47%] flex-col gap-1 text-start';
           return link && book.linked ? (
             <ProtoLink key={book.name} link={link}>
               <button
-                aria-label={`${book.name}, ${book.milestone}, ${book.counts}. Open book page.`}
+                aria-label={`${book.name}${yours ? `, ${yours} yours` : ''}. Open book page.`}
                 className={cn(
                   className,
                   'cursor-pointer rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-tone-ink active:opacity-70'

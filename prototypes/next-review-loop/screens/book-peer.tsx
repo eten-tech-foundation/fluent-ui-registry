@@ -6,6 +6,7 @@ import {
   NextScreen,
   SyncCloud,
 } from '@/components/prototype/mobile/next-skin';
+import { Avatar } from '@/registry/web/ui/avatar';
 
 import { chapter, joseph, passages, project } from '../data';
 import { Cover } from './book';
@@ -31,10 +32,12 @@ export function BookPeerScreen() {
         </p>
       </div>
       <section className='flex flex-col gap-3 pt-6'>
-        <div className='flex flex-col gap-0.5 px-5'>
+        <div className='flex flex-col gap-1 px-5'>
           <h2 className='text-title text-fg-primary'>Chapter {chapter.number}</h2>
-          <p className='text-meta text-fg-secondary'>
-            In your peer check · {joseph.name}’s recording
+          {/* Whose chapter, with their face: the one thing a peer checker's book page adds. */}
+          <p className='flex items-center gap-1.5 text-meta text-fg-secondary'>
+            <Avatar name={joseph.name} size={20} />
+            {joseph.name}’s · In your peer check
           </p>
         </div>
         <div className='flex flex-wrap justify-between gap-y-5 px-5'>

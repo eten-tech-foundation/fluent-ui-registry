@@ -126,9 +126,23 @@ describe('covers', () => {
   });
 
   it('stack page edges on a book', () => {
-    render(<BookCover eyebrow='Book' heading='Mark' progress={0.5} seed='Mark' />);
+    render(<BookCover heading='Mark' progress={0.5} seed='Mark' />);
     const book = screen.getByText('Mark').closest('[data-slot=book-cover]');
     expect(book?.querySelectorAll(':scope > [aria-hidden]')).toHaveLength(2);
+  });
+
+  it('set the eyebrow just above the heading, and a book has none', () => {
+    const { container } = render(
+      <CoverFace eyebrow='Mark 14' heading='17–21' progress={0} seed='m' title='The betrayal' />
+    );
+    const eyebrow = container.querySelector('[data-slot=cover-eyebrow]');
+    expect(eyebrow?.nextElementSibling).toHaveTextContent('17–21');
+    expect(container.querySelector('[data-slot=cover-title]')).toHaveTextContent('The betrayal');
+    const { container: book } = render(
+      <BookCover heading='Ruth' meta='2 yours' progress={0} seed='Ruth' />
+    );
+    expect(book.querySelector('[data-slot=cover-eyebrow]')).toBeNull();
+    expect(book.querySelector('[data-slot=cover-meta]')).toHaveTextContent('2 yours');
   });
 
   it('become a focusable link with asChild, with the title under the cover', async () => {

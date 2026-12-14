@@ -41,7 +41,6 @@ export function HomeScreen() {
               <>
                 <BookCover
                   badge={<CoverRing value={book.recorded} />}
-                  eyebrow='Book'
                   groupSeed={book.groupSeed}
                   heading={book.name}
                   progress={book.recorded}

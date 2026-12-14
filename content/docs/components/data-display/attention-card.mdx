@@ -1,9 +1,9 @@
 ---
 title: Attention card
-description: Home's card for the one thing that needs me now.
+description: Home's card for what needs me now, and for the work that's next.
 ---
 
-import { AttentionCardDemo } from './attention-card.demo';
+import { AttentionCardDemo, AttentionCardMedia } from './attention-card.demo';
 
 <Callout type='info' title='Mobile only'>
   Built for Fluent Mobile's screens, ported from its component gallery (Cards › Attention card).
@@ -44,6 +44,27 @@ Give it an `icon` too, in place of the dot, that says what the stage is about in
 read: a chat bubble for Peer Check, where peers comment. Don't use a stage ring here. The segments
 mean something to us, not to someone in the field, and the eyebrow already names the stage.
 
+## Media
+
+Give the card `media`, like the cover of a passage, and it opens that piece of work instead of
+asking for something. Fluent Mobile's Next up is this card: the eyebrow says where the work
+stands, the title names it, and `actionLabel` says what opening it does, like "Start recording".
+Keep it without a `stage`, so the banners above it stay the things that need you, and Home reads
+as one list of the same cards: what needs you, then what's next.
+
+<ComponentPreview>
+<Preview>
+  <AttentionCardMedia />
+</Preview>
+<Code>
+
+```tsx file=./attention-card.demo.tsx#region=AttentionCardMedia
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Installation
 
 <InstallTabs item='attention-card'>
@@ -78,6 +99,7 @@ import { AttentionCard } from '@/components/fluent/attention-card';
     { name: 'faces', type: 'string[]', description: 'Names of the people involved, drawn as their account faces.' },
     { name: 'stage', type: 'Stage | Status', description: 'The workflow stage it’s about. Turns the card into that stage’s banner.' },
     { name: 'icon', type: 'ReactNode', description: 'A 16px icon before the eyebrow, in place of the dot, like a chat bubble for Peer Check.' },
+    { name: 'media', type: 'ReactNode', description: 'A picture at the start, like a passage’s cover. The card then opens that work.' },
     { name: 'label', type: 'string', description: 'The card’s name. Defaults to eyebrow, title, and action as sentences.' },
   ]}
 />

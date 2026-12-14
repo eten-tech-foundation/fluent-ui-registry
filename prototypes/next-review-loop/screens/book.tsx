@@ -26,6 +26,16 @@ export function Cover({ passage, link = 'book.passage' }: { passage: Passage; li
   // Pericope mode: a passage's ring fills in one take.
   const total = verseCount(passage);
   const recorded = !passage.current || state.recorded === true ? 1 : 0;
+  // Under the tile, only what needs Joseph: the comments, until a newer take is official.
+  const newOfficial = typeof state.newOfficial === 'number' ? state.newOfficial : 0;
+  const ravis = typeof state.comments === 'number' && state.comments > 0 ? state.comments : 2;
+  const notes = ravis + (state.naomi === true ? 2 : 0);
+  const commented =
+    link === 'book.passage' &&
+    passage.current &&
+    state.send === 'changes' &&
+    state.passageComments !== false &&
+    newOfficial === 0;
   const cover = (
     <PassageCover
       asChild={passage.current}
@@ -34,6 +44,7 @@ export function Cover({ passage, link = 'book.passage' }: { passage: Passage; li
       eyebrow={chapter.name}
       groupSeed={chapter.book}
       heading={versesOf(passage)}
+      meta={commented ? `${notes} ${notes === 1 ? 'comment' : 'comments'}` : undefined}
       progress={recorded}
       seed={passage.reference}
       title={passage.title}

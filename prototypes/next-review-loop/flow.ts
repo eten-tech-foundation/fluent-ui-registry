@@ -351,8 +351,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'book-peer',
-      kind: 'question',
-      text: 'Should the book page say whose chapter it is and that it waits on you, or is the cover enough? Home’s book counts here are still Joseph’s.',
+      kind: 'decision',
+      text: 'A chapter that isn’t yours says whose it is, with their face, under its heading here or under its tile in chapter mode. Under each tile goes only what needs you; Home’s Books show “1 yours” on Ravi’s phone.',
     },
     {
       on: 'review',
