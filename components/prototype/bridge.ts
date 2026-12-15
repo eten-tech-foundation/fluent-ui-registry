@@ -5,6 +5,8 @@ import type { ColorMode, Direction, FlowState } from './define';
 export interface Display {
   mode: ColorMode;
   dir: Direction;
+  /** Whether `ProtoFlag` outlines and tags show. */
+  flags: boolean;
 }
 
 export interface Rect {
@@ -56,6 +58,7 @@ export function frameUrl(flowId: string, params: FrameParams): string {
   if (params.display) {
     search.set('mode', params.display.mode);
     search.set('dir', params.display.dir);
+    if (!params.display.flags) search.set('flags', 'off');
   }
   if (params.state) search.set('state', JSON.stringify(params.state));
   return `/prototype/${flowId}/frame?${search}`;

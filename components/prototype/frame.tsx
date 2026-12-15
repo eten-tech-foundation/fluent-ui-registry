@@ -9,6 +9,7 @@ import { Toaster } from '@/registry/web/ui/toaster';
 
 import { type Display, parseState, type Rect, receive, send, type ToFrame } from './bridge';
 import type { ColorMode, FlowState, Prototype } from './define';
+import { FlagsProvider } from './flag';
 import { pathTo } from './graph';
 import { AndroidChrome } from './mobile/android';
 import { type Embed, ProtoProvider } from './provider';
@@ -44,6 +45,7 @@ function Frame({ prototype }: { prototype: Prototype }) {
     return {
       mode: mode && colorModes.includes(mode) ? mode : (flow.mode ?? 'hardware'),
       dir: params.get('dir') === 'rtl' ? 'rtl' : 'ltr',
+      flags: params.get('flags') !== 'off',
     };
   });
 
@@ -124,11 +126,13 @@ function Frame({ prototype }: { prototype: Prototype }) {
           onStackChange={setStack}
           onStateChange={onStateChange}
         >
-          {flow.device === 'phone' && embed !== 'live' ? (
-            <AndroidChrome>{screens}</AndroidChrome>
-          ) : (
-            screens
-          )}
+          <FlagsProvider value={display.flags}>
+            {flow.device === 'phone' && embed !== 'live' ? (
+              <AndroidChrome>{screens}</AndroidChrome>
+            ) : (
+              screens
+            )}
+          </FlagsProvider>
         </ProtoProvider>
         <Toaster />
       </div>

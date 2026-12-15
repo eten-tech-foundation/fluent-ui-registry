@@ -12,6 +12,8 @@ export const noteTones: Record<NoteKind, { tone: Tone; label: string }> = {
   todo: { tone: 'warning', label: 'To do' },
   decision: { tone: 'success', label: 'Decision' },
   note: { tone: 'neutral', label: 'Note' },
+  new: { tone: 'info', label: 'New' },
+  backlog: { tone: 'neutral', label: 'Backlog' },
 };
 
 /** Sticky notes from the flow, stacked under the frame they're about. */

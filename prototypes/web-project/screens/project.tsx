@@ -3,6 +3,7 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { ProtoFlag } from '@/components/prototype/flag';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import type { Stage } from '@/registry/web/lib/workflow';
 import { Badge } from '@/registry/web/ui/badge';
@@ -22,13 +23,13 @@ import {
   isStalled,
   members,
   type Milestone,
-  milestoneLine,
   milestones,
   passagesOf,
   passageStage,
   percent,
   stageSegments,
   stageSummary,
+  targetLine,
   withNotes,
 } from '../data';
 import { summaryLine } from '../parts/book';
@@ -76,7 +77,11 @@ function NeedsAttention({ chapters }: { chapters: Chapter[] }) {
   const unassigned = chapters.filter(chapter => !isAssigned(chapter));
 
   return (
-    <section className='flex flex-col gap-1'>
+    <ProtoFlag
+      className='flex flex-col gap-1'
+      kind='backlog'
+      label="Needs your attention isn't in the v2 port. It may move to a My Work or Reports page."
+    >
       <h2 className='flex'>
         <span className='text-overline text-fg-secondary'>Needs your attention</span>
       </h2>
@@ -95,14 +100,17 @@ function NeedsAttention({ chapters }: { chapters: Chapter[] }) {
                   Review
                 </Button>
               }
-              count={<Badge tone='info'>{notes.length}</Badge>}
+              count={<Badge variant='outline'>{notes.length}</Badge>}
               kind='To review'
             >
               {noteCount} community notes on {notes.length} passages · {chapterList(noted)}
             </AttentionRow>
           ) : null}
           {stalled.length > 0 ? (
-            <AttentionRow count={<Badge tone='warning'>{stalled.length}</Badge>} kind='Gone quiet'>
+            <AttentionRow
+              count={<Badge variant='outline'>{stalled.length}</Badge>}
+              kind='Gone quiet'
+            >
               {stalled.map((chapter, i) => (
                 <React.Fragment key={chapter.id}>
                   {i > 0 ? ' · ' : null}
@@ -145,7 +153,7 @@ function NeedsAttention({ chapters }: { chapters: Chapter[] }) {
           ) : null}
         </ul>
       )}
-    </section>
+    </ProtoFlag>
   );
 }
 
@@ -250,7 +258,10 @@ function Milestones({ chapters, manager }: { chapters: Chapter[]; manager: boole
       </div>
       {milestones.map(milestone => (
         <div key={milestone.id} className='flex flex-col gap-1'>
-          <span className='text-overline text-fg-secondary'>{milestoneLine(milestone)}</span>
+          <div className='flex items-baseline gap-2'>
+            <h3 className='text-label'>{milestone.name}</h3>
+            <span className='text-body-sm text-fg-secondary'>{targetLine(milestone)}</span>
+          </div>
           <div className='-mx-3 flex flex-col'>
             {milestone.books.map(book => (
               <BookRow

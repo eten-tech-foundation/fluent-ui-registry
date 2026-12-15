@@ -2,6 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Checkbox } from '@/registry/web/ui/checkbox';
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+} from '@/registry/web/ui/combobox';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/registry/web/ui/field';
 import { Input } from '@/registry/web/ui/input';
 import {
@@ -142,5 +150,61 @@ describe('Input and Textarea sizes', () => {
     );
     expect(screen.getByRole('textbox', { name: 'Email' })).toHaveClass('h-12');
     expect(screen.getByRole('textbox', { name: 'Verse' })).toHaveClass('text-reading');
+  });
+});
+
+describe('Combobox', () => {
+  function Languages({ onValueChange }: { onValueChange?: (value: string) => void }) {
+    return (
+      <Combobox onValueChange={onValueChange}>
+        <ComboboxInput aria-label='Language' />
+        <ComboboxContent>
+          <ComboboxEmpty>No match</ComboboxEmpty>
+          <ComboboxGroup label='Languages'>
+            <ComboboxItem keywords={['spa']} value='spa'>
+              Spanish
+            </ComboboxItem>
+            <ComboboxItem keywords={['quz']} value='quz'>
+              Quechua (Cusco)
+            </ComboboxItem>
+          </ComboboxGroup>
+          <ComboboxGroup label='Bibles'>
+            <ComboboxItem description='RVR60' value='rvr60'>
+              Reina-Valera 1960
+            </ComboboxItem>
+          </ComboboxGroup>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+
+  it('filters by text, keywords and description, ignoring accents, and hides empty groups', async () => {
+    const user = userEvent.setup();
+    render(<Languages />);
+    const input = screen.getByRole('combobox', { name: 'Language' });
+    await user.type(input, 'reina 60');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    // A group with no matches hides itself, so it leaves the accessibility tree.
+    expect(screen.queryByRole('group', { name: 'Languages' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Bibles' })).toBeInTheDocument();
+    await user.clear(input);
+    await user.type(input, 'QUZ');
+    expect(screen.getByRole('option', { name: /Quechua/ })).toBeInTheDocument();
+    await user.clear(input);
+    await user.type(input, 'xyz');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.getByText('No match')).toBeVisible();
+  });
+
+  it('chooses with the arrow keys and Enter', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Languages onValueChange={onValueChange} />);
+    const input = screen.getByRole('combobox', { name: 'Language' });
+    await user.click(input);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onValueChange).toHaveBeenCalledWith('quz');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 });

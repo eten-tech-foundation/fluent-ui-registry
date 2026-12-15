@@ -47,7 +47,6 @@ Use this table to find a token's home in the other before you change it.
 | Space, radius, stroke, opacity, motion | `primitives.css`. Space is Tailwind's 4px scale | `nextFoundation.ts`                                        |
 | Brand picks                            | `brand.css`                                     | none                                                       |
 | Roles per color mode                   | `system.css`, a block per mode                  | `nextRoles.ts`, `nextColorRoles`                           |
-| Progress colors                        | `system.css`, per mode                          | none yet                                                   |
 | Tones                                  | The `data-tone` scope in `system.css`           | none yet                                                   |
 | Phases                                 | The `data-phase` scope in `system.css`          | none yet                                                   |
 | Stages                                 | `--sys-stage-*` in `system.css`                 | none yet. Stages show as words                             |
@@ -58,9 +57,9 @@ Use this table to find a token's home in the other before you change it.
 ### What both share
 
 - Only the roles layer reads raw colors. Components never do.
-- Color-coded tokens (stages, phases, progress, category chips, reviewer faces) read the category
+- Color-coded tokens (stages, phases, category chips, reviewer faces) read the category
   hues. A lighter or darker version is the hue mixed at a fixed alpha step. Check steps along the
-  blue ramp instead, and Draft's deep and strong ambers are their own primitives.
+  blue ramp instead, and Draft steps from amber to the orange hue. No hue has extra primitives.
 - Tints, borders and inks are worked out from the hue in code, not stored.
 
 ### Where they differ

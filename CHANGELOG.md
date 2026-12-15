@@ -4,6 +4,28 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- **Tokens:** `--phase-fg` and `text-phase-fg` are removed. Text on a phase or stage wash is `fg-primary`, all of it (`fg-secondary` falls under AA on the stronger washes); icons on a wash use `--phase-vivid`. `attention-card`'s eyebrow is `fg-primary` and its icon and chevron are vivid. The phase scope is five names: solid, tint, vivid, on-solid, border.
+- **Tokens:** the orange category hue moves from 48° to 55° (`--cat-orange: oklch(0.68 0.19 55)`, #e47600), so it sits evenly between red (26°) and amber (81°) instead of leaning red. Peer check, the third Draft stage and orange category chips follow.
+- **Tokens:** new `--phase-vivid` (`text-phase-vivid`): the phase or stage hue at full color with only its lightness moved (at most 0.5 on hardware, at least 0.6 on canvas and accent, set by `--mode-vivid-floor` and `--mode-vivid-ceiling`), so a ring or stripe reads at 3:1 on its own wash. `stage-label` rings use it.
+- **Tokens:** the phase scope is down to five names: `--phase-solid` and `--phase-tint` (the bases), `--phase-fg` (anything colored on the wash or page) and `--phase-on-solid` (text on the solid, bone 950 or white per hue), plus `--phase-border`. Removed: `--phase-ink`, `--phase-progress`, `--phase-action`, `--phase-action-fg`, `--phase-mark`, `--mode-solid-weight` and their utilities. Use `text-phase-fg` for rings, stripes, icons and colored text, and `bg-phase` with `text-phase-on-solid` for a stage button in every mode. `stage-label` and `attention-card` updated.
+- `attention-card`: sets `data-stage` beside `data-phase`, so a card's wash is its stage's color (Peer check orange, each Check stage its own blue).
+- **Tokens:** a `data-stage` scope gives a stage its own colors. It sets `--phase-solid` to the stage token, and the phase recipe recomputes tint, border, text, ink, action, mark and ring. Stage label already sets `data-stage`, so each label now reads in its own stage's color (Peer check is orange, not Draft's amber). The unused `--phase-step-1` to `-3` and their `bg-phase-step-*` utilities are removed.
+- **Tokens:** progress rings are drawn in their phase's text color. `--phase-progress` is now `var(--phase-fg)`, set once in the phase scope. The `--sys-progress-*` roles and the `bg-progress-*` utilities are removed; use `text-phase-progress` inside a `data-phase` scope. On hardware the Draft ring is now the Draft label's brown.
+- `audio-clip`: the play button is a flat `inverse` circle, no longer tactile, since a clip sits in a card and keys belong on the player's deck. Bubbles keep their solid button.
+- Docs: Elevation states the tactile gate (holds a state, takes effect at once, belongs to the tool), which part each job gets, and that only tracks sink. Button, Icon button and DESIGN.md point to it.
+- `recordings-player`: new. The player that floats over a chapter's text on the web: a deck of
+- `waveform`: inline marks now sit in a gap in the bars, with 12px (`space/12`) clear on each side, as on Fluent Mobile, instead of over them. `WaveformBars` takes `gaps` for the same.
+- `recordings-player`: the deck and screen corners now follow the nesting rule (the player's radius minus its border and padding), and the resize button sits 6px from the top and the end of the screen.
+- Tokens: stage tokens are now the one source for stage colors. Phase steps and progress rings read `--sys-stage-*`, and two new stages cover the extra custom steps: `--sys-stage-draft-extra` (orange + 16% black, also Draft progress on hardware) and `--sys-stage-review-extra` (purple + 24% white, also Review progress on canvas), with `bg-stage-draft-extra` and `bg-stage-review-extra`.
+- Tokens: `--cat-amber-deep` and `--cat-amber-strong` are removed. Peer check, the second Draft step, is the orange category color, and the third Draft step and Draft progress on hardware are orange 16% toward black. Draft's text on hardware drops its hand-tuned browns for the recipe, so it matches the warning ink. Docs: Color has an "Amber and orange, role by role" reference.
+- Docs: Radius's nesting rule now covers borders, values off the scale, and controls in a corner.
+- `waveform`: bars are now spaced like Fluent Mobile, one 2px bar every 6px, however wide the wave is. Given more bars than fit, it keeps the loudest in each slot (`fitBars`), so wide waves are sparser than before.
+  small hardware keys flush against an accent screen. Small, it's one key, the verse and a short
+  wave; expanded, it adds previous and next verse, whose recording it is, the time, and the
+  waveform with each verse's start set in it. `takes` adds the conflict row, to step through takes
+  and keep one. A chevron on hover resizes it. It eases between sizes and slides the takes row open and shut. Previous and next take are flat `ghost` buttons, since paging fails the tactile gate.
+- `waveform`: `marksPlacement='inline'` sets the verse marks in the bars instead of a row under
+  them, and `size='sm'` makes the bars 40px tall, for a compact player.
 - `cover`: the eyebrow moves from the top corner to just above the heading, and is optional. Use it
   only over a verse range, like "Mark 14" above "17–21"; books and chapters drop it, so remove
   `eyebrow='Book'`. The top of the art now holds only the ring, so a cover reads when cropped or
@@ -49,6 +71,12 @@ Entries group by month. Each line names the registry item that changed.
 - `note-card`: written comments. `NoteCardWriting` is the comment being written, in the recording
   card's place, with a field that takes focus and a check that saves. A compact note takes `text`
   in place of `levels` and shows the words, with nothing to play.
+- `sidebar`: `SidebarNavSub`, links nested under the item before it, like a project's milestones.
+  It indents its items behind a guide line and makes them 28px tall.
+- `combobox`: new. A searchable picker: `Combobox`, `ComboboxInput`, `ComboboxContent`,
+  `ComboboxGroup`, `ComboboxItem` and `ComboboxEmpty`. It matches every word of the search against
+  an item's text, `keywords` and `description`, ignoring case and accents, hides groups with no
+  match, and chooses with the arrow keys and Enter. Pass `filter={false}` to filter yourself.
 - `workflow`: each status is its own stage. `Stage` gains `linguist`, `theological` and
   `consultant`, and `advanced` is removed, with `bg-stage-advanced`. Adds `phaseOf()`,
   `statusOfStage()`, `countFills()` and `MAX_SEGMENTS`.

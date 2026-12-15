@@ -35,22 +35,37 @@ describe('token rules', () => {
   // Color-coded tokens read the category hues, a mix of one, or (for blue) the blue ramp, so a
   // retuned hue carries through every stage, phase, and progress color.
   it('stage, phase, and progress colors read the category hues', () => {
-    const decls = [
-      ...system.matchAll(
-        /^\s*(--(?:sys-stage|phase-solid|phase-step|sys-progress)[\w-]*):([^;]+);/gm
-      ),
-    ];
+    const decls = [...system.matchAll(/^\s*(--(?:sys-stage|phase-solid)[\w-]*):([^;]+);/gm)];
     expect(decls.length).toBeGreaterThan(20);
     const offCat = decls
       .map(([, name, value]) => [name, value.replace(/\s+/g, ' ').trim()] as const)
       .filter(
         ([, value]) =>
           /oklch\(\s*[\d.]|#[0-9a-f]{3,8}\b|rgb\(/i.test(value) ||
-          !/var\(--(?:sys-cat|cat|blue|phase|sys-progress|sys-accent-primary|sys-fg-secondary)-?/.test(
+          !/var\(--(?:sys-cat|cat|blue|phase|sys-stage|sys-accent-primary|sys-fg-secondary)-?/.test(
             value
           )
       );
     expect(offCat).toEqual([]);
+  });
+
+  // A stage's color is written once, as its stage token; phase steps and progress read it.
+  it('each stage scope sets the solid from its stage token', () => {
+    const stages = [
+      'not-started',
+      'drafting',
+      'peer',
+      'community',
+      'linguist',
+      'theological',
+      'consultant',
+      'complete',
+    ];
+    for (const stage of stages) {
+      const block =
+        system.match(new RegExp(`\\[data-stage='${stage}'\\] \\{([^}]+)\\}`))?.[1] ?? '';
+      expect(block).toContain(`--phase-solid: var(--sys-stage-${stage});`);
+    }
   });
 
   it('reviewer faces read the category hues', () => {

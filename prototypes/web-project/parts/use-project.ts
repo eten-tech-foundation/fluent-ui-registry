@@ -18,7 +18,7 @@ export function useProject() {
     [assignments]
   );
   const role = state.role === 'translator' ? 'translator' : 'manager';
-  const display: Display = state.display === 'standard' ? 'standard' : 'pericope';
+  const display: Display = state.display === 'pericope' ? 'pericope' : 'standard';
   return {
     ...proto,
     chapters,

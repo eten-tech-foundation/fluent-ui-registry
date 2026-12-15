@@ -60,7 +60,12 @@ interface KnobsPanelProps {
   onKindsChange: (kinds: ReadonlySet<LinkKind>) => void;
   showNotes: boolean;
   onShowNotesChange: (show: boolean) => void;
+  /** Whether New and Backlog flags show on screens. */
+  showFlags: boolean;
+  onShowFlagsChange: (show: boolean) => void;
   selected: string | null;
+  /** When the canvas selection is a variant of the selected screen, its label, like Peer check. */
+  variant?: string;
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
   onCopyBrief: (id: string) => Promise<void>;
@@ -83,8 +88,11 @@ export function KnobsPanel({
   kinds,
   onKindsChange,
   showNotes,
+  showFlags,
+  onShowFlagsChange,
   onShowNotesChange,
   selected,
+  variant,
   onSelect,
   onOpen,
   onCopyBrief,
@@ -196,6 +204,9 @@ export function KnobsPanel({
               </SelectContent>
             </Select>
           </div>
+          <Row htmlFor={`${id}-flags`} label='New and backlog flags'>
+            <Switch checked={showFlags} id={`${id}-flags`} onCheckedChange={onShowFlagsChange} />
+          </Row>
         </Section>
 
         {view === 'canvas' ? (
@@ -229,6 +240,7 @@ export function KnobsPanel({
           <Inspector
             flow={flow}
             screenId={selected}
+            variant={variant}
             view={view}
             onCopyBrief={onCopyBrief}
             onOpen={onOpen}
@@ -289,6 +301,7 @@ function ScreenButton({
 function Inspector({
   flow,
   screenId,
+  variant,
   view,
   onSelect,
   onOpen,
@@ -296,6 +309,7 @@ function Inspector({
 }: {
   flow: Flow;
   screenId: string;
+  variant?: string;
   view: 'prototype' | 'canvas';
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
@@ -312,7 +326,9 @@ function Inspector({
   return (
     <Section title={view === 'canvas' ? 'Selected' : 'On the stage'}>
       <div className='flex flex-col gap-1'>
-        <p className='text-label text-fg-primary'>{screen.title}</p>
+        <p className='text-label text-fg-primary'>
+          {variant ? `${screen.title} · ${variant}` : screen.title}
+        </p>
         <p className='font-meta text-meta text-fg-secondary'>{screenId}</p>
         {screen.description ? (
           <p className='text-body-sm text-fg-secondary'>{screen.description}</p>
