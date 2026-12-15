@@ -20,6 +20,7 @@ import { Textarea } from '@/registry/web/ui/textarea';
 // Consumers on React 18 only pass refs through forwardRef; React 19 here passes them either way.
 const noDomParts = new Set([
   'AlertDialog',
+  'Combobox',
   'Dialog',
   'DropdownMenu',
   'Select',

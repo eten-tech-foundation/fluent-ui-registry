@@ -13,7 +13,7 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
-import { countFills, phaseOf } from '@/registry/web/lib/workflow';
+import { countFills, phaseOf, stageOfAny } from '@/registry/web/lib/workflow';
 import { BookCover } from '@/registry/web/ui/cover';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { StageRing } from '@/registry/web/ui/stage-ring';
@@ -41,12 +41,13 @@ export const PeerCheckButton = React.forwardRef<HTMLButtonElement, PeerCheckButt
       <IconButton
         className={cn('pr-5 pl-3', className)}
         data-phase={phaseOf('peer_check')}
+        data-stage={stageOfAny('peer_check')}
         ref={ref}
         size='xl'
         style={
           {
-            '--tone-tint': 'var(--phase-action)',
-            '--tone-ink': 'var(--phase-action-fg)',
+            '--tone-tint': 'var(--phase-solid)',
+            '--tone-ink': 'var(--phase-on-solid)',
             ...style,
           } as React.CSSProperties
         }

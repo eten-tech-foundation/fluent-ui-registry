@@ -1,0 +1,137 @@
+---
+title: Combobox
+description: Pick one option by typing to search.
+---
+
+import { ComboboxDemo, ComboboxGroups } from './combobox.demo';
+
+<ComponentPreview>
+<Preview>
+  <ComboboxDemo />
+</Preview>
+<Code>
+
+```tsx file=./combobox.demo.tsx#region=ComboboxDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Use a combobox when the list is too long to scan, like languages or Bibles. For a short, fixed list,
+use [Select](/docs/components/forms/select).
+
+## Installation
+
+<InstallTabs item='combobox'>
+
+```tsx title="components/fluent/combobox.tsx" file=../../../../registry/web/ui/combobox.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+} from '@/components/fluent/combobox';
+
+<Combobox value={value} onValueChange={setValue}>
+  <ComboboxInput placeholder='Search by name or code' />
+  <ComboboxContent>
+    <ComboboxEmpty>No language matches.</ComboboxEmpty>
+    <ComboboxItem keywords={['spa']} value='spa'>
+      Spanish
+    </ComboboxItem>
+  </ComboboxContent>
+</Combobox>
+```
+
+Typing opens the list. Arrow keys move through the matches, Enter chooses, and Escape closes it.
+Search ignores case and accents, and every word has to match, so "reina 60" finds Reina Valera 1960.
+
+## Examples
+
+### Groups, second lines and badges
+
+Groups hide themselves when none of their items match. `description` adds a second line, and `end`
+holds badges.
+
+<ComponentPreview>
+<Preview>
+  <ComboboxGroups />
+</Preview>
+<Code>
+
+```tsx file=./combobox.demo.tsx#region=ComboboxGroups
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Filtering yourself
+
+Pass `filter={false}` when you choose which items to show, like stepping into one language's Bibles
+after picking the language. An item's `onSelect` runs first; call `event.preventDefault()` in it to
+keep the list open without choosing.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'value',
+      type: 'string | null',
+      description: 'On Combobox. The chosen item, or null.',
+    },
+    {
+      name: 'onValueChange',
+      type: '(value: string) => void',
+      description: 'On Combobox. Called when an item is chosen.',
+    },
+    {
+      name: 'query',
+      type: 'string',
+      description: 'On Combobox. Controlled search text. Leave it out to let the combobox keep its own.',
+    },
+    {
+      name: 'filter',
+      type: 'boolean',
+      default: 'true',
+      description: "On Combobox. Hide items that don't match the search.",
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md'",
+      default: "'md'",
+      description: 'On ComboboxInput. 32 or 38px tall.',
+    },
+    {
+      name: 'keywords',
+      type: 'string[]',
+      description: 'On ComboboxItem. More words that find it, like a language code.',
+    },
+    {
+      name: 'description',
+      type: 'ReactNode',
+      description: 'On ComboboxItem. A second line. Searched when it is text.',
+    },
+    {
+      name: 'end',
+      type: 'ReactNode',
+      description: 'On ComboboxItem. Badges or a count at the end of the row.',
+    },
+    {
+      name: 'onSelect',
+      type: '(event) => void',
+      description: 'On ComboboxItem. Runs before choosing; preventDefault keeps the list open.',
+    },
+  ]}
+/>

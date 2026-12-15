@@ -13,6 +13,21 @@ export function formatTime(seconds: number): string {
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const pct = (fraction: number) => `${clamp01(fraction) * 100}%`;
 
+/** One bar every 6px, as on Fluent Mobile: a 2px bar and space/4 to the next. */
+const BAR_PITCH = 6;
+const BAR_GAP = 4;
+
+/** Fits the bars to the width at one per BAR_PITCH, keeping each slot's loudest bar. Never adds bars. */
+export function fitBars(bars: readonly number[], width: number): readonly number[] {
+  const fit = Math.floor((width + BAR_GAP) / BAR_PITCH);
+  if (width <= 0 || fit <= 0 || fit >= bars.length) return bars;
+  return Array.from({ length: fit }, (_, i) => {
+    const from = Math.floor((i * bars.length) / fit);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * bars.length) / fit));
+    return Math.max(...bars.slice(from, to));
+  });
+}
+
 /** Height of one bracket lane above the bars: a 24px avatar and the gap above it. */
 const LANE = 32;
 
@@ -23,21 +38,38 @@ export interface WaveformBarsProps extends React.ComponentPropsWithoutRef<'div'>
   progress?: number;
   /** A stretch to pick out in the accent color, as fractions of the whole, like a note's range. */
   highlight?: readonly [number, number];
+  /** Stretches, as fractions of the width, where no bars are drawn, such as behind a mark. */
+  gaps?: readonly (readonly [number, number])[];
 }
 
 /**
- * Just the bars, for a small clip or a custom layout: 2px rounded bars spread across the width,
- * like Fluent Mobile's wave. They run with the text direction.
+ * Just the bars, for a small clip or a custom layout: 2px rounded bars, one every 6px, like Fluent
+ * Mobile's wave. Given more bars than fit, it keeps the loudest in each slot. They run with the text
+ * direction.
  */
 export const WaveformBars = React.forwardRef<HTMLDivElement, WaveformBarsProps>(
-  function WaveformBars({ bars, progress = 0, highlight, className, ...props }, ref) {
+  function WaveformBars({ bars: given, progress = 0, highlight, gaps, className, ...props }, ref) {
+    const own = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => own.current as HTMLDivElement);
+    const [width, setWidth] = React.useState(0);
+    React.useEffect(() => {
+      const node = own.current;
+      if (!node || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+      observer.observe(node);
+      return () => observer.disconnect();
+    }, []);
+    const bars = React.useMemo(() => fitBars(given, width), [given, width]);
     const count = Math.max(1, bars.length);
     return (
       <div
         aria-hidden
-        className={cn('flex h-full w-full items-center justify-between overflow-hidden', className)}
+        className={cn(
+          'flex h-full w-full items-center justify-between gap-1 overflow-hidden',
+          className
+        )}
         data-slot='waveform-bars'
-        ref={ref}
+        ref={own}
         {...props}
       >
         {bars.map((bar, i) => {
@@ -45,11 +77,13 @@ export const WaveformBars = React.forwardRef<HTMLDivElement, WaveformBarsProps>(
           // Rounded so server and browser print the same style, whatever float noise the bars carry.
           const height = Math.round(Math.max(12, clamp01(bar) * 100) * 100) / 100;
           const picked = highlight && middle >= highlight[0] && middle <= highlight[1];
+          const hidden = gaps?.some(([from, to]) => middle >= from && middle <= to);
           return (
             <span
               key={i}
               className={cn(
                 'w-0.5 shrink-0 rounded-full transition-colors duration-release ease-standard',
+                hidden && 'invisible',
                 picked ? 'bg-tone' : middle <= progress ? 'bg-fg-primary' : 'bg-fg-inactive'
               )}
               style={{ height: `${height}%` }}
@@ -83,8 +117,15 @@ export interface WaveformProps extends Omit<
   label: string;
   /** Read out with the position. Defaults to "0:12 of 0:33". */
   valueText?: (position: number, duration: number) => string;
-  /** Chips under the bars, like where each verse starts. They darken once playback reaches them. */
+  /** Chips for points in the audio, like where each verse starts. They darken once playback reaches them. */
   marks?: readonly WaveformMark[];
+  /**
+   * `below` sets the marks in a row under the bars. `inline` sets them in the bars themselves, for a
+   * player with no room for a second row.
+   */
+  marksPlacement?: 'below' | 'inline';
+  /** `md` is 52px of bars; `sm` is 40px, for a compact player. */
+  size?: 'sm' | 'md';
   /** Picks out a stretch in the accent color, in seconds. */
   highlight?: readonly [number, number];
   /** Rows of room above the bars for region brackets. One per lane the regions use. */
@@ -94,6 +135,8 @@ export interface WaveformProps extends Omit<
 }
 
 const STEP = 5;
+/** Clear space between an inline mark and the bars either side: space/12, as on Fluent Mobile. */
+const CLEAR = 12;
 
 /**
  * A take's waveform, as a slider: click, drag, or use the arrow keys to move through it. Put
@@ -107,6 +150,8 @@ export const Waveform = React.forwardRef<HTMLDivElement, WaveformProps>(function
     label,
     valueText = (at, total) => `${formatTime(at)} of ${formatTime(total)}`,
     marks,
+    marksPlacement = 'below',
+    size = 'md',
     highlight,
     lanes = 0,
     onSeek,
@@ -118,6 +163,14 @@ export const Waveform = React.forwardRef<HTMLDivElement, WaveformProps>(function
   ref
 ) {
   const trackRef = React.useRef<HTMLDivElement>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useEffect(() => {
+    const track = trackRef.current;
+    if (!track || marksPlacement !== 'inline' || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [marksPlacement]);
   const dragging = React.useRef(false);
   const total = Math.max(duration, 0.001);
   const fraction = position / total;
@@ -150,6 +203,34 @@ export const Waveform = React.forwardRef<HTMLDivElement, WaveformProps>(function
     onSeek(Math.min(duration, Math.max(0, next)));
   };
 
+  // Inline marks sit in a gap in the bars: the chip's width plus CLEAR on each side, so no bar runs under it.
+  const gaps =
+    marksPlacement === 'inline' && marks && width > 0
+      ? marks.map(mark => {
+          const start = (mark.at / total) * width;
+          const chip = mark.label.length > 2 ? 32 : 24;
+          // Bars sit in 6px slots, so the clear space lands within a few px of CLEAR; this keeps it centred there.
+          const pad = CLEAR - 1;
+          return [(start - pad) / width, (start + chip + pad) / width] as const;
+        })
+      : undefined;
+
+  const chips = marks?.map(mark => (
+    <span
+      key={`${mark.at}-${mark.label}`}
+      className={cn(
+        'absolute grid h-6 min-w-6 place-items-center rounded-[var(--radius-scale-sm)] px-1 text-label text-fg-on-inverse tabular-nums transition-colors duration-release ease-standard',
+        marksPlacement === 'inline' ? 'top-1/2 -translate-y-1/2' : 'top-0',
+        position >= mark.at ? 'bg-surface-inverse' : 'bg-surface-inverse-muted'
+      )}
+      data-slot='waveform-mark'
+      data-state={position >= mark.at ? 'reached' : undefined}
+      style={{ insetInlineStart: pct(mark.at / total) }}
+    >
+      {mark.label}
+    </span>
+  ));
+
   return (
     <DurationContext.Provider value={total}>
       <div
@@ -159,7 +240,7 @@ export const Waveform = React.forwardRef<HTMLDivElement, WaveformProps>(function
         style={lanes > 0 ? { paddingBlockStart: lanes * LANE, ...style } : style}
         {...props}
       >
-        <div className='relative h-13'>
+        <div className={cn('relative', size === 'sm' ? 'h-10' : 'h-13')} data-size={size}>
           <div
             aria-label={label}
             aria-valuemax={Math.round(duration)}
@@ -189,31 +270,24 @@ export const Waveform = React.forwardRef<HTMLDivElement, WaveformProps>(function
           >
             <WaveformBars
               bars={bars}
+              gaps={gaps}
               highlight={highlight && [highlight[0] / total, highlight[1] / total]}
               progress={fraction}
             />
           </div>
+          {marksPlacement === 'inline' && chips && chips.length > 0 ? (
+            <div aria-hidden className='pointer-events-none absolute inset-0'>
+              {chips}
+            </div>
+          ) : null}
           {children}
         </div>
-        {marks && marks.length > 0 && (
+        {marksPlacement === 'below' && chips && chips.length > 0 && (
           <div
             aria-hidden
             className='relative h-6 transition-[margin] duration-release ease-standard group-has-[[data-slot=waveform-region-action]]/waveform:mt-5'
           >
-            {marks.map(mark => (
-              <span
-                key={`${mark.at}-${mark.label}`}
-                className={cn(
-                  'absolute top-0 grid h-6 min-w-6 place-items-center rounded-[var(--radius-scale-sm)] px-1 text-label text-fg-on-inverse tabular-nums transition-colors duration-release ease-standard',
-                  position >= mark.at ? 'bg-surface-inverse' : 'bg-surface-inverse-muted'
-                )}
-                data-slot='waveform-mark'
-                data-state={position >= mark.at ? 'reached' : undefined}
-                style={{ insetInlineStart: pct(mark.at / total) }}
-              >
-                {mark.label}
-              </span>
-            ))}
+            {chips}
           </div>
         )}
       </div>

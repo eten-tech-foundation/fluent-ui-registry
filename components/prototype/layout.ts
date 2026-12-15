@@ -179,3 +179,22 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
     dir,
   };
 }
+
+/** The frame or variant drawn for a canvas id, like `chapter` or `chapter~peer`. */
+export function boxOf(layout: Layout, id: string): FrameBox | VariantBox | undefined {
+  return layout.frames[id] ?? layout.variants.find(variant => variant.id === id);
+}
+
+/**
+ * Splits a canvas id into its screen and, for a variant, the state it pins. Returns null when the
+ * id names no screen, or a value the screen's variants don't list.
+ */
+export function readCanvasId(flow: Flow, id: string): { screen: string; pin?: FlowState } | null {
+  const [screenId, value] = id.split('~');
+  const screen = flow.screens[screenId];
+  if (!screen) return null;
+  if (value === undefined) return { screen: screenId };
+  const option = screen.variants?.values.find(option => String(option.value) === value);
+  if (!screen.variants || !option) return null;
+  return { screen: screenId, pin: { [screen.variants.key]: option.value } };
+}

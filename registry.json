@@ -365,6 +365,26 @@
       }
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Pick one option by typing to search, with groups, a second line and badges on each item.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope", "@fluent/field", "@fluent/input"],
+      "files": [
+        {
+          "path": "registry/web/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/combobox.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-11",
+        "platform": "web"
+      }
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
@@ -790,6 +810,33 @@
       "meta": {
         "status": "beta",
         "statusSince": "2026-11-23",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "recordings-player",
+      "type": "registry:ui",
+      "title": "Recordings player",
+      "description": "The player that floats over a chapter's text: hardware keys against an accent screen, small or expanded, with verse marks in the waveform and a row for conflicting takes.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/scope",
+        "@fluent/button",
+        "@fluent/icon-button",
+        "@fluent/key",
+        "@fluent/waveform"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/recordings-player.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/recordings-player.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-14",
         "platform": "web"
       }
     },

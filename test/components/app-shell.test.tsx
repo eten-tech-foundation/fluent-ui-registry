@@ -18,6 +18,7 @@ import {
   SidebarNav,
   SidebarNavCount,
   SidebarNavItem,
+  SidebarNavSub,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 
@@ -150,6 +151,38 @@ describe('AppShell on wide screens', () => {
       </AppShell>
     );
     expect(screen.getByRole('link', { name: 'Team' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('SidebarNavSub', () => {
+  it('nests a list of links inside the parent list', () => {
+    setWide(true);
+    render(
+      <FluentScope>
+        <AppShell>
+          <Sidebar closeLabel='Close' label='Navigation'>
+            <SidebarContent>
+              <SidebarNav aria-label='Projects'>
+                <SidebarNavItem href='#water'>Living Water</SidebarNavItem>
+                <SidebarNavSub aria-label='Living Water milestones'>
+                  <SidebarNavItem active href='#m1'>
+                    Matthew and Mark
+                  </SidebarNavItem>
+                  <SidebarNavItem href='#m2'>Luke</SidebarNavItem>
+                </SidebarNavSub>
+              </SidebarNav>
+            </SidebarContent>
+          </Sidebar>
+        </AppShell>
+      </FluentScope>
+    );
+    const sub = screen.getByRole('list', { name: 'Living Water milestones' });
+    expect(sub.closest('li')?.parentElement?.closest('nav')).toHaveAccessibleName('Projects');
+    expect(screen.getByRole('link', { name: 'Matthew and Mark' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(sub.querySelectorAll('a')).toHaveLength(2);
   });
 });
 

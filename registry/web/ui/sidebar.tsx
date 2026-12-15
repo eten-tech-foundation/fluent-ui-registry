@@ -311,6 +311,28 @@ export const SidebarNavItem = React.forwardRef<HTMLAnchorElement, SidebarNavItem
   }
 );
 
+/**
+ * Links nested under the item before it, like a project's milestones. Put it inside a
+ * `SidebarNav`, right after its parent item; it draws a guide line and indents its items.
+ */
+export const SidebarNavSub = React.forwardRef<
+  HTMLUListElement,
+  React.ComponentPropsWithoutRef<'ul'>
+>(function SidebarNavSub({ className, ...props }, ref) {
+  return (
+    <li className='flex' data-slot='sidebar-nav-sub'>
+      <ul
+        className={cn(
+          'ms-5 flex flex-1 flex-col gap-0.5 border-s border-border-subtle ps-2 [&_[data-slot=sidebar-nav-item]>*]:h-7',
+          className
+        )}
+        ref={ref}
+        {...props}
+      />
+    </li>
+  );
+});
+
 /** A count at the end of a nav item, like items waiting for review. */
 export const SidebarNavCount = React.forwardRef<
   HTMLSpanElement,
