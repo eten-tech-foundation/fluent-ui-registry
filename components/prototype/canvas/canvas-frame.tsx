@@ -53,7 +53,7 @@ export const CanvasFrame = React.memo(function CanvasFrame({
       style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
       onClick={event => {
         event.stopPropagation();
-        onSelect(screenId);
+        onSelect(box.id);
       }}
       onDoubleClick={() => onOpen(screenId, variant?.pin)}
     >

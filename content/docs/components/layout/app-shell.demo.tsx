@@ -45,6 +45,7 @@ import {
   SidebarNav,
   SidebarNavCount,
   SidebarNavItem,
+  SidebarNavSub,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 import { CoverFace, PassageCover } from '@/registry/web/ui/cover';
@@ -83,14 +84,23 @@ function ProjectSidebar() {
           </SidebarNavItem>
         </SidebarNav>
         <SidebarGroup>
-          <SidebarGroupLabel>Books</SidebarGroupLabel>
-          <SidebarNav aria-label='Books'>
-            {['Matthew', 'Mark', 'Luke', 'John'].map(book => (
-              <SidebarNavItem key={book} href={`#${book.toLowerCase()}`}>
-                <BookOpenTextIcon />
-                {book}
-              </SidebarNavItem>
-            ))}
+          <SidebarGroupLabel>Your projects</SidebarGroupLabel>
+          <SidebarNav aria-label='Your projects'>
+            <SidebarNavItem href='#living-water'>
+              <FolderIcon />
+              Living Water Initiative
+            </SidebarNavItem>
+            <SidebarNavSub aria-label='Living Water Initiative milestones'>
+              {['Matthew and Mark', 'Luke', 'John'].map(milestone => (
+                <SidebarNavItem key={milestone} href={`#${milestone.toLowerCase()}`}>
+                  {milestone}
+                </SidebarNavItem>
+              ))}
+            </SidebarNavSub>
+            <SidebarNavItem href='#rio-de-vida'>
+              <FolderIcon />
+              Río de Vida
+            </SidebarNavItem>
           </SidebarNav>
         </SidebarGroup>
       </SidebarContent>

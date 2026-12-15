@@ -1,0 +1,137 @@
+---
+title: Recordings player
+description: The player that floats over a chapter's text, on every stage with recordings.
+---
+
+import {
+  RecordingsPlayerDemo,
+  RecordingsPlayerMiniDemo,
+  RecordingsPlayerTakesDemo,
+} from './recordings-player.demo';
+
+<ComponentPreview>
+<Preview>
+  <RecordingsPlayerDemo />
+</Preview>
+<Code>
+
+```tsx file=./recordings-player.demo.tsx#region=RecordingsPlayerDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+Float it in the bottom corner of the chapter's text column, over the text. A deck of small
+hardware [Keys](/docs/components/actions/key) sits flush against an accent screen, like Fluent
+Mobile's player, so it reads as the same device on both. The deck keeps its hardware look whatever
+the page's color mode.
+
+Expanded, the keys play, go to the previous verse and go to the next. The screen names the verse,
+whose recording it is and the time, over the [Waveform](/docs/components/passage/waveform) with each
+verse's start set in it as a chip. The chips darken as playback reaches them, and the wave seeks
+like any waveform. Hovering shows a chevron in place of the time that makes the player small; where
+there's no hover, the chevron always shows. It eases between the two sizes, and the takes row slides open and shut; with reduced motion,
+it changes at once.
+
+## Installation
+
+<InstallTabs item='recordings-player'>
+
+```tsx title="components/fluent/recordings-player.tsx" file=../../../../registry/web/ui/recordings-player.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { RecordingsPlayer } from '@/components/fluent/recordings-player';
+
+<div className='pointer-events-none sticky bottom-6 flex justify-end'>
+  <RecordingsPlayer
+    bars={take.bars}
+    className='pointer-events-auto'
+    detail='Audio draft 2 · Ana R.'
+    duration={take.duration}
+    expanded={expanded}
+    marks={take.verses.map(verse => ({ at: verse.start, label: String(verse.number) }))}
+    playing={playing}
+    position={currentTime}
+    title={`Verse ${verse.number}`}
+    onExpandedChange={setExpanded}
+    onNext={next}
+    onPlayingChange={setPlaying}
+    onPrevious={previous}
+    onSeek={seek}
+  />
+</div>
+```
+
+## Examples
+
+### Small
+
+The player starts small: one key, the verse and a short wave of it. Hovering shows the chevron that
+expands it.
+
+<ComponentPreview>
+<Preview>
+  <RecordingsPlayerMiniDemo />
+</Preview>
+<Code>
+
+```tsx file=./recordings-player.demo.tsx#region=RecordingsPlayerMiniDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Conflicting takes
+
+When a verse has more than one take, like two people recording it on different phones, pass
+`takes`. Expanded, a row under the deck names the conflict and steps through the takes; the previous
+and next keys still move between verses. Pass `onKeep` only to someone who can choose, like a
+project manager, and **Keep this take** shows. Small, the player warns with the number of takes.
+
+<ComponentPreview>
+<Preview>
+  <RecordingsPlayerTakesDemo />
+</Preview>
+<Code>
+
+```tsx file=./recordings-player.demo.tsx#region=RecordingsPlayerTakesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'title', type: 'string', description: 'What’s playing, like "Verse 23", or "Verse 24 · take 1" in a conflict.' },
+    { name: 'detail', type: 'string', description: 'Whose recording it is, like "Audio draft 2 · Ana R.". Expanded only.' },
+    { name: 'bars', type: 'number[]', description: 'Loudness of each slice, 0–1.' },
+    { name: 'duration', type: 'number', description: 'Length of the recording, in seconds.' },
+    { name: 'position', type: 'number', description: 'Where playback is, in seconds.' },
+    { name: 'onSeek', type: '(position: number) => void' },
+    { name: 'marks', type: '{ at: number; label: string }[]', description: 'Where each verse starts.' },
+    { name: 'expanded', type: 'boolean', default: 'false' },
+    { name: 'onExpandedChange', type: '(expanded: boolean) => void' },
+    { name: 'playing', type: 'boolean', default: 'false' },
+    { name: 'onPlayingChange', type: '(playing: boolean) => void' },
+    { name: 'onPrevious', type: '() => void', description: 'Leave out to turn the key off, like at the first verse.' },
+    { name: 'onNext', type: '() => void' },
+    { name: 'takes', type: 'RecordingsPlayerTakes', description: 'count, current, onCurrentChange, label, and onKeep for someone who can choose.' },
+    { name: 'playLabel', type: 'string', default: '"Play" + title' },
+    { name: 'pauseLabel', type: 'string', default: '"Pause"' },
+    { name: 'previousLabel', type: 'string', default: '"Previous verse"' },
+    { name: 'nextLabel', type: 'string', default: '"Next verse"' },
+    { name: 'expandLabel', type: 'string', default: '"Open the player"' },
+    { name: 'collapseLabel', type: 'string', default: '"Make the player small"' },
+  ]}
+/>

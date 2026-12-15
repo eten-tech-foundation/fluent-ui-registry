@@ -1,5 +1,5 @@
 import { sizeOf } from '@/components/prototype/define';
-import { layoutFlow, unsortedRow } from '@/components/prototype/layout';
+import { boxOf, layoutFlow, readCanvasId, unsortedRow } from '@/components/prototype/layout';
 import { flows } from '@/prototypes/flows';
 
 describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s', (_, flow) => {
@@ -63,6 +63,17 @@ describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s'
         id
       ).toBe(true);
     }
+  });
+
+  it('finds every variant by its own id, and reads back its screen and state', () => {
+    for (const variant of layout.variants) {
+      expect(boxOf(layout, variant.id)).toBe(variant);
+      expect(readCanvasId(flow, variant.id)).toEqual({ screen: variant.screen, pin: variant.pin });
+    }
+    for (const id of Object.keys(flow.screens))
+      expect(readCanvasId(flow, id)).toEqual({ screen: id });
+    expect(readCanvasId(flow, 'no-such-screen')).toBeNull();
+    expect(readCanvasId(flow, `${flow.initialScreen}~no-such-value`)).toBeNull();
   });
 
   it('keeps rows and their labels from overlapping', () => {

@@ -38,9 +38,10 @@ import { StageLabel } from '@/components/fluent/stage-label';
 
 The label is a 16px [stage ring](/docs/components/data-display/stage-ring) and the stage's name.
 The ring shows how far the chapter has come through the four stages of work, in its phase's
-[progress color](/docs/foundations/color#progress); Not started stays gray. Once a chapter is
+[vivid stage color](/docs/foundations/color#phase-and-stage-colors); Not started stays gray. Once a chapter is
 complete, a check sits inside the full ring. The label sets `data-phase`, so anything inside it can
-read the [phase colors](/docs/foundations/workflow#phase-scope).
+read the [phase colors](/docs/foundations/workflow#phase-scope). It sets `data-stage` too, so
+those colors are its own stage's.
 
 The label ships no text. Pass the stage's name as children, translated. Stage names are in
 [Workflow](/docs/foundations/workflow#labels), and `stageOf` maps a status to its stage. The ring

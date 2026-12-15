@@ -1,5 +1,5 @@
 import { cn } from '@/registry/web/lib/cn';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import { Avatar } from '@/registry/web/ui/avatar';
 import { Button } from '@/registry/web/ui/button';
 import { SegmentedBar } from '@/registry/web/ui/segmented-bar';
 
@@ -7,6 +7,7 @@ import {
   books,
   type Chapter,
   me,
+  activityLabel,
   type Member,
   roles,
   stageSegments,
@@ -43,9 +44,7 @@ function Person({ member, chapters }: { member: Member; chapters: Chapter[] }) {
   return (
     <li className='flex flex-col gap-2 py-3'>
       <div className='flex items-center gap-3'>
-        <Avatar size='sm'>
-          <AvatarFallback>{member.initials}</AvatarFallback>
-        </Avatar>
+        <Avatar name={member.name} seed={member.initials} size='sm' />
         <div className='flex min-w-0 flex-1 flex-col'>
           <span className='truncate text-label'>{member.name}</span>
           <span className='truncate text-meta text-fg-secondary'>{role}</span>
@@ -96,7 +95,7 @@ export function TeamRail({
           <span className='text-body-sm text-fg-secondary'>passages moved a stage</span>
         </p>
         <p className='-mt-2 text-body-sm text-fg-secondary'>
-          Last activity {project.lastActivity} · {project.connectivity}
+          Last activity {activityLabel(project.lastActivity)} · {project.connectivity}
         </p>
         <div
           aria-label={`Passages moved each week, oldest first: ${weeklyMoves.join(', ')}`}

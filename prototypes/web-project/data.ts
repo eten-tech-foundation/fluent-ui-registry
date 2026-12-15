@@ -49,17 +49,43 @@ export function firstName(initials: string | undefined): string {
   return memberName(initials).split(' ')[0] ?? '';
 }
 
+/** The prototype's "now", so relative times read the same on every visit. */
+export const prototypeNow = new Date('2026-12-11T10:00');
+
+/**
+ * When something last happened: "Just now", "3 h ago", "Yesterday" or "4 days ago" for a week,
+ * then the date, like "Nov 29".
+ */
+export function activityLabel(at: string, now: Date = prototypeNow): string {
+  const then = new Date(at);
+  const hours = Math.floor((now.getTime() - then.getTime()) / 3_600_000);
+  if (hours < 1) return 'Just now';
+  const day = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const days = Math.round((day(now).getTime() - day(then).getTime()) / 86_400_000);
+  if (days === 0) return `${hours} h ago`;
+  if (days === 1) return 'Yesterday';
+  if (days <= 7) return `${days} days ago`;
+  return then.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  });
+}
+
 export const project = {
   name: 'Living Water Initiative',
   source: 'Berean Standard Bible',
   sourceShort: 'BSB',
   target: 'Spanish',
-  lastActivity: '2 h ago',
+  lastActivity: '2026-12-11T08:00',
   connectivity: 'Usually connected',
   organization: 'Pacific Translation Team',
 };
 
-/** Milestones ship in order. Each holds books, and a book is in one milestone at most. */
+/**
+ * Milestones ship in order. A milestone is usually one book, named after it; one that holds
+ * several gets its own name, like Gospels. A book is in one milestone at most.
+ */
 export interface Milestone {
   id: string;
   name: string;
@@ -68,7 +94,7 @@ export interface Milestone {
 }
 
 export const milestones: Milestone[] = [
-  { id: 'm1', name: 'Matthew and Mark', books: ['Matthew', 'Mark'], target: 'June 2027' },
+  { id: 'm1', name: 'Gospels', books: ['Matthew', 'Mark'], target: 'June 2027' },
   { id: 'm2', name: 'Luke', books: ['Luke'], target: 'March 2028' },
   { id: 'm3', name: 'John', books: ['John'] },
 ];
@@ -77,10 +103,9 @@ export function milestoneOf(id: string): Milestone {
   return milestones.find(milestone => milestone.id === id) ?? milestones[0]!;
 }
 
-/** "Milestone 1 · Target June 2027", or "No target yet". */
-export function milestoneLine(milestone: Milestone): string {
-  const index = milestones.indexOf(milestone) + 1;
-  return `Milestone ${index} · ${milestone.target ? `Target ${milestone.target}` : 'No target yet'}`;
+/** "Target June 2027", or "No target yet". */
+export function targetLine(milestone: Milestone): string {
+  return milestone.target ? `Target ${milestone.target}` : 'No target yet';
 }
 
 /** The other projects on the list. Only Living Water is built out. */
@@ -91,7 +116,7 @@ export const otherProjects = [
     verses: [1030, 2451] as const,
     books: ['Acts'],
     milestone: 'Milestone 1 of 1 · Acts',
-    lastActivity: 'Yesterday',
+    lastActivity: '2026-12-10T16:30',
     team: ['MQ', 'JT'],
   },
   {
@@ -100,7 +125,7 @@ export const otherProjects = [
     verses: [2430, 3779] as const,
     books: ['Matthew', 'Mark', 'Luke', 'John'],
     milestone: 'Milestone 2 of 2 · John',
-    lastActivity: '5 h ago',
+    lastActivity: '2026-12-11T05:00',
     team: ['EC', 'IX', 'RB'],
   },
   {
@@ -109,7 +134,7 @@ export const otherProjects = [
     verses: [198, 2461] as const,
     books: ['Psalms'],
     milestone: 'Milestone 1 of 1 · Psalms',
-    lastActivity: '12 days ago',
+    lastActivity: '2026-11-29T11:00',
     team: ['AB'],
   },
 ];

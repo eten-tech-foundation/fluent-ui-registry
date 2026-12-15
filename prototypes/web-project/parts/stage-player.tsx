@@ -1,64 +1,44 @@
 'use client';
 
-import {
-  ArrowsInSimpleIcon,
-  ArrowsOutSimpleIcon,
-  PauseIcon,
-  PlayIcon,
-  SkipBackIcon,
-  SkipForwardIcon,
-} from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { cn } from '@/registry/web/lib/cn';
-import { ColorModeScope } from '@/registry/web/lib/scope';
-import { Button } from '@/registry/web/ui/button';
-import { IconButton } from '@/registry/web/ui/icon-button';
+import { RecordingsPlayer } from '@/registry/web/ui/recordings-player';
 import { toast } from '@/registry/web/ui/toaster';
-import { formatTime } from '@/registry/web/ui/waveform';
 
 import { passage } from './stage-data';
 
 /** About eight seconds a verse, in this prototype. */
 const SECONDS = 8;
-const BARS = 26;
+/** One bar a quarter second. */
+const PER_SECOND = 4;
 
+/** A made-up recording shape, the same on every render. */
 function levels(seed: number, count: number): number[] {
   let hash = seed * 2654435761;
-  return Array.from({ length: count }, () => {
+  return Array.from({ length: count }, (_, i) => {
     hash = (hash * 1103515245 + 12345) >>> 0;
-    return 0.2 + ((hash % 1000) / 1000) * 0.8;
+    const swell = Math.sqrt(Math.sin((Math.PI * (i + 0.5)) / count));
+    return Math.max(0.12, (0.3 + ((hash % 1000) / 1000) * 0.7) * swell);
   });
 }
 
-function Bars({ seed, count, played }: { seed: number; count: number; played: number }) {
-  return (
-    <div aria-hidden className='flex h-6 flex-1 items-center gap-px'>
-      {levels(seed, count).map((level, index) => (
-        <span
-          className={cn(
-            'w-0.5 flex-1 rounded-full',
-            index / count < played ? 'bg-fg-primary' : 'bg-fg-secondary'
-          )}
-          key={index}
-          style={{ height: `${Math.round(level * 100)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
+/** The passage's take: each verse's own swell, end to end. */
+const passageBars = passage.verses.flatMap(verse => levels(verse, SECONDS * PER_SECOND));
+const verseMarks = passage.verses.map((verse, i) => ({ at: i * SECONDS, label: String(verse) }));
+/** A verse take in a conflict runs about six seconds. */
+const TAKE_SECONDS = 6;
 
 /** A clock standing in for the take, since there's no audio behind it. */
-function useClock(length: number) {
+function useClock(length: number, from = 0) {
   const [playing, setPlaying] = React.useState(false);
-  const [elapsed, setElapsed] = React.useState(0);
+  const [elapsed, setElapsed] = React.useState(from);
   React.useEffect(() => {
     if (!playing) return;
     const started = performance.now() - elapsed * 1000;
     const id = window.setInterval(() => {
       const next = (performance.now() - started) / 1000;
       if (next >= length) {
-        setElapsed(0);
+        setElapsed(from);
         setPlaying(false);
       } else setElapsed(next);
     }, 100);
@@ -83,8 +63,9 @@ export interface StagePlayerProps {
 }
 
 /**
- * The recordings player, docked in the corner of the text column on every stage. Small, it names
- * the verse and plays it. Open, it steps verse by verse, or take by take when there's a conflict.
+ * The registry's Recordings player, docked in the corner of the text column on every stage, with a
+ * clock standing in for the audio. Small, it names the verse and plays it. Expanded, it steps verse
+ * by verse; in a conflict it adds the take row, where a project manager can keep one.
  */
 export function StagePlayer({
   verse,
@@ -95,32 +76,23 @@ export function StagePlayer({
   onVerse,
   onKept,
 }: StagePlayerProps) {
-  const length = SECONDS * passage.verses.length;
-  const clock = useClock(length);
   const [take, setTake] = React.useState(1);
   const [kept, setKept] = React.useState<number | null>(null);
   const conflict = takes > 1 && kept === null;
-  const at = Math.min(
-    passage.verses.length - 1,
-    Math.max(0, passage.verses.indexOf(verse) + Math.floor(clock.elapsed / SECONDS))
+  const length = conflict ? TAKE_SECONDS : SECONDS * passage.verses.length;
+  // The clock is where playback is in the passage's take, opening on the verse asked for.
+  const clock = useClock(
+    length,
+    conflict ? 0 : Math.max(0, passage.verses.indexOf(verse)) * SECONDS
   );
+  const position = Math.min(length, clock.elapsed);
+  const at = Math.min(passage.verses.length - 1, Math.floor(position / SECONDS));
   const current = conflict ? verse : (passage.verses[at] ?? verse);
   React.useEffect(() => {
     if (clock.playing) onVerse?.(current);
   }, [clock.playing, current, onVerse]);
 
-  const play = (
-    <Button
-      aria-label={clock.playing ? 'Pause' : `Play verse ${current}`}
-      className='size-14 shrink-0 rounded-box'
-      size='lg'
-      variant='tactile'
-      onClick={() => clock.setPlaying(!clock.playing)}
-    >
-      {clock.playing ? <PauseIcon weight='fill' /> : <PlayIcon weight='fill' />}
-    </Button>
-  );
-
+  const seek = (to: number) => clock.setElapsed(Math.max(0, Math.min(length, to)));
   const keep = () => {
     const picked = take;
     setKept(picked);
@@ -136,121 +108,39 @@ export function StagePlayer({
     });
   };
 
+  // Small, the player shows the verse playing: its own wave and how far into it.
+  const verseBars = conflict ? levels(verse * 10 + take, 40) : levels(current, 40);
+  const verseAt = conflict ? position : position - at * SECONDS;
+
   return (
-    <ColorModeScope
-      className='pointer-events-auto rounded-card bg-bg-default p-1 shadow-floating'
-      mode='accent'
-    >
-      {expanded ? (
-        <div className='flex w-[42rem] max-w-full items-stretch gap-1'>
-          {play}
-          {conflict ? (
-            <IconButton
-              className='size-14 rounded-box'
-              disabled={take === 1}
-              label='Previous take'
-              variant='tactile'
-              onClick={() => setTake(take - 1)}
-            >
-              <SkipBackIcon weight='fill' />
-            </IconButton>
-          ) : (
-            <IconButton
-              className='size-14 rounded-box'
-              label='Previous verse'
-              variant='tactile'
-              onClick={() => clock.setElapsed(Math.max(0, (at - 1) * SECONDS))}
-            >
-              <SkipBackIcon weight='fill' />
-            </IconButton>
-          )}
-          {conflict ? (
-            <IconButton
-              className='size-14 rounded-box'
-              disabled={take === takes}
-              label='Next take'
-              variant='tactile'
-              onClick={() => setTake(take + 1)}
-            >
-              <SkipForwardIcon weight='fill' />
-            </IconButton>
-          ) : (
-            <IconButton
-              className='size-14 rounded-box'
-              label='Next verse'
-              variant='tactile'
-              onClick={() => clock.setElapsed(Math.min(length - 1, (at + 1) * SECONDS))}
-            >
-              <SkipForwardIcon weight='fill' />
-            </IconButton>
-          )}
-          <div className='flex min-w-0 flex-1 flex-col justify-center gap-1.5 px-3'>
-            <div className='flex items-center gap-2 text-body-sm'>
-              <span className='text-label whitespace-nowrap'>Verse {current}</span>
-              <span className='truncate text-meta text-fg-secondary'>
-                {conflict ? `Take ${take} of ${takes}` : `Audio draft ${kept ?? 2} · Ana R.`}
-              </span>
-              <span className='ms-auto text-meta whitespace-nowrap tabular-nums'>
-                {formatTime(clock.elapsed)} / {formatTime(length)}
-              </span>
-            </div>
-            <div className='flex items-center gap-1.5'>
-              {passage.verses.map((n, index) => (
-                <React.Fragment key={n}>
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 text-meta tabular-nums',
-                      n === current ? 'bg-fg-primary text-bg-default' : 'bg-surface-highlight'
-                    )}
-                  >
-                    {n}
-                  </span>
-                  <Bars
-                    count={10}
-                    played={index < at ? 1 : index === at ? (clock.elapsed % SECONDS) / SECONDS : 0}
-                    seed={n}
-                  />
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
-          {conflict && canKeep ? (
-            <Button className='self-center' size='sm' variant='inverse' onClick={keep}>
-              Keep this take
-            </Button>
-          ) : null}
-          <IconButton
-            className='self-start'
-            label='Make the player small'
-            size='sm'
-            variant='ghost'
-            onClick={() => onExpandedChange?.(false)}
-          >
-            <ArrowsInSimpleIcon />
-          </IconButton>
-        </div>
-      ) : (
-        <div className='flex w-64 items-stretch gap-1'>
-          {play}
-          <button
-            aria-label='Open the player'
-            className='flex min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1 rounded-box px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
-            type='button'
-            onClick={() => onExpandedChange?.(true)}
-          >
-            <span className='flex items-center gap-2'>
-              <span className='text-label'>Verse {current}</span>
-              <span className='ms-auto text-meta tabular-nums'>
-                {conflict ? `${takes} takes` : formatTime(clock.elapsed % SECONDS || 4)}
-              </span>
-            </span>
-            <span className='flex items-center gap-2'>
-              <Bars count={BARS} played={(clock.elapsed % SECONDS) / SECONDS} seed={current} />
-              <ArrowsOutSimpleIcon aria-hidden className='size-3.5 shrink-0 opacity-70' />
-            </span>
-          </button>
-        </div>
-      )}
-    </ColorModeScope>
+    <RecordingsPlayer
+      bars={expanded ? (conflict ? levels(verse * 10 + take, 90) : passageBars) : verseBars}
+      className='pointer-events-auto'
+      detail={conflict ? 'Ana R. · verse take' : `Audio draft ${kept ?? 2} · Ana R.`}
+      duration={expanded ? length : conflict ? TAKE_SECONDS : SECONDS}
+      expanded={expanded}
+      marks={expanded ? (conflict ? [{ at: 0, label: String(verse) }] : verseMarks) : undefined}
+      playing={clock.playing}
+      position={expanded ? position : verseAt}
+      takes={
+        conflict
+          ? {
+              count: takes,
+              current: take,
+              label: `${takes} takes for verse ${verse}`,
+              onCurrentChange: setTake,
+              onKeep: canKeep ? keep : undefined,
+            }
+          : undefined
+      }
+      title={conflict ? `Verse ${verse} · take ${take}` : `Verse ${current}`}
+      onExpandedChange={onExpandedChange}
+      onNext={
+        !conflict && at < passage.verses.length - 1 ? () => seek((at + 1) * SECONDS) : undefined
+      }
+      onPlayingChange={clock.setPlaying}
+      onPrevious={!conflict && at > 0 ? () => seek((at - 1) * SECONDS) : undefined}
+      onSeek={expanded ? seek : undefined}
+    />
   );
 }

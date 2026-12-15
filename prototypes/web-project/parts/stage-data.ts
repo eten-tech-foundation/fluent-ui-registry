@@ -17,7 +17,7 @@ export type StagePageId =
   | 'complete';
 
 export type TextView = 'verse' | 'pericope' | 'chapter';
-export type RailTab = 'resources' | 'checks' | 'signoff';
+export type RailTab = 'resources' | 'checks' | 'notes' | 'assistant' | 'signoff';
 export type Wording = 'draft' | 'peer' | 'community' | 'linguist' | 'final';
 
 export interface StagePage {
@@ -197,12 +197,22 @@ export const passage = {
 
 export const source: Record<'bsb' | 'back', Record<number, string>> = {
   bsb: {
+    17: 'When evening came, Jesus arrived with the Twelve.',
+    18: 'And while they were reclining and eating, Jesus said, “Truly I tell you, one of you who is eating with Me will betray Me.”',
+    19: 'They began to be grieved and to ask Him one after another, “Surely not I?”',
+    20: 'He answered, “It is one of the Twelve—the one who is dipping his hand into the bowl with Me.',
+    21: 'The Son of Man will go just as it is written about Him, but woe to that man by whom the Son of Man is betrayed. It would be better for him if he had not been born.”',
     22: 'While they were eating, Jesus took bread, spoke a blessing and broke it, and gave it to the disciples, saying, “Take it; this is My body.”',
     23: 'Then He took the cup, gave thanks, and gave it to them, and they all drank from it.',
     24: 'He said to them, “This is My blood of the covenant, which is poured out for many.',
     25: 'Truly I tell you, I will no longer drink of the fruit of the vine until that day when I drink it anew in the kingdom of God.”',
   },
   back: {
+    17: 'In the evening, Jesus arrived with the twelve.',
+    18: 'While they were at the table eating, Jesus said: “Truly I tell you that one of you, who eats with me, is going to betray me.”',
+    19: 'They became sad and one after another asked him: “Could it be me?”',
+    20: 'He answered them: “It is one of the twelve, the one who dips the bread with me in the dish.',
+    21: 'The Son of Man goes, just as it is written of him, but woe to that man who betrays him! It would have been better for him not to have been born.”',
     22: 'While they were eating, Jesus took bread, gave thanks, broke it and gave it to his disciples, saying, “Take, this is my body.”',
     23: 'Then he took the cup, gave thanks and gave it to them, and all drank from it.',
     24: 'And he said to them, “This is my blood of the alliance, which is poured out for many.',
@@ -368,7 +378,23 @@ export const notes: Record<string, StageNote> = {
   },
 };
 
-/** The notes on each wording, in reading order. */
+/** The stages whose notes the text carries, in order. Notes stay with the stage they were made in. */
+export const noteStages: { wording: Wording; label: string; order: number; status: Status }[] = [
+  { wording: 'peer', label: 'Peer check', order: 1, status: 'peer_check' },
+  { wording: 'community', label: 'Community review', order: 2, status: 'community_review' },
+  { wording: 'final', label: 'Theological check', order: 4, status: 'theological_check' },
+];
+
+/** Where each stage page sits in the order, for finding the stages before it. */
+export const pageOrder: Partial<Record<StagePageId, number>> = {
+  peer: 1,
+  community: 2,
+  linguist: 3,
+  theological: 4,
+  consultant: 5,
+  complete: 6,
+};
+
 export function notesIn(wording: Wording): StageNote[] {
   const ids = [
     ...Object.values(wordings[wording])
@@ -420,16 +446,85 @@ export const findingGroups = [...new Set(findings.map(finding => finding.group))
 
 /* Resources. ----------------------------------------------------------------------------------- */
 
-export const questions = [
-  {
-    verse: 24,
-    question: 'What did Jesus say the cup was?',
-    answer: 'His blood of the covenant, poured out for many.',
-  },
-  { verse: 24, question: 'Who drank from the cup?', answer: 'All the disciples.' },
-];
+/** One entry in a resource, opened in the rail. */
+export interface ResourceEntry {
+  id: string;
+  verse: number;
+  title: string;
+  /** The line the card shows. */
+  summary: string;
+  /** The full entry, paragraph by paragraph. */
+  body: string[];
+}
 
-export const resourceKinds = ['Translation notes', 'Images & maps', 'Bibles', 'Questions', 'Words'];
+/** The app's resource kinds, in its order, with Mark 14:22–25's entries. */
+export const resourceKinds: {
+  id: string;
+  label: string;
+  name: string;
+  entries: ResourceEntry[];
+}[] = [
+  {
+    id: 'tn',
+    label: 'TN',
+    name: 'Translation notes',
+    entries: [
+      {
+        id: 'tn-covenant',
+        verse: 24,
+        title: 'blood of the covenant',
+        summary: 'The blood that puts the covenant into effect.',
+        body: [
+          'Jesus means the blood that makes the covenant take effect, as sacrifices sealed the covenant at Sinai (Exodus 24:8).',
+          'If your language has no word for a covenant, use one for a binding agreement between God and his people.',
+        ],
+      },
+      {
+        id: 'tn-many',
+        verse: 24,
+        title: 'poured out for many',
+        summary: 'His death, given for the benefit of many people.',
+        body: [
+          'Pouring out blood stands for dying a violent death. “Many” means a great number of people, not “some but not all”.',
+        ],
+      },
+    ],
+  },
+  { id: 'images', label: 'Images & Maps', name: 'Images and maps', entries: [] },
+  { id: 'bibles', label: 'Bibles', name: 'Bibles', entries: [] },
+  {
+    id: 'tq',
+    label: 'TQ',
+    name: 'Translation questions',
+    entries: [
+      {
+        id: 'tq-cup',
+        verse: 24,
+        title: 'What did Jesus say the cup was?',
+        summary: 'His blood of the covenant, poured out for many.',
+        body: ['He said it was his blood of the covenant, which is poured out for many.'],
+      },
+    ],
+  },
+  {
+    id: 'tw',
+    label: 'TW',
+    name: 'Translation words',
+    entries: [
+      {
+        id: 'tw-covenant',
+        verse: 24,
+        title: 'covenant',
+        summary: 'A formal, binding agreement between two parties.',
+        body: [
+          'A covenant is a formal, binding agreement that both sides must keep. In the Bible, God makes covenants with his people.',
+          'Possible translations: “binding agreement”, “solemn promise”. Use the same term across the project.',
+        ],
+      },
+    ],
+  },
+  { id: 'osn', label: 'OSN', name: 'Open study notes', entries: [] },
+];
 
 /* Sign-off. ------------------------------------------------------------------------------------ */
 
@@ -458,3 +553,46 @@ export const reopenTo: { status: Status; label: string }[] = [
   { status: 'peer_check', label: 'Peer check' },
   { status: 'draft', label: 'Drafting' },
 ];
+
+/* Live checks while drafting. ------------------------------------------------------------------- */
+
+export interface LiveFinding {
+  id: string;
+  group: string;
+  verse: number;
+  text: string;
+}
+
+/**
+ * The rules the editor checks as the drafter types: a word typed twice, and a quote opened but not
+ * closed in the passage. They clear as soon as the text is fixed.
+ */
+export function liveFindings(drafts: Record<number, string>): LiveFinding[] {
+  const found: LiveFinding[] = [];
+  for (const [key, text] of Object.entries(drafts)) {
+    const verse = Number(key);
+    const repeated = /(?<!\p{L})(\p{L}+)\s+\1(?!\p{L})/iu.exec(text);
+    if (repeated) {
+      found.push({
+        id: `repeat-${verse}`,
+        group: 'Repeated words',
+        verse,
+        text: `“${repeated[1]}” is typed twice.`,
+      });
+    }
+  }
+  // A quote can run across verses, so count the whole passage: an opened « with no » after it.
+  let open: number | undefined;
+  for (const [key, text] of Object.entries(drafts)) {
+    for (const mark of text.match(/[«»]/g) ?? []) open = mark === '«' ? Number(key) : undefined;
+  }
+  if (open !== undefined) {
+    found.push({
+      id: `quote-${open}`,
+      group: 'Punctuation',
+      verse: open,
+      text: 'A quote opens with « and nothing closes it yet.',
+    });
+  }
+  return found;
+}

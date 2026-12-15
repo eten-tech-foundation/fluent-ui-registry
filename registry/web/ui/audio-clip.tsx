@@ -71,8 +71,9 @@ export const AudioClip = React.forwardRef<HTMLDivElement, AudioClipProps>(functi
       <button
         aria-label={playing ? pauseLabel : playLabel}
         className={cn(
-          'grid shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color,box-shadow] duration-release ease-standard outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default',
-          bubble ? cn(buttonVariantStyles.solid, 'order-last') : buttonVariantStyles.tactile,
+          'grid shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color] duration-release ease-standard outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default',
+          // Flat: a clip sits in a card, and keys only play on the player's deck.
+          bubble ? cn(buttonVariantStyles.solid, 'order-last') : buttonVariantStyles.inverse,
           sizes[size].button
         )}
         data-state={playing ? 'on' : 'off'}

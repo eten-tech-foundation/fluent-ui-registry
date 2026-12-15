@@ -15,7 +15,7 @@ import { easing } from '@/registry/web/lib/motion';
 
 import type { Display, Rect } from '../bridge';
 import type { Flow, FlowState, LinkKind } from '../define';
-import { type FrameBox, type Layout, unsortedRow } from '../layout';
+import { boxOf, type FrameBox, type Layout, unsortedRow } from '../layout';
 import { CanvasFrame } from './canvas-frame';
 import { Edges } from './edges';
 import { Notes } from './notes';
@@ -236,7 +236,7 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
   /** A frame with room for its neighbors, for arriving from the prototype. */
   const focusFrame = React.useCallback(
     (id: string, animated = true) => {
-      const box = layout.frames[id];
+      const box = boxOf(layout, id);
       if (!box) return;
       fitTo(
         { x: box.x - box.width, y: box.y - 120, width: box.width * 3, height: box.height + 240 },
@@ -248,7 +248,7 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
 
   const center = React.useCallback(
     (id: string) => {
-      const box = layout.frames[id];
+      const box = boxOf(layout, id);
       const { width, height } = viewport();
       if (!box || !width) return;
       const k = zoomValue.get();
@@ -272,13 +272,13 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
     () => ({
       fitAll: () => fitAll(),
       fitSelection: () => {
-        const box = selectedRef.current ? layout.frames[selectedRef.current] : null;
+        const box = selectedRef.current ? boxOf(layout, selectedRef.current) : null;
         if (box) fitTo(box, { padding: 64, limit: maxZoom });
         else fitAll();
       },
       actualSize: () => {
         const { width, height } = viewport();
-        const box = selectedRef.current ? layout.frames[selectedRef.current] : null;
+        const box = selectedRef.current ? boxOf(layout, selectedRef.current) : null;
         if (box) {
           moveTo(width / 2 - (box.x + box.width / 2), height / 2 - (box.y + box.height / 2), 1);
         } else {
@@ -366,7 +366,7 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
         fitAll();
       } else if (event.shiftKey && event.code === 'Digit2') {
         event.preventDefault();
-        const box = selectedRef.current ? layout.frames[selectedRef.current] : null;
+        const box = selectedRef.current ? boxOf(layout, selectedRef.current) : null;
         if (box) fitTo(box, { padding: 64, limit: maxZoom });
       } else if (event.shiftKey && event.code === 'Digit0') {
         event.preventDefault();
@@ -376,7 +376,9 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
         // Past the last frame, Tab leaves the board as usual.
         if (step(event.shiftKey ? -1 : 1)) event.preventDefault();
       } else if (event.key === 'Enter' && onBoard && selectedRef.current) {
-        onOpen(selectedRef.current);
+        const variant = boxOf(layout, selectedRef.current);
+        if (variant && 'pin' in variant) onOpen(variant.screen, variant.pin);
+        else onOpen(selectedRef.current);
       } else if (event.key === 'Escape' && onBoard) {
         onSelect(null);
       }

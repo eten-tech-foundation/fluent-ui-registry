@@ -36,7 +36,7 @@ import {
   sizeOf,
 } from './define';
 import { KnobsPanel } from './knobs-panel';
-import { layoutFlow } from './layout';
+import { layoutFlow, readCanvasId } from './layout';
 import { Stage, type StageRequest } from './stage';
 
 type View = 'prototype' | 'canvas';
@@ -91,13 +91,21 @@ function Viewer({ flow }: { flow: Flow }) {
   const params = useSearchParams();
   const view: View = params.get('mode') === 'canvas' ? 'canvas' : 'prototype';
   const requested = params.get('screen');
-  const screen = requested && flow.screens[requested] ? requested : null;
+  // On the canvas a selection can be a variant, like `chapter~peer`; elsewhere it's the screen.
+  const picked = requested ? readCanvasId(flow, requested) : null;
+  const selected = picked ? requested : null;
+  const screen = picked?.screen ?? null;
+  const variantLabel = React.useMemo(() => {
+    const options = picked?.pin && screen ? flow.screens[screen]?.variants : undefined;
+    return options?.values.find(option => option.value === picked?.pin?.[options.key])?.label;
+  }, [flow, picked, screen]);
 
   const [state, setState] = React.useState<FlowState>(() => ({ ...flow.state }));
   // Screens always render in the prototype's own color mode, as the app draws them.
+  const [showFlags, setShowFlags] = React.useState(true);
   const display = React.useMemo<Display>(
-    () => ({ mode: flow.mode ?? 'hardware', dir: 'ltr' }),
-    [flow.mode]
+    () => ({ mode: flow.mode ?? 'hardware', dir: 'ltr', flags: showFlags }),
+    [flow.mode, showFlags]
   );
   const [theme, setTheme] = useViewerTheme();
   const [sizeId, setSizeId] = React.useState(
@@ -136,10 +144,12 @@ function Viewer({ flow }: { flow: Flow }) {
 
   const switchTo = React.useCallback(
     (next: View) => {
-      if (next === 'canvas') setParams({ mode: 'canvas', screen: stageScreen });
-      else openInPrototype(screen ?? stageScreen);
+      if (next === 'canvas') return setParams({ mode: 'canvas', screen: stageScreen });
+      // Leaving a selected variant opens the prototype in that variant's state.
+      if (picked?.pin) setState(current => ({ ...current, ...picked.pin }));
+      openInPrototype(screen ?? stageScreen);
     },
-    [openInPrototype, screen, setParams, stageScreen]
+    [openInPrototype, picked, screen, setParams, stageScreen]
   );
 
   const onStageScreen = React.useCallback(
@@ -328,7 +338,7 @@ function Viewer({ flow }: { flow: Flow }) {
                   kinds={kinds}
                   layout={layout}
                   ref={board}
-                  selected={screen}
+                  selected={selected}
                   showNotes={showNotes}
                   state={state}
                   onOpen={(id, pin) => {
@@ -350,19 +360,28 @@ function Viewer({ flow }: { flow: Flow }) {
                 flow={flow}
                 kinds={kinds}
                 selected={screen}
+                variant={view === 'canvas' ? variantLabel : undefined}
+                showFlags={showFlags}
                 showNotes={showNotes}
                 sizeId={sizeId}
                 state={state}
                 view={view}
                 onCopyBrief={copyBrief}
                 onKindsChange={setKinds}
-                onOpen={openInPrototype}
+                onOpen={id => {
+                  // Opening a selected variant opens the prototype in that variant's state.
+                  if (view === 'canvas' && picked?.pin && id === screen) {
+                    setState(current => ({ ...current, ...picked.pin }));
+                  }
+                  openInPrototype(id);
+                }}
                 onSelect={id => {
                   // In the prototype, a screen named in the panel is a place to go.
                   if (view === 'prototype') return openInPrototype(id);
                   onSelect(id);
                   board.current?.center(id);
                 }}
+                onShowFlagsChange={setShowFlags}
                 onShowNotesChange={setShowNotes}
                 onSizeChange={setSizeId}
                 onStateChange={setState}

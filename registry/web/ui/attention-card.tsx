@@ -4,7 +4,7 @@ import { CaretRightIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
-import { phaseOf, type StageOrStatus } from '@/registry/web/lib/workflow';
+import { phaseOf, type StageOrStatus, stageOfAny } from '@/registry/web/lib/workflow';
 import { Avatar } from '@/registry/web/ui/avatar';
 
 export interface AttentionCardProps extends Omit<
@@ -78,6 +78,7 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
           className
         )}
         data-phase={stage ? phaseOf(stage) : undefined}
+        data-stage={stage ? stageOfAny(stage) : undefined}
         data-slot='attention-card'
         ref={ref}
         type='button'
@@ -90,12 +91,15 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
         ) : null}
         <span className='flex min-w-0 flex-1 flex-col gap-1.5'>
           <span
-            className={cn('flex items-center gap-2', stage ? 'text-phase-fg' : 'text-fg-secondary')}
+            className={cn(
+              'flex items-center gap-2',
+              stage ? 'text-fg-primary' : 'text-fg-secondary'
+            )}
           >
             {icon ? (
               <span
                 aria-hidden
-                className={cn('flex shrink-0 [&_svg]:size-4', stage && 'text-phase-mark')}
+                className={cn('flex shrink-0 [&_svg]:size-4', stage && 'text-phase-vivid')}
               >
                 {icon}
               </span>
@@ -126,7 +130,7 @@ export const AttentionCard = React.forwardRef<HTMLButtonElement, AttentionCardPr
           aria-hidden
           className={cn(
             'flex size-9 shrink-0 items-center justify-center rounded-full bg-bg-default',
-            stage ? 'text-phase-mark' : 'text-fg-primary'
+            stage ? 'text-phase-vivid' : 'text-fg-primary'
           )}
         >
           <CaretRightIcon className='size-5 rtl:-scale-x-100' weight='bold' />

@@ -2,7 +2,6 @@
 
 import {
   ArrowLeftIcon,
-  BellIcon,
   BooksIcon,
   ChartBarIcon,
   ChatCircleTextIcon,
@@ -36,7 +35,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/registry/web/ui/dropdown-menu';
-import { IconButton } from '@/registry/web/ui/icon-button';
 import {
   Sheet,
   SheetBody,
@@ -64,7 +62,6 @@ import {
 } from '@/registry/web/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 import { toast, Toaster } from '@/registry/web/ui/toaster';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/web/ui/tooltip';
 
 import { type Assignment, AssignDialog } from './assign-dialog';
 import { BookTab, type BookView, type PassageKey } from './book-tab';
@@ -230,16 +227,6 @@ function TopBar({
           ) : null}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className='ms-auto flex items-center gap-2'>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton label='Notifications' onClick={() => toast.info('No new notifications')}>
-              <BellIcon />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Notifications</TooltipContent>
-        </Tooltip>
-      </div>
     </AppShellHeader>
   );
 }
