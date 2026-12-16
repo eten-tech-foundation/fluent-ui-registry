@@ -365,13 +365,13 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'review',
-      kind: 'question',
-      text: 'Q22: who can comment at each stage, from Peer Check through the three checks? Ravi can here; Joseph, the translator, only listens.',
+      kind: 'decision',
+      text: 'Q22: any project role can comment on the official take at every stage after Draft and before Complete: peer checkers, managers, Observers, and the translator, who can reply. Draft and Complete take no comments. Comments stay with the stage they were made in, as the commenting requirements scope them.',
     },
     {
       on: 'review',
-      kind: 'question',
-      text: 'Q34: nothing times a take’s words yet. The script here lights up at an even pace, the best case.',
+      kind: 'decision',
+      text: 'Q34: when a take has no word timings, the script lights up at an even pace across the take. That’s the fallback; timings, once something produces them, replace it.',
     },
     {
       on: 'finish-review',
@@ -405,8 +405,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'takes',
-      kind: 'question',
-      text: 'Can the translator answer a comment, or mark it handled? Not designed. Joseph hears them and re-records.',
+      kind: 'decision',
+      text: 'The translator can reply to a comment, and can resolve its thread as the commenting requirements allow (Q22). Replying isn’t drawn here: Joseph hears them and re-records.',
     },
   ],
 });
