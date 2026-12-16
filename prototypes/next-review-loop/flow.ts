@@ -7,7 +7,7 @@ export const nextReviewLoopFlow = defineFlow({
   id: 'next-review-loop',
   title: 'Draft, Peer Check, and changes requested',
   description:
-    'Fluent Mobile, Next UI. Joseph records Mark 14 and sends it to Peer Check. Ravi reviews the official take in take mode, commenting by voice or in writing, and sends it back. Joseph hears the comments in take mode and re-records. Each row is one person’s phone, and Home is drawn once per person and stage, so arrows between rows show who has the chapter next.',
+    'Fluent Mobile, Next UI. Joseph records Mark 14 and sends it to Peer Check. Ravi reviews the official take in take mode, commenting by voice or in writing, and sends it on to Community Review, where any translator on the team can make the changes. Sending a chapter back is in the backlog; its screens stay here, flagged. Each row is one person’s phone, and Home is drawn once per person and stage, so arrows between rows show who has the chapter next.',
   device: 'phone',
   initialScreen: 'home',
   state: {
@@ -119,14 +119,16 @@ export const nextReviewLoopFlow = defineFlow({
       figma: figma('3576-3982'),
     },
     'finish-review': {
-      title: 'Finish the peer check',
-      description: 'Send Mark 14 back to Joseph with your comments, or on to Community Review.',
-      presentation: 'sheet',
+      title: 'Send Mark 14 to Community Review?',
+      description:
+        'Ravi’s comments go with it. In Community Review, any translator on the team can re-record.',
+      presentation: 'dialog',
       over: 'review',
     },
     'community-review': {
       title: 'Community Review',
-      description: 'Mark 14 moves on without changes.',
+      description:
+        'Mark 14 moves on, with Ravi’s comments. Any translator on the team can make the changes here.',
       stub: true,
     },
     'home-changes': {
@@ -174,17 +176,17 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       id: 'changes',
-      title: 'Joseph makes the changes',
+      title: 'Backlog: Joseph makes the changes after a send back',
       steps: ['home-changes', 'takes', 'passage-record'],
     },
     {
       id: 'resend',
-      title: 'Then he makes a new take official and sends Mark 14 back',
+      title: 'Backlog: then he makes a new take official and sends Mark 14 back',
       steps: ['passage-resend', 'send-back', 'home-peer'],
     },
     {
       id: 'changes-passage',
-      title: 'Or from the passage page',
+      title: 'Backlog: or from the passage page',
       steps: ['passage-changes', 'takes'],
     },
   ],
@@ -229,7 +231,6 @@ export const nextReviewLoopFlow = defineFlow({
     { id: 'book-peer.passage', from: 'book-peer', to: 'passage-peer', kind: 'navigate' },
     { id: 'passage-peer.review', from: 'passage-peer', to: 'review', kind: 'navigate' },
     { id: 'review.finish', from: 'review', to: 'finish-review', kind: 'overlay' },
-    { id: 'finish.back', from: 'finish-review', to: 'home-changes', kind: 'navigate' },
     { id: 'finish.on', from: 'finish-review', to: 'community-review', kind: 'navigate' },
     { id: 'changes.make', from: 'home-changes', to: 'takes', kind: 'navigate' },
     { id: 'takes.rerecord', from: 'takes', to: 'passage-record', kind: 'navigate' },
@@ -279,14 +280,34 @@ export const nextReviewLoopFlow = defineFlow({
   ],
   notes: [
     {
+      on: 'send-back',
+      kind: 'backlog',
+      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
+    },
+    {
+      on: 'passage-resend',
+      kind: 'backlog',
+      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
+    },
+    {
+      on: 'passage-changes',
+      kind: 'backlog',
+      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
+    },
+    {
+      on: 'takes',
+      kind: 'backlog',
+      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
+    },
+    {
+      on: 'home-changes',
+      kind: 'backlog',
+      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
+    },
+    {
       on: 'passage-record',
       kind: 'decision',
       text: 'After changes, a take recorded since the comments came back asks once: “Use take 3 instead of take 2?”, with Make official. It never turns official on its own, since the new take may be worse. Once it is, the passage, Home and the book all offer sending Mark 14 back to Ravi.',
-    },
-    {
-      on: 'send-back',
-      kind: 'question',
-      text: 'Can Joseph send it back without a new official take, to answer that the comment doesn’t need a change? Allowed here from the book page; not designed.',
     },
     {
       on: 'passage-changes',
@@ -376,12 +397,12 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'finish-review',
       kind: 'decision',
-      text: 'Dialog or sheet: a dialog confirms one thing already chosen (every send with one destination: Send or Cancel, as Fluent Mobile’s stage send does). A sheet offers a choice or more content (the title sheet, and this one: two destinations and Keep reviewing), so picking here is the decision and no confirm follows. If Community Review left this sheet, it would become a dialog like the others.',
+      text: 'Q24: there is no Send back. Finishing a peer check sends the chapter on to the next stage, named as the project configured it (Community Review here), as every stage advance does today, so it needs no API change. One destination makes it a dialog, like every other send: Send or Keep reviewing.',
     },
     {
-      on: 'finish-review',
-      kind: 'todo',
-      text: 'Not in Fluent Mobile: how a peer check ends. Send back and Send on are this prototype’s guess, and need an API (Q24).',
+      on: 'community-review',
+      kind: 'decision',
+      text: 'In Community Review, any translator on the team can edit and re-record. Joseph hears Ravi’s Peer Check comments there and makes the changes they need.',
     },
     {
       on: 'home-changes',
