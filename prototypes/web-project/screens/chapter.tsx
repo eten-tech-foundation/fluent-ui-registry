@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import {
@@ -251,6 +252,7 @@ function StagePageView({ page }: { page: StagePageId }) {
   );
   const [sent, setSent] = React.useState(false);
   const [checked, setChecked] = React.useState(true);
+  const flagsShown = useFlagsShown();
   const [showChanges, setShowChanges] = React.useState(false);
   const [player, setPlayer] = React.useState(page === 'community' || page === 'conflict');
   const [playing, setPlaying] = React.useState<number | undefined>(
@@ -365,8 +367,10 @@ function StagePageView({ page }: { page: StagePageId }) {
       break;
     }
     case 'peer': {
-      const done = checked ? 6 : 5;
-      meta = [`${done} of ${PASSAGES} passages checked`];
+      // The per-passage tick is new. With flags off, peer check is one status for the chapter,
+      // as in the app, so Advance is always ready.
+      const done = !flagsShown ? PASSAGES : checked ? 6 : 5;
+      meta = flagsShown ? [`${done} of ${PASSAGES} passages checked`] : [];
       progress = done / PASSAGES;
       actions = (
         <>
