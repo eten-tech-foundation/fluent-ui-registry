@@ -39,6 +39,7 @@ import {
   passages,
   ravi,
   speech,
+  stageLabels,
   TAKE_SECONDS,
   verses,
 } from '../data';
@@ -238,7 +239,8 @@ function ChapterRecorded({ changes, newOfficial }: { changes: boolean; newOffici
           eyebrow={`${chapter.name} is recorded`}
           icon={<ChatsCircleIcon weight='fill' />}
           stage='peer_check'
-          title={`Send ${chapter.name} to your peers`}
+          // The next stage's configured name, since an org can rename its stages.
+          title={`Send ${chapter.name} to ${stageLabels.peer}`}
         />
       </ProtoLink>
     </div>

@@ -311,12 +311,17 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'passage',
       kind: 'decision',
-      text: 'When the take that finishes Mark 14 is saved, the hero shows Peer Check’s banner: “Mark 14 is recorded · Send Mark 14 to your peers”. It names the chapter so nobody thinks only this passage goes. On canvas the banner keeps the dark tint and its marks turn solid amber; buttons there take the solid amber with dark ink.',
+      text: 'When the take that finishes Mark 14 is saved, the hero shows Peer Check’s banner: “Mark 14 is recorded · Send Mark 14 to Peer Check”. It names the chapter so nobody thinks only this passage goes, and it names the next stage by the name the project configured, since an org can rename its stages; never a fixed phrase like “your peers”. On canvas the banner keeps the dark tint and its marks turn solid amber; buttons there take the solid amber with dark ink.',
     },
     {
       on: 'passage',
       kind: 'decision',
       text: 'Q29: once Mark 14 is sent, it’s Peer Check’s and there’s no undo. Record leaves the hero and the hardware panel stays in Listen; the hero says whose peer check it’s in and that Re-record comes back if they send it back. A send still waiting offline locks it too, since it goes once the phone is online.',
+    },
+    {
+      on: 'book',
+      kind: 'question',
+      text: 'The book page’s Send still reads “Send to peers”. Should it name the configured next stage too, like the passage banner (“Send to Peer Check”)? A long stage name may not fit the header button.',
     },
     {
       on: 'send-book',
