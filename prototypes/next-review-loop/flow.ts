@@ -96,7 +96,7 @@ export const nextReviewLoopFlow = defineFlow({
     'home-peer': {
       title: 'Home · Ravi',
       description:
-        'Ravi’s work, once Mark 14 is in his Peer Check: a card saying it arrived, its passages under Checking and observing, and the Mark book.',
+        'Ravi’s phone, not Joseph’s: once Mark 14 is in his Peer Check, a card saying it arrived, Next up with Mark 14 under Checking and observing, and the Mark book.',
       route: '(app)/(stack)/index',
     },
     'book-peer': {
@@ -164,7 +164,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       id: 'review-checking',
-      title: 'Or from a passage under Checking and observing',
+      title: 'Or from Mark 14 under Checking and observing',
       steps: ['home-peer', 'passage-peer', 'review'],
     },
     {
@@ -331,7 +331,17 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'home-peer',
       kind: 'note',
-      text: 'Checking and observing is the app’s: it lists the chapters you check, and each cover opens its passage. The card that says Mark 14 arrived is this prototype’s, and goes straight to take mode.',
+      text: 'Checking and observing is the app’s: a smaller label inside Next up, shown only when you have chapters to check or observe, with one whole-chapter tile each. The card that says Mark 14 arrived is this prototype’s, and goes straight to take mode.',
+    },
+    {
+      on: 'home-peer',
+      kind: 'decision',
+      text: 'Every Home keeps the same Next up heading, as the app does: what to record (or the app’s empty line when there’s nothing), then Then, then Checking and observing. Attention cards, like Mark 14 arriving or Changes requested, sit above Next up, not inside it.',
+    },
+    {
+      on: 'home-peer',
+      kind: 'note',
+      text: 'This is Ravi’s phone, the peer checker Joseph sent Mark 14 to. Joseph’s Home has no Checking and observing because he has nothing to check.',
     },
     {
       on: 'passage-peer',
