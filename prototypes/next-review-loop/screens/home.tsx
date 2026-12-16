@@ -1,44 +1,32 @@
 'use client';
 
-import { CaretRightIcon, ChatsCircleIcon } from '@phosphor-icons/react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { cn } from '@/registry/web/lib/cn';
 import { CoverFace } from '@/registry/web/ui/cover';
 
 import { chapter, joseph, passages, project, versesOf } from '../data';
-import { HomeShell, SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
+import { HomeShell, useQueuedSend, useStageLabel } from '../parts';
 
 const current = passages.find(p => p.current)!;
 
-/** Joseph's Home: Send once Mark 14 is recorded (Q29), Next up, then his books. */
+/**
+ * Joseph's Home: Next up, then his books. Sending a chapter lives on the book page and the passage
+ * hero, not here, so Home needs no rule for picking among chapters that are ready.
+ */
 export function HomeScreen() {
   const { state } = useProto();
   useQueuedSend();
-  const ready = useCanSend();
   const stage = useStageLabel();
   const recorded = state.recorded === true;
   const status = `${stage} · ${project.milestone}`;
   const action = recorded ? 'Start recording' : 'Keep recording';
 
-  const attention = ready ? (
-    <ProtoLink link='home.send'>
-      <AttentionCard
-        eyebrow='Ready to send'
-        icon={<ChatsCircleIcon weight='fill' />}
-        stage='peer_check'
-        title={`Send ${chapter.name} to your peers`}
-      />
-    </ProtoLink>
-  ) : (
-    <SendStatus />
-  );
-
   return (
-    <HomeShell attention={attention} bookLink='home.book' person={joseph}>
+    <HomeShell bookLink='home.book' person={joseph}>
       <section>
         <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
         <ProtoLink link='home.next-up'>

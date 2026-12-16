@@ -31,15 +31,8 @@ export const nextReviewLoopFlow = defineFlow({
   screens: {
     home: {
       title: 'Home · Joseph',
-      description: 'Joseph’s work: what needs him, next up, and his books.',
+      description: 'Joseph’s work: next up and his books.',
       route: '(app)/(stack)/index',
-    },
-    'send-home': {
-      title: 'Send to Peer Check?',
-      description: 'This marks Mark 14 as ready for Peer Check.',
-      presentation: 'dialog',
-      over: 'home',
-      figma: figma('2648-616'),
     },
     book: {
       title: 'Mark',
@@ -196,13 +189,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
   ],
   links: [
-    {
-      id: 'home.send',
-      from: 'home',
-      to: 'send-home',
-      kind: 'conditional',
-      when: 'every passage is recorded',
-    },
     { id: 'home.next-up', from: 'home', to: 'passage', kind: 'navigate' },
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
     {
@@ -223,13 +209,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     { id: 'passage.record', from: 'passage', to: 'passage-record', kind: 'navigate' },
     { id: 'title.book', from: 'title-sheet', to: 'book', kind: 'navigate' },
-    {
-      id: 'send-home.sent',
-      from: 'send-home',
-      to: 'home-peer',
-      kind: 'conditional',
-      when: 'online, so Ravi gets it',
-    },
     {
       id: 'send-passage.sent',
       from: 'send-passage',
@@ -317,7 +296,12 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'home',
       kind: 'decision',
-      text: 'Q29, revised: a chapter is sent from Home, the book page, and, the moment its last take is saved, a banner on that passage’s hero. Never from the player’s controls, and only once every passage in it is recorded.',
+      text: 'Q29, revised again: a chapter is sent from the book page and, the moment its last take is saved, a banner on that passage’s hero. Not from Home: with several chapters ready, Home would need a rule for which one to offer, and the book page already shows each chapter’s Send. Never from the player’s controls, and only once every passage in it is recorded.',
+    },
+    {
+      on: 'home',
+      kind: 'decision',
+      text: 'Next up follows Fluent Mobile’s rules (useNextUp). It draws from chapters assigned to you that are Not started or in Draft. The big card is a partly recorded passage in the chapter you worked on last, if there is one; otherwise the first unrecorded passage in book order. The four after it are the first unrecorded passages in book order. Below them come your peer checks, open peer checks you could take, and chapters you observe, one whole chapter each. It follows your drafting unit (passage or verse) and refreshes when you come back to Home, so a passage you just recorded moves on.',
     },
     {
       on: 'book',
