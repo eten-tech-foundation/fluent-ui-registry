@@ -44,5 +44,8 @@ describe('Logo', () => {
     const { container } = render(<LogoMark />);
     expect(file).toContain(`viewBox="${container.querySelector('svg')?.getAttribute('viewBox')}"`);
     for (const blade of logoMarkBlades) expect(file).toContain(`d="${blade}"`);
+    const lockup = readFileSync(path.join(process.cwd(), 'public/brand/fluent-logo.svg'), 'utf8');
+    const logo = render(<Logo />).container.querySelector('svg');
+    expect(lockup).toContain(`viewBox="${logo?.getAttribute('viewBox')}"`);
   });
 });
