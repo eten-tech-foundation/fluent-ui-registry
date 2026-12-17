@@ -36,7 +36,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     book: {
       title: 'Mark',
-      description: 'The book page: Mark 14’s passages, with Send in the chapter’s header.',
+      description:
+        'The book page: Mark 14’s passages, what’s left to record, and Send to Peer Check in the chapter’s header.',
       route: '(app)/(stack)/chapters',
     },
     'send-book': {
@@ -326,8 +327,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'book',
-      kind: 'question',
-      text: 'Q30: before Send shows, should the header say what’s left, like “5 of 6 recorded”? And does Send show only for whoever Legacy offers it to?',
+      kind: 'decision',
+      text: 'Q30: until Send shows, the header says what’s left, like “5 of 6 pericopes recorded”. Send shows only for the chapter’s assignee, since only the assignee drafts it.',
     },
     {
       on: 'passage',
@@ -341,8 +342,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'book',
-      kind: 'question',
-      text: 'The book page’s Send still reads “Send to peers”. Should it name the configured next stage too, like the passage banner (“Send to Peer Check”)? A long stage name may not fit the header button.',
+      kind: 'decision',
+      text: 'Send names the next stage by the name the project configured (“Send to Peer Check”), like the passage banner, since an org can rename its stages; never a fixed phrase like “Send to peers”.',
     },
     {
       on: 'send-book',
