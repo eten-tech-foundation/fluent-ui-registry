@@ -53,7 +53,7 @@ export function briefFor(flow: Flow, screenId: string, url: string): string {
     ),
     ...section(
       'Notes',
-      notes.map(note => `- ${note.kind}: ${note.text}`)
+      notes.map(note => `- ${note.kind} (${note.by}, ${note.date}): ${note.text}`)
     ),
   ]
     .join('\n')

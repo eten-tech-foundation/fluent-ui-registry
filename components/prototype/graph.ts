@@ -83,6 +83,22 @@ export function notesOn(flow: Flow, screenId: string): NoteDef[] {
   return (flow.notes ?? []).filter(note => note.on === screenId);
 }
 
+/** Who wrote the notes and how many each, most first. */
+export function noteAuthors(notes: readonly NoteDef[]): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const note of notes) counts.set(note.by, (counts.get(note.by) ?? 0) + 1);
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/** The notes by the day they were written, newest day first, each day in the flow's order. */
+export function notesByDay(notes: readonly NoteDef[]): { date: string; notes: NoteDef[] }[] {
+  const days = new Map<string, NoteDef[]>();
+  for (const note of notes) days.set(note.date, [...(days.get(note.date) ?? []), note]);
+  return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, notes]) => ({ date, notes }));
+}
+
 export interface Gaps {
   /** Screens marked as not built. */
   stubs: string[];

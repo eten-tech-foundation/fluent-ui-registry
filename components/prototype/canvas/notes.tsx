@@ -2,19 +2,9 @@
 
 import * as React from 'react';
 
-import type { Tone } from '@/registry/web/lib/tone';
-
-import type { Flow, NoteKind } from '../define';
+import type { Flow } from '../define';
 import type { Layout } from '../layout';
-
-export const noteTones: Record<NoteKind, { tone: Tone; label: string }> = {
-  question: { tone: 'info', label: 'Question' },
-  todo: { tone: 'warning', label: 'To do' },
-  decision: { tone: 'success', label: 'Decision' },
-  note: { tone: 'neutral', label: 'Note' },
-  new: { tone: 'info', label: 'New' },
-  backlog: { tone: 'neutral', label: 'Backlog' },
-};
+import { NoteByline, noteTones } from '../note';
 
 /** Sticky notes from the flow, stacked under the frame they're about. */
 export const Notes = React.memo(function Notes({ flow, layout }: { flow: Flow; layout: Layout }) {
@@ -42,7 +32,10 @@ export const Notes = React.memo(function Notes({ flow, layout }: { flow: Flow; l
               lineHeight: 1.35,
             }}
           >
-            <span className='text-[0.75em] font-semibold tracking-wide uppercase'>{label}</span>
+            <span className='flex items-center justify-between gap-[0.75em] text-[0.75em]'>
+              <span className='font-semibold tracking-wide uppercase'>{label}</span>
+              <NoteByline avatarSize={Math.round(size * 1.5)} note={note} showName={false} />
+            </span>
             <span className='text-fg-primary'>{note.text}</span>
           </div>
         );

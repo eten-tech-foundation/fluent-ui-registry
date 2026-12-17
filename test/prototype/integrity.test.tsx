@@ -45,6 +45,17 @@ describe.each(prototypes.map(prototype => [prototype.flow.id, prototype] as cons
       }
     });
 
+    it('signs and dates every note', () => {
+      for (const note of flow.notes ?? []) {
+        const where = `${note.on}: ${note.text.slice(0, 40)}`;
+        expect(note.by.trim(), `${where} has no author`).not.toBe('');
+        expect(note.date, `${where} needs a YYYY-MM-DD date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(new Date(`${note.date}T00:00:00Z`).toISOString().slice(0, 10), where).toBe(
+          note.date
+        );
+      }
+    });
+
     it('declares a starting value for every knob', () => {
       for (const knob of flow.knobs ?? []) expect(flow.state, knob.key).toHaveProperty(knob.key);
     });

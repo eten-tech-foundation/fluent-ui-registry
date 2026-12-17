@@ -24,6 +24,20 @@ explains the flow data, link kinds, and why screens are iframes.
    the point of the canvas; don't drop them because the prototype clicks through without them.
 5. Anything mentioned but not designed becomes `stub: true`, with a `todo` note saying what's missing.
 6. Open questions and decisions from the conversation become `notes` on the screen they're about.
+7. Sign and date every note you write or rewrite:
+   - `by` is the person whose question or decision it is, by the name they go by, like `'Chad W'`.
+     Usually that's the person you're working with. Never the agent. If you don't know their name,
+     ask; check how they already sign notes in the flow before inventing a spelling.
+   - `date` is today, as `'YYYY-MM-DD'`.
+   - Rewriting a note, like turning a question into a decision, makes it the rewriter's: update
+     `by` and `date`. Don't touch either on notes you didn't change.
+
+   ```ts
+   { on: 'review', kind: 'decision', by: 'Chad W', date: '2026-12-17', text: 'Q24: there is no Send back.' }
+   ```
+
+   The canvas shows each note with the author's initials and the date. The panel's Gaps tab lists
+   notes by day, newest first, and filters them by person.
 
 ## Screens
 
@@ -38,7 +52,8 @@ explains the flow data, link kinds, and why screens are iframes.
 ## Check
 
 1. `pnpm test test/prototype` — the integrity test names any dangling id, unbound screen, unlinked step,
-   or link without a trigger.
+   link without a trigger, or note without an author and a `YYYY-MM-DD` date.
 2. `pnpm lint` — blocks `next/*` and app imports in `prototypes/`.
 3. Open `/prototype/<id>?mode=canvas` and look at the Gaps section: not built, nothing leads here,
-   related, conditional, and notes. Report what's there when you hand back.
+   related, conditional, and notes. Your notes are under today's date there. Report what's there
+   when you hand back.

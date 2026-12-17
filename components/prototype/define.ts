@@ -78,6 +78,13 @@ export interface LinkDef {
 export interface NoteDef {
   on: string;
   kind: NoteKind;
+  /**
+   * The person whose question or decision it is, by the name they go by, like "Chad W". Not the
+   * agent that typed it. The canvas shows their initials.
+   */
+  by: string;
+  /** The day it was written or last changed, as `YYYY-MM-DD`. */
+  date: string;
   text: string;
 }
 
