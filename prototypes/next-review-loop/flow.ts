@@ -433,7 +433,7 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'passage-record',
       kind: 'decision',
-      text: 'Who records, by stage: in Draft, only the assigned drafter; in Peer Check, only the assigned peer checker; from Community Review on, any translator on the team. Drafting has no account switching, so there’s no “Who’s recording?” switcher; a group recording together uses the assigned person’s account. One person recording a passage on two devices is rare (they don’t own two), so it isn’t designed; handle it if it comes up in the field.',
+      text: 'Who records, by stage: in Draft, the assigned drafter; in Peer Check, the assigned peer checker; from Community Review on, any translator on the team. When nobody is assigned, anyone can record: an unassigned chapter in Draft is claimed by whoever records it first, and an unassigned Peer Check is open to any peer but the drafter, with whoever sends it on logged as its peer checker (as Fluent Mobile already does). Drafting has no account switching, so there’s no “Who’s recording?” switcher; a group recording together uses the assigned person’s account. One person recording a passage on two devices is rare (they don’t own two), so it isn’t designed; handle it if it comes up in the field.',
     },
     {
       on: 'passage-record',
