@@ -64,7 +64,7 @@ export const offlineReadyFlow = defineFlow({
     'home-prompt': {
       title: 'Home · automatic downloads off',
       description:
-        'Someone who turned automatic downloads off, with chapters that aren’t on the phone: Home offers them once.',
+        'Someone who turned automatic downloads off, with chapters that aren’t on the phone: Home offers them each time new chapters are assigned.',
       route: '(app)/(stack)/index',
     },
     'get-ready': {
@@ -96,6 +96,13 @@ export const offlineReadyFlow = defineFlow({
       description: 'Chapters you’ve finished with. The ones you’re working on stay.',
       presentation: 'sheet',
       over: 'offline',
+    },
+    'free-space-book': {
+      title: 'Free up space · from Download Mark',
+      description:
+        'The same sheet, opened when a download won’t fit. Removing returns to Download Mark, so the download can go ahead.',
+      presentation: 'sheet',
+      over: 'book',
     },
     book: {
       title: 'Mark',
@@ -139,7 +146,7 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       id: 'prompt',
-      title: 'With automatic downloads off, Home offers them once',
+      title: 'With automatic downloads off, Home offers new chapters as they’re assigned',
       steps: ['home-prompt', 'get-ready'],
     },
     {
@@ -168,7 +175,13 @@ export const offlineReadyFlow = defineFlow({
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
     { id: 'book.download', from: 'book', to: 'download-book', kind: 'overlay' },
     { id: 'book.sync', from: 'book', to: 'sync', kind: 'navigate' },
-    { id: 'download-book.space', from: 'download-book', to: 'offline', kind: 'navigate' },
+    { id: 'download-book.space', from: 'download-book', to: 'free-space-book', kind: 'overlay' },
+    {
+      id: 'free-space-book.download',
+      from: 'free-space-book',
+      to: 'download-book',
+      kind: 'overlay',
+    },
     {
       id: 'book.not-on-phone',
       from: 'book',
@@ -209,8 +222,8 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'sync',
-      kind: 'question',
-      text: 'Does Next need a Sync screen at all, or can the cloud open a sheet with the uploads waiting and a link to Offline?',
+      kind: 'decision',
+      text: 'Sync stays a screen, and the cloud opens it. It’s where upload failures, Retry, and work waiting from other accounts on the phone get explained, and that is growing (fluent-mobile #854, #855). A sheet can’t hold it, and a field user or support needs one place to go when something won’t upload.',
     },
     {
       on: 'home',
@@ -223,9 +236,19 @@ export const offlineReadyFlow = defineFlow({
       text: 'One line under My work always says where the phone stands and opens Offline: ready, downloading, or waiting for Wi‑Fi. A banner appears only when something needs you, like a chapter that didn’t download.',
     },
     {
+      on: 'home',
+      kind: 'decision',
+      text: 'When a chapter can’t download because the phone is full, Home shows a banner that says so and opens Free up space. Without it, nobody learns the phone is full unless they’re already on Offline or Download Mark. Not designed yet.',
+    },
+    {
+      on: 'free-space-book',
+      kind: 'decision',
+      text: 'When a download won’t fit, Free up space opens this sheet directly instead of the Offline page, and removing returns to Download Mark with the space now free.',
+    },
+    {
       on: 'home-prompt',
-      kind: 'question',
-      text: 'Should Home offer this once and then stay quiet, or every time new chapters are assigned while automatic downloads are off?',
+      kind: 'decision',
+      text: 'While automatic downloads are off, Home offers the download every time new chapters are assigned, not just once. Dismissing it quiets it until the next assignment.',
     },
     {
       on: 'offline',
@@ -234,8 +257,8 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'offline',
-      kind: 'question',
-      text: 'Should automatic downloads also fetch the next chapter you’re likely to be given, or only what’s assigned?',
+      kind: 'decision',
+      text: 'Automatic downloads fetch only the chapters assigned to you, to draft or to peer check. Nothing predicts the chapter you’re likely to be given next, since the app has no way to know it; a new assignment downloads on the sync that brings it.',
     },
     {
       on: 'offline',

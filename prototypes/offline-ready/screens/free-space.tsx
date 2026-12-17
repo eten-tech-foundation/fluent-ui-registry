@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { DialogAction } from '@/components/prototype/mobile/dialog';
+import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { Checkbox } from '@/registry/web/ui/checkbox';
 import { toast } from '@/registry/web/ui/toaster';
@@ -13,10 +14,23 @@ import { finished, formatBytes } from '../data';
  * Chapters you're done with, all picked to start. Your own chapters never show here: they stay
  * while you're working on them.
  */
-export function FreeSpaceScreen() {
+export function FreeSpaceScreen({ doneLink }: { doneLink?: string } = {}) {
   const { setState, back } = useProto();
   const [picked, setPicked] = React.useState<string[]>(finished.map(f => f.id));
   const bytes = finished.filter(f => picked.includes(f.id)).reduce((s, f) => s + f.bytes, 0);
+  const removeButton = (
+    <DialogAction
+      className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
+      disabled={picked.length === 0}
+      onClick={() => {
+        setState({ freed: true, lowStorage: false });
+        toast.info(`Removed. ${formatBytes(bytes)} free again.`);
+        if (!doneLink) back();
+      }}
+    >
+      {picked.length ? `Remove · ${formatBytes(bytes)}` : 'Pick something to remove'}
+    </DialogAction>
+  );
   return (
     <div className='flex flex-col gap-4 px-4'>
       <ul className='flex flex-col gap-1'>
@@ -47,17 +61,7 @@ export function FreeSpaceScreen() {
         Recordings and comments are kept. You can download these chapters again any time.
       </p>
       <div className='flex flex-col gap-1'>
-        <DialogAction
-          className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
-          disabled={picked.length === 0}
-          onClick={() => {
-            setState({ freed: true, lowStorage: false });
-            toast.info(`Removed. ${formatBytes(bytes)} free again.`);
-            back();
-          }}
-        >
-          {picked.length ? `Remove · ${formatBytes(bytes)}` : 'Pick something to remove'}
-        </DialogAction>
+        {doneLink ? <ProtoLink link={doneLink}>{removeButton}</ProtoLink> : removeButton}
         <DialogAction quiet onClick={back}>
           Cancel
         </DialogAction>

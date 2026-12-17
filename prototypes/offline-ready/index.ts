@@ -5,6 +5,7 @@ import { AccountsScreen } from './screens/accounts';
 import { BookScreen } from './screens/book';
 import { DownloadBookScreen } from './screens/download-book';
 import { FreeSpaceScreen } from './screens/free-space';
+import { FreeSpaceBookScreen } from './screens/free-space-book';
 import { GetReadyScreen } from './screens/get-ready';
 import { HomeScreen } from './screens/home';
 import { HomePromptScreen } from './screens/home-prompt';
@@ -21,6 +22,7 @@ export const offlineReady = definePrototype(offlineReadyFlow, {
   settings: SettingsScreen,
   offline: OfflineScreen,
   'free-space': FreeSpaceScreen,
+  'free-space-book': FreeSpaceBookScreen,
   book: BookScreen,
   'download-book': DownloadBookScreen,
   'not-on-phone': NotOnPhoneScreen,
