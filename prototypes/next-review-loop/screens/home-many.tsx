@@ -3,7 +3,7 @@
 import { ChatsCircleIcon, ChatTextIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { ProtoFlag } from '@/components/prototype/flag';
+import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
@@ -29,7 +29,8 @@ const icons: Record<HomeCard['kind'], React.ReactNode> = {
  */
 export function HomeManyScreen() {
   const { state } = useProto();
-  const cards = cardsFor(Number(state.count) || MAX_CARDS).slice(0, MAX_CARDS);
+  const flagsShown = useFlagsShown();
+  const cards = cardsFor(Number(state.count) || MAX_CARDS, flagsShown).slice(0, MAX_CARDS);
   const several = cards.length > 1;
   const [index, setIndex] = React.useState(0);
   const swipe = useMouseSwipe();
@@ -66,12 +67,8 @@ export function HomeManyScreen() {
                 className={cn('flex shrink-0 snap-start', several ? 'w-[64%]' : 'w-full')}
                 key={card.id}
               >
-                {card.stage === 'community_review' ? (
-                  <ProtoFlag
-                    className='flex w-full'
-                    kind='backlog'
-                    label='Community Review on Mobile is in the backlog: Mobile may not go beyond Draft.'
-                  >
+                {card.backlog ? (
+                  <ProtoFlag className='flex w-full' kind='backlog' label={card.backlog}>
                     {attention}
                   </ProtoFlag>
                 ) : (

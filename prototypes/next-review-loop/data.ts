@@ -94,6 +94,8 @@ export interface HomeCard {
   eyebrow: string;
   title: string;
   faces?: string[];
+  /** Why the card waits in the backlog, if it does. It's flagged, and gone with flags off. */
+  backlog?: string;
 }
 
 /** Things needing Joseph, in the order they arrived. `cardsFor` picks how many and orders them. */
@@ -113,6 +115,7 @@ export const homeCards: HomeCard[] = [
     eyebrow: stageLabels.community,
     title: 'Hear Ravi’s 3 comments on Mark 13',
     faces: ['Ravi'],
+    backlog: 'Community Review on Mobile is in the backlog: Mobile may not go beyond Draft.',
   },
   {
     id: 'send-mark-14',
@@ -148,12 +151,15 @@ export const homeCards: HomeCard[] = [
 const rank: Record<HomeCard['kind'], number> = { peer: 0, comments: 1, send: 2 };
 
 /**
- * The first `count` things to arrive, in the order every version draws them: what someone else is
- * waiting on first (peer checks, then comments to hear), then Joseph's own chapters to send, and
- * within each, oldest first.
+ * The first `count` things to arrive, in the order Home draws them: what someone else is waiting on
+ * first (peer checks, then comments to hear), then Joseph's own chapters to send, and within each,
+ * oldest first. Without `backlog`, backlog cards aren't among them.
  */
-export function cardsFor(count: number): HomeCard[] {
-  return homeCards.slice(0, count).sort((a, b) => rank[a.kind] - rank[b.kind]);
+export function cardsFor(count: number, backlog = true): HomeCard[] {
+  return homeCards
+    .filter(card => backlog || !card.backlog)
+    .slice(0, count)
+    .sort((a, b) => rank[a.kind] - rank[b.kind]);
 }
 
 /** For the `count` knob: how many things need Joseph at once. */
