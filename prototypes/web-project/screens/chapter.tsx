@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import {
@@ -251,6 +252,7 @@ function StagePageView({ page }: { page: StagePageId }) {
   );
   const [sent, setSent] = React.useState(false);
   const [checked, setChecked] = React.useState(true);
+  const flagsShown = useFlagsShown();
   const [showChanges, setShowChanges] = React.useState(false);
   const [player, setPlayer] = React.useState(page === 'community' || page === 'conflict');
   const [playing, setPlaying] = React.useState<number | undefined>(
@@ -295,9 +297,9 @@ function StagePageView({ page }: { page: StagePageId }) {
   /* The header. */
   // Only peer check sends a chapter back to Ana's draft (mobile's Changes requested). Later
   // stages keep their notes with the stage and only move forward, as the app does.
-  const sendsBack = page === 'peer';
+  const sendsBack = page === 'peer' && flagsShown;
   const forAnaCount = sendsBack ? forAna.size : 0;
-  const sendBack =
+  const sendBackButton =
     forAnaCount > 0 && !sent ? (
       // The band's secondary action, in Drafting's wash with neutral text, and the chat icon in
       // Drafting's vivid color.
@@ -320,6 +322,15 @@ function StagePageView({ page }: { page: StagePageId }) {
         Sent to Ana
       </Button>
     ) : null;
+  // Mobile's Changes requested is a dev preview and the web app has no send-back, so it's New.
+  const sendBack = sendBackButton ? (
+    <ProtoFlag
+      kind='new'
+      label='Sending notes back to the drafter is new: the apps only move a chapter forward today.'
+    >
+      {sendBackButton}
+    </ProtoFlag>
+  ) : null;
 
   const nextLabel = config.next ? statusLabels[stagePages[config.next].status] : '';
   let meta: string[] = [];
@@ -365,8 +376,10 @@ function StagePageView({ page }: { page: StagePageId }) {
       break;
     }
     case 'peer': {
-      const done = checked ? 6 : 5;
-      meta = [`${done} of ${PASSAGES} passages checked`];
+      // The per-passage tick is new. With flags off, peer check is one status for the chapter,
+      // as in the app, so Advance is always ready.
+      const done = !flagsShown ? PASSAGES : checked ? 6 : 5;
+      meta = flagsShown ? [`${done} of ${PASSAGES} passages checked`] : [];
       progress = done / PASSAGES;
       actions = (
         <>

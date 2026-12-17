@@ -3,7 +3,7 @@
 import { InfoIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { ProtoFlag } from '@/components/prototype/flag';
+import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 import { Button } from '@/registry/web/ui/button';
 import { DialogFooter } from '@/registry/web/ui/dialog';
@@ -47,10 +47,12 @@ export function NewProjectScreen() {
   const [month, setMonth] = React.useState('2027-06');
   const [pericopes, setPericopes] = React.useState('');
   const [connectivity, setConnectivity] = React.useState('');
+  // Target language is backlog: with flags off the field is gone, so it isn't needed.
+  const flagsShown = useFlagsShown();
   const ready =
     title.trim() !== '' &&
     source !== null &&
-    target !== null &&
+    (target !== null || !flagsShown) &&
     pericopes !== '' &&
     books.length > 0;
 
@@ -123,6 +125,14 @@ export function NewProjectScreen() {
 
       <Separator />
 
+      {flagsShown ? null : (
+        // The app's dialog picks the books itself. The Milestone 1 framing and its target are
+        // backlog, so with flags off only the books stay.
+        <Field>
+          <FieldLabel>Books</FieldLabel>
+          <PickBooks options={bibleBooks} value={books} onChange={setBooks} />
+        </Field>
+      )}
       <ProtoFlag
         className='flex flex-col gap-4'
         kind='backlog'
