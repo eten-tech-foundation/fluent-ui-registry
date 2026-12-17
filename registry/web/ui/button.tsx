@@ -1,12 +1,15 @@
 'use client';
 
-import { CircleNotchIcon } from '@phosphor-icons/react';
 import { Slot } from 'radix-ui';
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
 import type { Tone } from '@/registry/web/lib/tone';
 import { type ButtonVariantProps, buttonVariants } from '@/registry/web/ui/button-variants';
+import { Spinner } from '@/registry/web/ui/spinner';
+
+/** The spinner each size's icons are drawn at, since the button sizes every svg inside it. */
+const spinnerSizes = { sm: 'sm', md: 'sm', lg: 'md', xl: 'lg' } as const;
 
 export interface ButtonProps extends React.ComponentPropsWithoutRef<'button'>, ButtonVariantProps {
   /** Status color for `solid` and `soft`. Leave unset for the brand color. */
@@ -50,7 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         <>
           <span className='invisible inline-flex items-center gap-2'>{children}</span>
           <span className='absolute inset-0 flex items-center justify-center'>
-            <CircleNotchIcon aria-hidden className='animate-spin' />
+            <Spinner size={spinnerSizes[size ?? 'md']} />
             {loadingLabel ? <span className='sr-only'>{loadingLabel}</span> : null}
           </span>
         </>

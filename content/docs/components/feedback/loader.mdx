@@ -1,0 +1,201 @@
+---
+title: Loader
+description: The Fluent mark, moving while a page, panel, or the app loads or syncs.
+---
+
+import {
+  LoaderDemo,
+  LoaderModes,
+  LoaderPanel,
+  LoaderSizes,
+  LoaderSync,
+  LoaderSyncPanel,
+  LoaderVariants,
+} from './loader.demo';
+
+<ComponentPreview>
+<Preview>
+  <LoaderDemo />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='loader'>
+
+```tsx title="components/fluent/loader.tsx" file=../../../../registry/web/ui/loader.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Loader } from '@/components/fluent/loader';
+
+<Loader label='Loading Mark 14' size='lg' />;
+```
+
+Use the loader when nothing else can show yet: the app starting, a route loading, a sheet or panel
+waiting on its first data. For a control or a row that's working, use
+[Spinner](/docs/components/feedback/spinner). When you know the shape of what's coming, use
+[Skeleton](/docs/components/feedback/skeleton); when you know how far along it is, use
+[Progress](/docs/components/feedback/progress).
+
+It needs no client JavaScript, so it can render in a server component or a route's `loading.tsx`.
+
+## Examples
+
+### Variants
+
+`write` draws each blade in and carries it off the end; it's the default, for the app and whole
+pages. `stream` keeps the mark at rest and runs a current through it, so the logo always reads; use it
+for panels and longer waits. `pulse` brightens one blade after another, the quietest of the three.
+
+<ComponentPreview>
+<Preview>
+  <LoaderVariants />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderVariants
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Syncing
+
+When the wait is data moving, let the mark move the same way. `upload` lifts the blades from the
+bottom up, for sending takes and notes. `download` drops them from the top down, for getting a
+project onto the device. `sync` runs the middle blade's current against the outer two, for both at
+once, as when a project catches up after time offline.
+
+<ComponentPreview>
+<Preview>
+  <LoaderSync />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderSync
+
+```
+
+</Code>
+</ComponentPreview>
+
+Syncing can take a while, so say what's moving under the mark. When you know how much is left, show
+[Progress](/docs/components/feedback/progress) instead.
+
+<ComponentPreview>
+<Preview>
+  <LoaderSyncPanel />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderSyncPanel
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Sizes
+
+16, 24, 40, and 64px tall. Use `xl` for the app or a page, `lg` for a panel or sheet, and `md` in a
+card. `sm` sits on a line of text; for a control, a spinner reads better.
+
+<ComponentPreview>
+<Preview>
+  <LoaderSizes />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderSizes
+
+```
+
+</Code>
+</ComponentPreview>
+
+### In a panel
+
+When words under the loader say what's loading, leave out `label` and mark the region
+`aria-busy` instead, so screen readers don't hear it twice.
+
+<ComponentPreview>
+<Preview>
+  <LoaderPanel />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderPanel
+
+```
+
+</Code>
+</ComponentPreview>
+
+### On every mode
+
+The mark draws in the brand's ink: the brand blue on hardware, a lighter blue on the canvas, and
+white on accent. Pass a `tone`, or a text color class, to change it.
+
+<ComponentPreview>
+<Preview>
+  <LoaderModes />
+</Preview>
+<Code>
+
+```tsx file=./loader.demo.tsx#region=LoaderModes
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Accessibility
+
+With a `label`, the loader is a `status` region and screen readers hear the label. Without one it's
+hidden from them. The mark never mirrors for right-to-left text, since it's the logo.
+
+Under reduced motion the blades hold still and the whole mark fades slowly. It still says the app
+is working, but nothing travels.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'variant',
+      type: "'write' | 'stream' | 'pulse' | 'upload' | 'download' | 'sync'",
+      default: "'write'",
+      description: 'How the mark moves. The last three are for syncing.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg' | 'xl'",
+      default: "'md'",
+      description: '16, 24, 40, or 64px tall.',
+    },
+    {
+      name: 'tone',
+      type: 'Tone',
+      description: "Blades in the tone's solid color. The brand's ink when unset.",
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Translated text screen readers hear, like "Loading Mark 14". Hidden without it.',
+    },
+  ]}
+/>

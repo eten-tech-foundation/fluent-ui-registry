@@ -44,6 +44,17 @@ describe('Button', () => {
     expect(screen.getByText('Subiendo')).toBeInTheDocument();
   });
 
+  it('shows a spinner sized to the button while loading', () => {
+    render(
+      <Button isLoading size='lg'>
+        Upload
+      </Button>
+    );
+    const spinner = screen.getByRole('button').querySelector('[data-slot=spinner]');
+    expect(spinner).toHaveClass('size-5');
+    expect(spinner).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('renders its child with asChild', () => {
     render(
       <Button asChild>
