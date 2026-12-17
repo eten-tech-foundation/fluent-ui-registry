@@ -27,7 +27,7 @@ export function HomeScreen() {
 }
 
 /** Joseph's Next up: the heading and the passage he records next. */
-export function NextUp({ link }: { link: string }) {
+export function NextUp({ link, children }: { link: string; children?: React.ReactNode }) {
   const { state } = useProto();
   const stage = useStageLabel();
   const recorded = state.recorded === true;
@@ -39,6 +39,7 @@ export function NextUp({ link }: { link: string }) {
       <ProtoLink link={link}>
         <NextUpCard action={action} recorded={recorded} status={status} />
       </ProtoLink>
+      {children}
     </section>
   );
 }

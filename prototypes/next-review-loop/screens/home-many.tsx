@@ -4,16 +4,30 @@ import { ChatsCircleIcon, ChatTextIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
+import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
+import { PassageCover } from '@/registry/web/ui/cover';
 
-import { cardsFor, type HomeCard, joseph } from '../data';
-import { HomeShell } from '../parts';
+import { cardsFor, checksFor, type HomeCard, joseph, project } from '../data';
+import { HomeShell, TileRing } from '../parts';
 import { NextUp } from './home';
 
 /** More than this wait until one is done. */
 const MAX_CARDS = 4;
+
+/** Where each card opens. Send cards wait on whether Home sends chapters at all (Q29). */
+const cardLinks: Partial<Record<HomeCard['kind'], string>> = {
+  peer: 'many.peer',
+  comments: 'many.comments',
+};
+
+/** Where each Checking and observing tile opens: its chapter. */
+const tileLinks: Partial<Record<HomeCard['kind'], string>> = {
+  peer: 'many.peer-tile',
+  comments: 'many.review-tile',
+};
 
 const icons: Record<HomeCard['kind'], React.ReactNode> = {
   send: <ChatsCircleIcon weight='fill' />,
@@ -23,14 +37,17 @@ const icons: Record<HomeCard['kind'], React.ReactNode> = {
 
 /**
  * Joseph's Home when several things need him at once, for Chad's concern (Q29) that Home would
- * need a rule for which one to offer: up to four cards in one card's height, above Next up. Alone,
+ * need a rule for which one to offer: up to four cards in one card's height, above Next up. A card
+ * says a chapter arrived; the chapters to check or hear stay under Next up's Checking and observing. Alone,
  * a card is full width; with company, each is narrower, so the next one shows enough to say there's
  * more to swipe to. Each title is cut to one line, so the row stays short.
  */
 export function HomeManyScreen() {
   const { state } = useProto();
   const flagsShown = useFlagsShown();
-  const cards = cardsFor(Number(state.count) || MAX_CARDS, flagsShown).slice(0, MAX_CARDS);
+  const count = Number(state.count) || MAX_CARDS;
+  const cards = cardsFor(count, flagsShown).slice(0, MAX_CARDS);
+  const checks = checksFor(count, flagsShown);
   const several = cards.length > 1;
   const [index, setIndex] = React.useState(0);
   const swipe = useMouseSwipe();
@@ -52,7 +69,8 @@ export function HomeManyScreen() {
           }}
         >
           {cards.map(card => {
-            const attention = (
+            const link = cardLinks[card.kind];
+            const face = (
               <AttentionCard
                 className='gap-2 p-3 [&_.line-clamp-3]:line-clamp-1'
                 eyebrow={card.eyebrow}
@@ -62,6 +80,7 @@ export function HomeManyScreen() {
                 title={card.title}
               />
             );
+            const attention = link ? <ProtoLink link={link}>{face}</ProtoLink> : face;
             return (
               <div
                 className={cn('flex shrink-0 snap-start', several ? 'w-[64%]' : 'w-full')}
@@ -92,8 +111,59 @@ export function HomeManyScreen() {
           </div>
         ) : null}
       </div>
-      <NextUp link='many.next-up' />
+      <NextUp link='many.next-up'>
+        {checks.length ? <CheckingAndObserving checks={checks} /> : null}
+      </NextUp>
     </HomeShell>
+  );
+}
+
+const checkStatus: Record<HomeCard['kind'], string> = {
+  peer: 'Peer check',
+  comments: 'Community review',
+  send: 'Peer check',
+};
+
+/**
+ * As on Ravi's Home: a smaller label inside Next up, one whole-chapter tile per chapter to check or
+ * hear. The tiles stay while the work does; the cards above only say it arrived.
+ */
+function CheckingAndObserving({ checks }: { checks: HomeCard[] }) {
+  return (
+    <>
+      <h3 className='px-5 pt-6 pb-3 text-label text-fg-secondary'>Checking and observing</h3>
+      <div className='flex gap-4 overflow-x-auto px-5 pb-2'>
+        {checks.map(card => {
+          const { book, number, verses } = card.check!;
+          const status = `${checkStatus[card.kind]} · ${project.milestone}`;
+          const tile = (
+            <PassageCover
+              aria-label={`${book} ${number}, ${status}`}
+              asChild
+              badge={<TileRing done={verses} total={verses} />}
+              className='w-36 shrink-0'
+              eyebrow={`${book} ${number}`}
+              groupSeed={book}
+              heading={`1–${verses}`}
+              key={card.id}
+              progress={1}
+              seed={`${book}:${number}:chapter`}
+              title={status}
+            >
+              <button type='button' />
+            </PassageCover>
+          );
+          const link = tileLinks[card.kind];
+          return link ? (
+            <ProtoLink key={card.id} link={link}>
+              {tile}
+            </ProtoLink>
+          ) : (
+            tile
+          );
+        })}
+      </div>
+    </>
   );
 }
 

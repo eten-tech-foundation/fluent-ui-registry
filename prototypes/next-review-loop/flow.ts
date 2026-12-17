@@ -209,6 +209,10 @@ export const nextReviewLoopFlow = defineFlow({
   links: [
     { id: 'many.next-up', from: 'home-many', to: 'passage', kind: 'navigate' },
     { id: 'many.book', from: 'home-many', to: 'book', kind: 'navigate' },
+    { id: 'many.peer', from: 'home-many', to: 'review', kind: 'navigate' },
+    { id: 'many.comments', from: 'home-many', to: 'takes', kind: 'navigate' },
+    { id: 'many.peer-tile', from: 'home-many', to: 'passage-peer', kind: 'navigate' },
+    { id: 'many.review-tile', from: 'home-many', to: 'community-review', kind: 'navigate' },
     {
       id: 'home~home-many',
       from: 'home',
@@ -321,9 +325,9 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'home-many',
       kind: 'todo',
-      by: 'Joseph Skager',
+      by: 'Chad W',
       date: '2026-12-17',
-      text: 'Where each card leads isn’t drawn. The cards here don’t navigate yet.',
+      text: 'A peer check card opens take mode, as Mark 14 arriving does on Ravi’s Home, and the comments card opens take mode with the comments to hear. Each tile opens its chapter. The Send cards don’t navigate yet, until the question on whether Home sends chapters is settled.',
     },
     {
       on: 'home-many',
@@ -331,6 +335,20 @@ export const nextReviewLoopFlow = defineFlow({
       by: 'Chad W',
       date: '2026-12-17',
       text: 'Mobile goes all the way through the process, not just Draft. The Community Review card, hearing Ravi’s comments on Mark 13, is in V1 like the others.',
+    },
+    {
+      on: 'home-many',
+      kind: 'decision',
+      by: 'Chad W',
+      date: '2026-12-17',
+      text: 'A peer check or Community Review card only says the chapter arrived, like Mark 14 arriving on Ravi’s Home. The chapter itself stays under Next up’s Checking and observing as a whole-chapter tile while the work lasts, so nothing is lost when the carousel holds back a fifth card.',
+    },
+    {
+      on: 'home',
+      kind: 'decision',
+      by: 'Chad W',
+      date: '2026-12-17',
+      text: 'Beyond the app’s Next up today: Checking and observing also lists chapters in Community Review that need you, one whole-chapter tile each, after your peer checks. Mobile goes through every stage, so that work needs a standing place on Home, not only a card.',
     },
     {
       on: 'home-many',

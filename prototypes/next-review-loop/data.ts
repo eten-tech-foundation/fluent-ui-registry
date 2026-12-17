@@ -94,6 +94,11 @@ export interface HomeCard {
   eyebrow: string;
   title: string;
   faces?: string[];
+  /**
+   * A chapter someone else sent Joseph to check or hear. It stays under Next up's Checking and
+   * observing as a whole-chapter tile; the card only says it arrived.
+   */
+  check?: { book: string; number: number; verses: number };
   /** Why the card waits in the backlog, if it does. It's flagged, and gone with flags off. */
   backlog?: string;
 }
@@ -107,6 +112,7 @@ export const homeCards: HomeCard[] = [
     eyebrow: stageLabels.peer,
     title: 'Review Grace’s Mark 15',
     faces: ['Grace'],
+    check: { book: 'Mark', number: 15, verses: 47 },
   },
   {
     id: 'comments-mark-13',
@@ -115,6 +121,7 @@ export const homeCards: HomeCard[] = [
     eyebrow: stageLabels.community,
     title: 'Hear Ravi’s 3 comments on Mark 13',
     faces: ['Ravi'],
+    check: { book: 'Mark', number: 13, verses: 37 },
   },
   {
     id: 'send-mark-14',
@@ -137,6 +144,7 @@ export const homeCards: HomeCard[] = [
     eyebrow: stageLabels.peer,
     title: 'Review Naomi’s Mark 16',
     faces: ['Naomi'],
+    check: { book: 'Mark', number: 16, verses: 20 },
   },
   {
     id: 'send-ruth-3',
@@ -158,6 +166,17 @@ export function cardsFor(count: number, backlog = true): HomeCard[] {
   return homeCards
     .filter(card => backlog || !card.backlog)
     .slice(0, count)
+    .sort((a, b) => rank[a.kind] - rank[b.kind]);
+}
+
+/**
+ * Chapters to check or hear among the first `count` things to arrive, for Checking and observing:
+ * peer checks, then Community Review, oldest first. Unlike the cards, none wait past four.
+ */
+export function checksFor(count: number, backlog = true): HomeCard[] {
+  return homeCards
+    .filter(card => card.check && (backlog || !card.backlog))
+    .filter(card => homeCards.indexOf(card) < count)
     .sort((a, b) => rank[a.kind] - rank[b.kind]);
 }
 
