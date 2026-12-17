@@ -1,0 +1,173 @@
+---
+title: Logo
+description: The Fluent mark, the wordmark, and the two together, drawn in the brand's ink.
+---
+
+import {
+  LogoDemo,
+  LogoFiles,
+  LogoInHeader,
+  LogoModes,
+  LogoParts,
+  LogoSizes,
+} from './logo.demo';
+
+<Callout type='info' title='Shared with Fluent Mobile'>
+  The same artwork as Fluent Mobile, whose page header draws the white wordmark
+  (`src/assets/icons/fluent-logo-white.svg`). Mobile's blue `fluent-logo.svg` is `#2563EB`, not the
+  brand blue; take the files below instead. Change the brand files in both apps together.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <LogoDemo />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='logo'>
+
+```tsx title="components/fluent/logo.tsx" file=../../../../registry/web/ui/logo.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Logo, LogoMark, LogoWordmark } from '@/components/fluent/logo';
+
+<Logo className='h-8' label='Fluent' />;
+```
+
+Each part is an inline SVG in the current color, so it needs no image request, no client
+JavaScript, and follows the mode it sits in. Set its height with a class and the width follows.
+
+## Examples
+
+### The three parts
+
+The lockup, the mark beside the wordmark, is the logo: use it where Fluent introduces itself, like
+sign-in, the splash screen, and the empty app. The mark alone goes where space is tight, like the
+nav, an avatar, or an app icon; the [Loader](/docs/components/feedback/loader) animates the same
+three blades. Use the wordmark alone only where the mark already shows nearby.
+
+<ComponentPreview>
+<Preview>
+  <LogoParts />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoParts
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Sizes
+
+It's 24px tall by default. The lockup runs over five times as wide as it's tall, so where width is
+short, use the mark.
+
+<ComponentPreview>
+<Preview>
+  <LogoSizes />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoSizes
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Beside the app's name
+
+When text beside the logo already names the app, leave out `label` so screen readers don't hear
+the name twice.
+
+<ComponentPreview>
+<Preview>
+  <LogoInHeader />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoInHeader
+
+```
+
+</Code>
+</ComponentPreview>
+
+### On every mode
+
+The logo draws in the brand's ink: the brand blue on hardware, a lighter blue on the canvas, and
+white on accent. Pass a text color class, like `text-fg-primary`, for one color with the text
+around it.
+
+<ComponentPreview>
+<Preview>
+  <LogoModes />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoModes
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Files
+
+For slides, documents, and anywhere that takes an image rather than a component. Each file is
+the artwork alone, cropped to its edges, in the brand blue (`#0b50d0`) or white.
+
+<ComponentPreview>
+<Preview>
+  <LogoFiles />
+</Preview>
+<Code>
+
+```tsx file=./logo.demo.tsx#region=LogoFiles
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Accessibility
+
+With a `label`, each part is an image with that name. Without one it's hidden from screen readers,
+which suits a logo next to the app's name or inside a link that has its own. Translate the label
+along with the app's other text. The logo never mirrors for right-to-left text.
+
+## Props
+
+Every part takes the same props, and passes the rest to its `svg`.
+
+<PropsTable
+  data={[
+    {
+      name: 'label',
+      type: 'string',
+      description: 'The name screen readers hear, like "Fluent". Hidden without it.',
+    },
+    {
+      name: 'className',
+      type: 'string',
+      description: "Height and color. 24px tall in the brand's ink by default.",
+    },
+  ]}
+/>

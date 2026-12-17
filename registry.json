@@ -162,8 +162,8 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Pill button: inverse by default, with solid, soft, outline, ghost, tactile, and danger variants, a mobile xl size, tones, and a loading state.",
-      "dependencies": ["@phosphor-icons/react", "radix-ui", "class-variance-authority"],
-      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "dependencies": ["radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/spinner"],
       "files": [
         {
           "path": "registry/web/ui/button.tsx",
@@ -566,6 +566,82 @@
         "status": "beta",
         "statusSince": "2026-11-23",
         "platform": "web"
+      }
+    },
+    {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "The Fluent mark, the wordmark, and the two together, as inline SVG in the brand's ink.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/logo.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/logo.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "shared"
+      }
+    },
+    {
+      "name": "loader",
+      "type": "registry:ui",
+      "title": "Loader",
+      "description": "The Fluent mark, moving while a page, panel, or the app loads or syncs: write, stream, pulse, upload, download, and sync, from 16 to 64px.",
+      "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/logo"],
+      "files": [
+        {
+          "path": "registry/web/ui/loader.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/loader.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A small stage ring that fills while a button, row, or field works, from 12 to 24px.",
+      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "files": [
+        {
+          "path": "registry/web/ui/spinner.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/spinner.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "sync-cloud",
+      "type": "registry:ui",
+      "title": "Sync cloud",
+      "description": "The header cloud: synced, syncing, waiting, failed, or offline. While syncing, it fills like the spinner.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/sync-cloud.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/sync-cloud.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "shared"
       }
     },
     {

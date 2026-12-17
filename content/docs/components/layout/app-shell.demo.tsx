@@ -9,7 +9,6 @@ import {
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 
-import { FluentMark } from '@/components/docs/fluent-mark';
 import {
   countFills,
   fillsTotal,
@@ -49,6 +48,7 @@ import {
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 import { CoverFace, PassageCover } from '@/registry/web/ui/cover';
+import { LogoMark } from '@/registry/web/ui/logo';
 import { StageLabel } from '@/registry/web/ui/stage-label';
 import { StageRing } from '@/registry/web/ui/stage-ring';
 
@@ -58,7 +58,7 @@ function ProjectSidebar() {
     <Sidebar closeLabel='Close' label='Navigation'>
       <SidebarHeader>
         <span className='inline-flex items-center gap-2 font-display text-[17px] font-bold tracking-tight text-tone-ink'>
-          <FluentMark className='h-3.5 w-auto' />
+          <LogoMark className='h-3.5' />
           Fluent
         </span>
         <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
