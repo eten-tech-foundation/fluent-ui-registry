@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { ProtoFlag } from '@/components/prototype/flag';
+import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
 import { cn } from '@/registry/web/lib/cn';
 import { phaseOf, stageOfAny, type Status } from '@/registry/web/lib/workflow';
 import { Avatar } from '@/registry/web/ui/avatar';
@@ -117,6 +117,9 @@ export function StageRail({
 }: StageRailProps) {
   const open = hasFindings ? openFindings(checks) : [];
   const count = hasFindings ? open.length : live.length;
+  // The assistant is backlog: with flags off its tab is gone and the rail opens on Resources.
+  const flagsShown = useFlagsShown();
+  if (tab === 'assistant' && !flagsShown) tab = 'resources';
   return (
     <aside
       aria-label='Resources and checks'
@@ -128,7 +131,7 @@ export function StageRail({
             <TabsTrigger value='resources'>Resources</TabsTrigger>
             <TabsTrigger value='checks'>Checks{count > 0 ? ` ${count}` : ''}</TabsTrigger>
             {noteStages.length > 0 ? <TabsTrigger value='notes'>Notes</TabsTrigger> : null}
-            <TabsTrigger value='assistant'>Assistant</TabsTrigger>
+            {flagsShown ? <TabsTrigger value='assistant'>Assistant</TabsTrigger> : null}
             {signOffTicks ? <TabsTrigger value='signoff'>Sign-off</TabsTrigger> : null}
           </TabsList>
         </Tabs>

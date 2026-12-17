@@ -60,7 +60,7 @@ interface KnobsPanelProps {
   onKindsChange: (kinds: ReadonlySet<LinkKind>) => void;
   showNotes: boolean;
   onShowNotesChange: (show: boolean) => void;
-  /** Whether New and Backlog flags show on screens. */
+  /** Whether New and Backlog work shows on screens. Off removes it, to see the app as it is. */
   showFlags: boolean;
   onShowFlagsChange: (show: boolean) => void;
   selected: string | null;
@@ -204,7 +204,7 @@ export function KnobsPanel({
               </SelectContent>
             </Select>
           </div>
-          <Row htmlFor={`${id}-flags`} label='New and backlog flags'>
+          <Row htmlFor={`${id}-flags`} label='Show new and backlog work'>
             <Switch checked={showFlags} id={`${id}-flags`} onCheckedChange={onShowFlagsChange} />
           </Row>
         </Section>

@@ -3,6 +3,7 @@ import type { Prototype } from '@/components/prototype/define';
 import { mobileOffline } from './mobile-offline';
 import { nextReviewLoop } from './next-review-loop';
 import { offlineReady } from './offline-ready';
+import { orgSwitcher } from './org-switcher';
 import { playerLab } from './player-lab';
 import { webProject } from './web-project';
 
@@ -12,5 +13,6 @@ export const prototypes: Prototype[] = [
   mobileOffline,
   offlineReady,
   webProject,
+  orgSwitcher,
   playerLab,
 ];

@@ -4,6 +4,7 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `sidebar`: on narrow screens, a `SidebarTrigger` in `SidebarHeader` now stays in the drawer and closes it, with the same sidebar icon in the same spot as on wide screens, named by the sidebar's `closeLabel`. The drawer's corner close button, which didn't line up with the header, only shows when the header has no trigger.
 - **Tokens:** `--phase-fg` and `text-phase-fg` are removed. Text on a phase or stage wash is `fg-primary`, all of it (`fg-secondary` falls under AA on the stronger washes); icons on a wash use `--phase-vivid`. `attention-card`'s eyebrow is `fg-primary` and its icon and chevron are vivid. The phase scope is five names: solid, tint, vivid, on-solid, border.
 - **Tokens:** the orange category hue moves from 48° to 55° (`--cat-orange: oklch(0.68 0.19 55)`, #e47600), so it sits evenly between red (26°) and amber (81°) instead of leaning red. Peer check, the third Draft stage and orange category chips follow.
 - **Tokens:** new `--phase-vivid` (`text-phase-vivid`): the phase or stage hue at full color with only its lightness moved (at most 0.5 on hardware, at least 0.6 on canvas and accent, set by `--mode-vivid-floor` and `--mode-vivid-ceiling`), so a ring or stripe reads at 3:1 on its own wash. `stage-label` rings use it.

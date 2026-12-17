@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 
 import { type Chapter, initialChapters, signedIn, withAssignments } from '../data';
@@ -18,7 +19,9 @@ export function useProject() {
     [assignments]
   );
   const role = state.role === 'translator' ? 'translator' : 'manager';
-  const display: Display = state.display === 'pericope' ? 'pericope' : 'standard';
+  // Pericope is a backlog display: with flags off, every screen shows Standard, as the app does.
+  const flagsShown = useFlagsShown();
+  const display: Display = flagsShown && state.display === 'pericope' ? 'pericope' : 'standard';
   return {
     ...proto,
     chapters,

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
@@ -189,21 +189,41 @@ describe('SidebarNavSub', () => {
 describe('AppShell on narrow screens', () => {
   beforeEach(() => setWide(false));
 
-  it('keeps only the top bar trigger, since the drawer has its own close button', () => {
+  it('closes the drawer from the sidebar header trigger, in place of the sheet close button', async () => {
     render(
-      <AppShell>
-        <Sidebar closeLabel='Close' label='Navigation'>
-          <SidebarHeader>
-            <SidebarTrigger label='Collapse sidebar' tooltip={false} />
-          </SidebarHeader>
-        </Sidebar>
-        <AppShellHeader>
-          <SidebarTrigger label='Open sidebar' tooltip={false} />
-        </AppShellHeader>
-      </AppShell>
+      <FluentScope>
+        <AppShell>
+          <Sidebar closeLabel='Close' label='Navigation'>
+            <SidebarHeader>
+              <SidebarTrigger label='Collapse sidebar' tooltip={false} />
+            </SidebarHeader>
+          </Sidebar>
+          <AppShellHeader>
+            <SidebarTrigger label='Open sidebar' tooltip={false} />
+          </AppShellHeader>
+        </AppShell>
+      </FluentScope>
     );
-    expect(screen.getByRole('button', { name: 'Open sidebar' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Collapse sidebar' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+    const drawer = screen.getByRole('dialog', { name: 'Navigation' });
+    const [close, ...others] = within(drawer).getAllByRole('button');
+    expect(others).toHaveLength(0);
+    expect(close).toHaveAccessibleName('Close');
+    expect(close).toHaveAttribute('data-slot', 'sidebar-trigger');
+    expect(close).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(close!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the sheet close button when the sidebar header has no trigger', async () => {
+    render(<Shell />);
+    await userEvent.click(screen.getByRole('button', { name: 'Barra lateral' }));
+    const drawer = screen.getByRole('dialog', { name: 'Navegación' });
+    expect(within(drawer).getByRole('button', { name: 'Cerrar' })).not.toHaveAttribute(
+      'data-slot',
+      'sidebar-trigger'
+    );
   });
 
   it('opens the sidebar as a drawer and closes it when a link is chosen', async () => {
