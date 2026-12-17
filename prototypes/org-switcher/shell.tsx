@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { FluentLogo } from '@/components/prototype/fluent-logo';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
 import { Avatar } from '@/registry/web/ui/avatar';
@@ -95,27 +96,29 @@ function AccountMenu() {
   );
 }
 
-/** The sidebar-header placement: the active organization always in view, opening the same list. */
-function OrgHeader() {
+const orgRowClass = 'flex h-8 w-full min-w-0 items-center gap-2.5 rounded-box px-3 text-start';
+
+/** The sidebar placement: under the logo, the active organization always in view, opening the same list. */
+function SidebarOrgSwitcher() {
   const { active, readOnly } = useOrg();
   const { switching } = useSwitch();
   const label = (
     <>
       <BuildingsIcon aria-hidden className='size-4 shrink-0 text-fg-secondary' />
-      <span className='truncate text-label' aria-live='polite'>
+      <span className='min-w-0 flex-1 truncate text-label' aria-live='polite'>
         {switching ? 'Switching...' : active.name}
       </span>
     </>
   );
   if (readOnly) {
-    return <span className='flex min-w-0 items-center gap-2 px-1'>{label}</span>;
+    return <div className={orgRowClass}>{label}</div>;
   }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={switching}>
         <button
           aria-label={`Organization: ${active.name}`}
-          className='-ms-2 flex min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start outline-none hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default disabled:hover:bg-transparent'
+          className={`${orgRowClass} cursor-pointer inset-ring-1 inset-ring-border-subtle outline-none hover:bg-surface-sunken/60 focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default disabled:hover:bg-transparent`}
           type='button'
         >
           {label}
@@ -124,7 +127,7 @@ function OrgHeader() {
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className='w-72' side='bottom'>
+      <DropdownMenuContent align='start' className='w-72' side='bottom'>
         <OrgRoleItems />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -137,14 +140,11 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     <AppShell>
       <Sidebar closeLabel='Close' label='Navigation'>
         <SidebarHeader>
-          {placement === 'sidebar' ? (
-            <OrgHeader />
-          ) : (
-            <span className='truncate text-title'>fluent</span>
-          )}
+          <FluentLogo />
           <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className={placement === 'sidebar' ? 'pt-0' : undefined}>
+          {placement === 'sidebar' ? <SidebarOrgSwitcher /> : null}
           <SidebarNav aria-label='App'>
             <ProtoLink root='projects'>
               <SidebarNavItem active={base === 'projects'} href='#'>

@@ -22,7 +22,7 @@ export const orgSwitcherFlow = defineFlow({
       kind: 'select',
       options: [
         { value: 'account', label: 'Account menu' },
-        { value: 'sidebar', label: 'Sidebar header' },
+        { value: 'sidebar', label: 'Sidebar, under the logo' },
       ],
     },
     {
@@ -83,12 +83,12 @@ export const orgSwitcherFlow = defineFlow({
     {
       on: 'projects',
       kind: 'decision',
-      text: 'The switcher lives in the account menu, as it does in V1. Most people belong to one organization and never switch, so it stays out of the always-visible chrome (quiet chrome). The menu opens from the name at the bottom of the sidebar; organizations and roles come first, then Settings and Log out. Joe: the Switcher in knob shows the sidebar-header alternative.',
+      text: 'The switcher lives in the account menu, as it does in V1. Most people belong to one organization and never switch, so it stays out of the always-visible chrome (quiet chrome). The menu opens from the name at the bottom of the sidebar; organizations and roles come first, then Settings and Log out. Joe: the Switcher in knob shows the sidebar alternative.',
     },
     {
       on: 'projects',
       kind: 'question',
-      text: 'Sidebar header or account menu? The header keeps the active organization always in view and is the common team-switcher spot, but it replaces the fluent wordmark, sits beside the collapse button, and spends permanent space on something most people can’t use. Which should ship?',
+      text: 'Sidebar or account menu? In the sidebar, under the fluent logo, the active organization is always in view, and that’s the common team-switcher spot. But it spends permanent space above the nav on something most people can’t use. Which should ship?',
     },
     {
       on: 'projects',
@@ -98,7 +98,7 @@ export const orgSwitcherFlow = defineFlow({
     {
       on: 'projects',
       kind: 'decision',
-      text: 'Picking a role closes the menu at once. The role line under the name (or the organization name, in the sidebar header) reads “Switching...” and the trigger is disabled until the switch finishes, as V1 does.',
+      text: 'Picking a role closes the menu at once. The role line under the name (or the organization name, in the sidebar) reads “Switching...” and the trigger is disabled until the switch finishes, as V1 does.',
     },
     {
       on: 'projects',
