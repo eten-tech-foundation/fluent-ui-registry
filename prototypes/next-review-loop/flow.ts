@@ -327,7 +327,7 @@ export const nextReviewLoopFlow = defineFlow({
       kind: 'todo',
       by: 'Chad W',
       date: '2026-12-17',
-      text: 'A peer check card opens take mode, as Mark 14 arriving does on Ravi’s Home, and the comments card opens take mode with the comments to hear. Each tile opens its chapter. The Send cards don’t navigate yet, until the question on whether Home sends chapters is settled.',
+      text: 'A peer check card opens take mode, as Mark 14 arriving does on Ravi’s Home, and the comments card opens take mode with the comments to hear. Each tile opens its chapter. The Send cards don’t navigate yet: the send confirmation over Home isn’t drawn.',
     },
     {
       on: 'home-many',
@@ -352,10 +352,10 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home-many',
-      kind: 'question',
-      by: 'Chad W',
+      kind: 'decision',
+      by: 'Joseph Skager',
       date: '2026-12-17',
-      text: 'The Send Mark 14 and Send Ruth 2 cards send from Home, but Q29 says a chapter is sent from the book page and the passage banner, not Home, since Home would need a rule for which chapter to offer. Does this card order answer that and change Q29, or should the send cards come off? The screen and the Q29 note need to agree.',
+      text: 'Chad’s question on the Send cards, settled: the card order answers Q29, so Send Mark 14 and Send Ruth 2 stay, and Home sends chapters again. Q29 on Joseph’s Home says so.',
     },
     {
       on: 'send-back',
@@ -409,9 +409,16 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'home',
       kind: 'decision',
-      by: 'Chad W',
-      date: '2026-12-16',
-      text: 'Q29, revised again: a chapter is sent from the book page and, the moment its last take is saved, a banner on that passage’s hero. Not from Home: with several chapters ready, Home would need a rule for which one to offer, and the book page already shows each chapter’s Send. Never from the player’s controls, and only once every passage in it is recorded.',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'Q29, revised a third time: a chapter is sent from Home, the book page, and, the moment its last take is saved, a banner on that passage’s hero. On Home it’s a Send card in the carousel above Next up, whose order is the rule Home lacked: what others are waiting on first, then your chapters to send, oldest first; past four, cards wait. Never from the player’s controls, and only once every passage in it is recorded.',
+    },
+    {
+      on: 'home',
+      kind: 'todo',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'With Q29 sending from Home, this Home should show Send Mark 14 as a one-card carousel once every passage is recorded, like the several-things Home. Not drawn here yet.',
     },
     {
       on: 'home',

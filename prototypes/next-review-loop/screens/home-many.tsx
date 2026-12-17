@@ -17,7 +17,7 @@ import { NextUp } from './home';
 /** More than this wait until one is done. */
 const MAX_CARDS = 4;
 
-/** Where each card opens. Send cards wait on whether Home sends chapters at all (Q29). */
+/** Where each card opens. Send cards' confirmation over Home isn't drawn yet. */
 const cardLinks: Partial<Record<HomeCard['kind'], string>> = {
   peer: 'many.peer',
   comments: 'many.comments',

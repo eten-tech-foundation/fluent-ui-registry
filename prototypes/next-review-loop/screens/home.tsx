@@ -14,8 +14,8 @@ import { HomeShell, useQueuedSend, useStageLabel } from '../parts';
 const current = passages.find(p => p.current)!;
 
 /**
- * Joseph's Home: Next up, then his books. Sending a chapter lives on the book page and the passage
- * hero, not here, so Home needs no rule for picking among chapters that are ready.
+ * Joseph's Home: Next up, then his books. Q29 sends a recorded chapter from Home as a card above
+ * Next up; that card is drawn on the several-things Home, not here yet.
  */
 export function HomeScreen() {
   useQueuedSend();
