@@ -327,10 +327,17 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home-many',
-      kind: 'backlog',
-      by: 'Joseph Skager',
+      kind: 'decision',
+      by: 'Chad W',
       date: '2026-12-17',
-      text: 'The Community Review card, hearing Ravi’s comments on Mark 13, waits in the backlog. It’s not clear Mobile goes beyond Draft.',
+      text: 'Mobile goes all the way through the process, not just Draft. The Community Review card, hearing Ravi’s comments on Mark 13, is in V1 like the others.',
+    },
+    {
+      on: 'home-many',
+      kind: 'question',
+      by: 'Chad W',
+      date: '2026-12-17',
+      text: 'The Send Mark 14 and Send Ruth 2 cards send from Home, but Q29 says a chapter is sent from the book page and the passage banner, not Home, since Home would need a rule for which chapter to offer. Does this card order answer that and change Q29, or should the send cards come off? The screen and the Q29 note need to agree.',
     },
     {
       on: 'send-back',

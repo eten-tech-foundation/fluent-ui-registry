@@ -115,7 +115,6 @@ export const homeCards: HomeCard[] = [
     eyebrow: stageLabels.community,
     title: 'Hear Ravi’s 3 comments on Mark 13',
     faces: ['Ravi'],
-    backlog: 'Community Review on Mobile is in the backlog: Mobile may not go beyond Draft.',
   },
   {
     id: 'send-mark-14',
