@@ -72,8 +72,10 @@ shows it. Below `lg`, it opens as a drawer from the start edge, and choosing a l
 
 Put one `SidebarTrigger` in the top bar, and optionally one in `SidebarHeader`. With both, the
 trigger sits in the sidebar header while the sidebar is open, and in the top bar while it is
-collapsed or on a narrow screen. Focus moves to whichever one is showing, so keyboard users can
-toggle back and forth.
+collapsed. Focus moves to whichever one is showing, so keyboard users can toggle back and forth.
+On a narrow screen, the top bar's trigger opens the drawer and the header's closes it, in the same
+spot with the same icon, named by `closeLabel`. Without a header trigger, the drawer gets a close
+button in its corner.
 
 `SidebarHeader` is the same 48px height as `AppShellHeader`, so the mark, the trigger, and the
 breadcrumb line up. Keep the header to one line.
@@ -110,7 +112,8 @@ The sidebar is 14rem wide. Set `--sidebar-width` on the app shell to change it.
       name: 'closeLabel',
       type: 'string',
       required: true,
-      description: 'On Sidebar. Translated name for the drawer close button.',
+      description:
+        'On Sidebar. Translated name for what closes the drawer: the header’s SidebarTrigger, or the close button when the header has none.',
     },
     {
       name: 'active',

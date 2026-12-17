@@ -41,8 +41,11 @@ interface SidebarContextValue {
 
 const SidebarContext = React.createContext<SidebarContextValue | null>(null);
 
-/** True inside a `Sidebar`, so a trigger knows which of the two places it sits in. */
-const InSidebarContext = React.createContext(false);
+/**
+ * Set inside a `Sidebar`, so a trigger knows which of the two places it sits in, and what to call
+ * itself when it closes the drawer.
+ */
+const InSidebarContext = React.createContext<{ closeLabel: string } | null>(null);
 
 interface TriggerRegistry {
   /** How many triggers sit inside the sidebar. The top bar's trigger hides while one is shown. */
@@ -154,19 +157,24 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(function Side
   ref
 ) {
   const { isWide, collapsed, drawerOpen, setDrawerOpen } = useSidebar();
+  const registry = React.useContext(TriggerRegistryContext);
+  const inSidebar = React.useMemo(() => ({ closeLabel }), [closeLabel]);
 
   if (!isWide) {
+    // A trigger in the header closes the drawer, so the sheet's own close button only shows without one.
+    const closeProps =
+      (registry?.insideCount ?? 0) > 0 ? ({ showClose: false } as const) : { closeLabel };
     return (
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent
           aria-describedby={undefined}
           className='w-[var(--sidebar-width,14rem)] max-w-[85vw] bg-surface-default'
-          closeLabel={closeLabel}
           side='start'
+          {...closeProps}
         >
           <SheetTitle className='sr-only'>{label}</SheetTitle>
           <div className={cn('flex h-full flex-col', className)} data-slot='sidebar'>
-            <InSidebarContext.Provider value>{children}</InSidebarContext.Provider>
+            <InSidebarContext.Provider value={inSidebar}>{children}</InSidebarContext.Provider>
           </div>
         </SheetContent>
       </Sheet>
@@ -187,7 +195,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(function Side
       {...props}
     >
       <div className='flex h-full w-[var(--sidebar-width,14rem)] shrink-0 flex-col'>
-        <InSidebarContext.Provider value>{children}</InSidebarContext.Provider>
+        <InSidebarContext.Provider value={inSidebar}>{children}</InSidebarContext.Provider>
       </div>
     </aside>
   );
@@ -355,11 +363,13 @@ export type SidebarTriggerProps = Omit<IconButtonProps, 'children'>;
  *
  * Put one in the top bar. You can also put one in `SidebarHeader`: on wide screens it collapses the
  * open sidebar, and the top bar's trigger only appears once the sidebar is collapsed. Focus moves
- * to whichever trigger is left showing.
+ * to whichever trigger is left showing. In the drawer, the header's trigger closes it, named by the
+ * sidebar's `closeLabel`.
  */
 export const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTriggerProps>(
-  function SidebarTrigger({ onClick, ...props }, forwardedRef) {
-    const inside = React.useContext(InSidebarContext);
+  function SidebarTrigger({ label, onClick, ...props }, forwardedRef) {
+    const sidebar = React.useContext(InSidebarContext);
+    const inside = sidebar !== null;
     const registry = React.useContext(TriggerRegistryContext);
     const { isWide, collapsed, drawerOpen, toggle } = useSidebar();
     const ownRef = React.useRef<HTMLButtonElement | null>(null);
@@ -369,7 +379,7 @@ export const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTrigger
 
     useIsomorphicLayoutEffect(() => (inside ? register?.() : undefined), [inside, register]);
 
-    const hidden = inside ? !isWide : isWide && !collapsed && (registry?.insideCount ?? 0) > 0;
+    const hidden = !inside && isWide && !collapsed && (registry?.insideCount ?? 0) > 0;
 
     useIsomorphicLayoutEffect(() => {
       if (!hidden && claimFocus?.(placement)) ownRef.current?.focus();
@@ -382,6 +392,7 @@ export const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTrigger
         aria-expanded={isWide ? !collapsed : drawerOpen}
         data-placement={inside ? 'sidebar' : 'top-bar'}
         data-slot='sidebar-trigger'
+        label={sidebar && !isWide ? sidebar.closeLabel : label}
         ref={node => {
           ownRef.current = node;
           if (typeof forwardedRef === 'function') forwardedRef(node);
