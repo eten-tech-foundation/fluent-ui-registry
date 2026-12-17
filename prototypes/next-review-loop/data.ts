@@ -86,6 +86,84 @@ export const stageLabels: Record<Stage, string> = {
   complete: 'Complete',
 };
 
+/** One thing on Home that needs Joseph, as an attention card. */
+export interface HomeCard {
+  id: string;
+  kind: 'send' | 'peer' | 'comments';
+  stage: 'peer_check' | 'community_review';
+  eyebrow: string;
+  title: string;
+  faces?: string[];
+}
+
+/** Things needing Joseph, in the order they arrived. `cardsFor` picks how many and orders them. */
+export const homeCards: HomeCard[] = [
+  {
+    id: 'peer-mark-15',
+    kind: 'peer',
+    stage: 'peer_check',
+    eyebrow: stageLabels.peer,
+    title: 'Review Grace’s Mark 15',
+    faces: ['Grace'],
+  },
+  {
+    id: 'comments-mark-13',
+    kind: 'comments',
+    stage: 'community_review',
+    eyebrow: stageLabels.community,
+    title: 'Hear Ravi’s 3 comments on Mark 13',
+    faces: ['Ravi'],
+  },
+  {
+    id: 'send-mark-14',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Mark 14 is recorded',
+    title: `Send Mark 14 to ${stageLabels.peer}`,
+  },
+  {
+    id: 'send-ruth-2',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Ruth 2 is recorded',
+    title: `Send Ruth 2 to ${stageLabels.peer}`,
+  },
+  {
+    id: 'peer-mark-16',
+    kind: 'peer',
+    stage: 'peer_check',
+    eyebrow: stageLabels.peer,
+    title: 'Review Naomi’s Mark 16',
+    faces: ['Naomi'],
+  },
+  {
+    id: 'send-ruth-3',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Ruth 3 is recorded',
+    title: `Send Ruth 3 to ${stageLabels.peer}`,
+  },
+];
+
+const rank: Record<HomeCard['kind'], number> = { peer: 0, comments: 1, send: 2 };
+
+/**
+ * The first `count` things to arrive, in the order every version draws them: what someone else is
+ * waiting on first (peer checks, then comments to hear), then Joseph's own chapters to send, and
+ * within each, oldest first.
+ */
+export function cardsFor(count: number): HomeCard[] {
+  return homeCards.slice(0, count).sort((a, b) => rank[a.kind] - rank[b.kind]);
+}
+
+/** For the `count` knob: how many things need Joseph at once. */
+export const cardCounts = [
+  { value: '1', label: 'One thing' },
+  { value: '2', label: 'Two things' },
+  { value: '4', label: 'Four things' },
+  { value: '6', label: 'Six things, four shown' },
+] as const;
+
 /** Mark 14:17–21, World English Bible. */
 export const verses = [
   { number: 17, text: 'When it was evening he came with the twelve.' },

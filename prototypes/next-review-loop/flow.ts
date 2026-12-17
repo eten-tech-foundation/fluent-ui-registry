@@ -1,5 +1,7 @@
 import { defineFlow } from '@/components/prototype/define';
 
+import { cardCounts } from './data';
+
 const figma = (node: string) =>
   `https://www.figma.com/design/VZ23XV2pxvIIAMn12wI4YI/ETEN-x-Fluent?node-id=${node}`;
 
@@ -19,6 +21,7 @@ export const nextReviewLoopFlow = defineFlow({
     comments: 0,
     newOfficial: 0,
     passageComments: true,
+    count: '4',
   },
   knobs: [
     { key: 'online', label: 'Online', kind: 'toggle' },
@@ -26,9 +29,16 @@ export const nextReviewLoopFlow = defineFlow({
     { key: 'graceTakes', label: 'Grace recorded on this phone too (backlog)', kind: 'toggle' },
     { key: 'naomi', label: 'Naomi commented from her phone', kind: 'toggle' },
     { key: 'passageComments', label: 'Ravi commented on this passage', kind: 'toggle' },
+    { key: 'count', label: 'Things needing Joseph', kind: 'select', options: cardCounts },
   ],
   statusBar: { onlineKey: 'online' },
   screens: {
+    'home-many': {
+      title: 'Home · Joseph, several things at once',
+      description:
+        'Joseph’s Home when several things need him, like Grace’s Mark 15 to peer check, Ravi’s comments on Mark 13, and Mark 14 and Ruth 2 to send: up to four cards to swipe through, above Next up.',
+      route: '(app)/(stack)/index',
+    },
     home: {
       title: 'Home · Joseph',
       description: 'Joseph’s work: next up and his books.',
@@ -146,6 +156,11 @@ export const nextReviewLoopFlow = defineFlow({
   },
   flows: [
     {
+      id: 'several',
+      title: 'When several things need Joseph at once',
+      steps: ['home-many'],
+    },
+    {
       id: 'draft',
       title: 'Joseph records the last passage and sends Mark 14',
       steps: ['home', 'passage', 'send-passage'],
@@ -192,6 +207,15 @@ export const nextReviewLoopFlow = defineFlow({
     },
   ],
   links: [
+    { id: 'many.next-up', from: 'home-many', to: 'passage', kind: 'navigate' },
+    { id: 'many.book', from: 'home-many', to: 'book', kind: 'navigate' },
+    {
+      id: 'home~home-many',
+      from: 'home',
+      to: 'home-many',
+      kind: 'related',
+      label: 'The same Home once several things need Joseph at once',
+    },
     { id: 'home.next-up', from: 'home', to: 'passage', kind: 'navigate' },
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
     {
@@ -280,6 +304,34 @@ export const nextReviewLoopFlow = defineFlow({
     },
   ],
   notes: [
+    {
+      on: 'home-many',
+      kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'For Chad’s Q29 concern about several things needing you at once: a carousel above Next up, limited to four cards; any more wait until one is done. A card on its own is full width. Once there’s more than one, each card is narrower, so the next one shows enough to say there’s more to swipe to.',
+    },
+    {
+      on: 'home-many',
+      kind: 'note',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'The order drawn: what someone else is waiting on comes first (peer checks, then comments to hear), then your own chapters to send, oldest first. With more than four, that order decides which wait.',
+    },
+    {
+      on: 'home-many',
+      kind: 'todo',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'Where each card leads isn’t drawn. The cards here don’t navigate yet.',
+    },
+    {
+      on: 'home-many',
+      kind: 'backlog',
+      by: 'Joseph Skager',
+      date: '2026-12-17',
+      text: 'The Community Review card, hearing Ravi’s comments on Mark 13, waits in the backlog. It’s not clear Mobile goes beyond Draft.',
+    },
     {
       on: 'send-back',
       kind: 'backlog',

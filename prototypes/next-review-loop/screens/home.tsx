@@ -18,22 +18,28 @@ const current = passages.find(p => p.current)!;
  * hero, not here, so Home needs no rule for picking among chapters that are ready.
  */
 export function HomeScreen() {
-  const { state } = useProto();
   useQueuedSend();
+  return (
+    <HomeShell bookLink='home.book' person={joseph}>
+      <NextUp link='home.next-up' />
+    </HomeShell>
+  );
+}
+
+/** Joseph's Next up: the heading and the passage he records next. */
+export function NextUp({ link }: { link: string }) {
+  const { state } = useProto();
   const stage = useStageLabel();
   const recorded = state.recorded === true;
   const status = `${stage} · ${project.milestone}`;
   const action = recorded ? 'Start recording' : 'Keep recording';
-
   return (
-    <HomeShell bookLink='home.book' person={joseph}>
-      <section>
-        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
-        <ProtoLink link='home.next-up'>
-          <NextUpCard action={action} recorded={recorded} status={status} />
-        </ProtoLink>
-      </section>
-    </HomeShell>
+    <section>
+      <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
+      <ProtoLink link={link}>
+        <NextUpCard action={action} recorded={recorded} status={status} />
+      </ProtoLink>
+    </section>
   );
 }
 
