@@ -14,6 +14,7 @@ import {
 import * as React from 'react';
 
 import { ProtoFlag } from '@/components/prototype/flag';
+import { FluentLogo } from '@/components/prototype/fluent-logo';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
@@ -258,7 +259,7 @@ export function WebShell({ children }: { children: React.ReactNode }) {
     <AppShell>
       <Sidebar closeLabel='Close' label='Navigation'>
         <SidebarHeader>
-          <span className='truncate text-title'>fluent</span>
+          <FluentLogo />
           <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
         </SidebarHeader>
         <SidebarContent>
