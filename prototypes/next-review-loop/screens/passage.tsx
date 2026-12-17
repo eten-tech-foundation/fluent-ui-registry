@@ -278,8 +278,8 @@ export function PassageScreen({ viewer = 'drafter', initialMode, stage }: Passag
     state.recorded === true ? 'take-2' : null
   );
   /**
-   * Other accounts that recorded this passage on this phone, one tile each: the take they selected,
-   * listen only (#279, #910). Takes from other phones never reach this one.
+   * Backlog: other accounts that recorded this passage on this phone, one tile each, listen only
+   * (#279, #910). Off by default, since only the assignee drafts in V1.
    */
   const others: OwnedTake[] = !peer && state.graceTakes === true ? [graceSelected] : [];
   const [frontId, setFrontId] = React.useState(() => officialId ?? takes.at(-1)!.id);
