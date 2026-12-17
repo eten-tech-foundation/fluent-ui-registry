@@ -26,6 +26,5 @@ export function useOrg() {
     active,
     role,
     readOnly,
-    placement: state.placement === 'sidebar' ? ('sidebar' as const) : ('account' as const),
   };
 }

@@ -4,11 +4,10 @@ export const orgSwitcherFlow = defineFlow({
   id: 'org-switcher',
   title: 'Switch organization and role',
   description:
-    'Fluent web. Someone who belongs to more than one organization opens the account menu, picks a role in another organization, and lands where that role starts: Projects for managers, home for everyone else.',
+    'Fluent web. Someone who belongs to more than one organization opens the switcher under the logo, picks a role in another organization, and lands where that role starts: Projects for managers, home for everyone else.',
   device: 'desktop',
   initialScreen: 'projects',
   state: {
-    placement: 'account',
     user: 'many',
     outcome: 'ok',
     holdSwitching: false,
@@ -16,15 +15,6 @@ export const orgSwitcherFlow = defineFlow({
     orgRole: 'org-manager',
   },
   knobs: [
-    {
-      key: 'placement',
-      label: 'Switcher in',
-      kind: 'select',
-      options: [
-        { value: 'account', label: 'Account menu' },
-        { value: 'sidebar', label: 'Sidebar, under the logo' },
-      ],
-    },
     {
       key: 'user',
       label: 'Signed in as',
@@ -83,12 +73,12 @@ export const orgSwitcherFlow = defineFlow({
     {
       on: 'projects',
       kind: 'decision',
-      text: 'The switcher lives in the account menu, as it does in V1. Most people belong to one organization and never switch, so it stays out of the always-visible chrome (quiet chrome). The menu opens from the name at the bottom of the sidebar; organizations and roles come first, then Settings and Log out. Joe: the Switcher in knob shows the sidebar alternative.',
+      text: 'The switcher lives in the sidebar, under the fluent logo, so the active organization is always in view. V1 keeps organizations and roles in the account menu; here the account menu holds only Settings and Log out.',
     },
     {
       on: 'projects',
       kind: 'question',
-      text: 'Sidebar or account menu? In the sidebar, under the fluent logo, the active organization is always in view, and that’s the common team-switcher spot. But it spends permanent space above the nav on something most people can’t use. Which should ship?',
+      text: 'Most people belong to one organization with one role, so the switcher’s spot shows them a plain label they can’t use. Keep the label, or hide the row for them?',
     },
     {
       on: 'projects',
@@ -98,17 +88,17 @@ export const orgSwitcherFlow = defineFlow({
     {
       on: 'projects',
       kind: 'decision',
-      text: 'Picking a role closes the menu at once. The role line under the name (or the organization name, in the sidebar) reads “Switching...” and the trigger is disabled until the switch finishes, as V1 does.',
+      text: 'Picking a role closes the menu at once. The organization name in the switcher reads “Switching...” and the switcher is disabled until the switch finishes, as V1 does.',
     },
     {
       on: 'projects',
       kind: 'decision',
-      text: 'With the switcher in the account menu, the closed shell shows only the role under the name; the organization shows at the top of the open menu. Showing both under the name would truncate in the sidebar.',
+      text: 'The account button at the bottom of the sidebar keeps the active role under the name; the organization shows in the switcher above, so neither line has to hold both.',
     },
     {
       on: 'projects',
       kind: 'decision',
-      text: 'One organization with one role: the menu shows the organization as a plain label with nothing to pick. One organization with several roles still lists its roles.',
+      text: 'One organization with one role: the switcher shows the organization as a plain label with nothing to open. One organization with several roles still lists its roles.',
     },
     {
       on: 'projects',

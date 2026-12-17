@@ -69,20 +69,8 @@ export function useSwitch() {
  * each one's roles in order, and the active role checked.
  */
 export function OrgRoleItems() {
-  const { orgs, active, role, readOnly } = useOrg();
+  const { orgs, active, role } = useOrg();
   const { switching, select } = useSwitch();
-
-  if (readOnly) {
-    return (
-      <>
-        <DropdownMenuLabel>Organization</DropdownMenuLabel>
-        <div className='flex h-8 items-center gap-2 px-2 text-body-sm text-fg-primary [&_svg]:size-4 [&_svg]:text-fg-secondary'>
-          <BuildingsIcon />
-          <span className='truncate'>{active.name}</span>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>

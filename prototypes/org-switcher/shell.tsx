@@ -57,31 +57,21 @@ const notBuilt = (what: string) => (event: React.MouseEvent) => {
 const triggerClass =
   'flex w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-1.5 text-start outline-none hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default disabled:hover:bg-transparent';
 
-/** The account menu. With the switcher here, its organizations and roles come first. */
+/** The account menu: Settings and Log out. Organizations and roles are in the sidebar switcher. */
 function AccountMenu() {
-  const { persona, role, placement } = useOrg();
-  const { switching } = useSwitch();
-  const withSwitcher = placement === 'account';
+  const { persona, role } = useOrg();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={withSwitcher && switching}>
+      <DropdownMenuTrigger asChild>
         <button aria-label='Account' className={triggerClass} type='button'>
           <Avatar name={persona.name} seed={persona.initials} size='sm' />
           <span className='flex min-w-0 flex-col'>
             <span className='truncate text-label'>{persona.name}</span>
-            <span className='truncate text-body-sm text-fg-secondary' aria-live='polite'>
-              {withSwitcher && switching ? 'Switching...' : roleLabels[role]}
-            </span>
+            <span className='truncate text-body-sm text-fg-secondary'>{roleLabels[role]}</span>
           </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-72' side='top'>
-        {withSwitcher ? (
-          <>
-            <OrgRoleItems />
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
         <DropdownMenuItem onSelect={() => toast('Settings aren’t in this prototype')}>
           <GearIcon />
           Settings
@@ -98,7 +88,7 @@ function AccountMenu() {
 
 const orgRowClass = 'flex h-8 w-full min-w-0 items-center gap-2.5 rounded-box px-3 text-start';
 
-/** The sidebar placement: under the logo, the active organization always in view, opening the same list. */
+/** The switcher, under the logo: the active organization always in view, opening its roles and the others'. */
 function SidebarOrgSwitcher() {
   const { active, readOnly } = useOrg();
   const { switching } = useSwitch();
@@ -135,7 +125,7 @@ function SidebarOrgSwitcher() {
 }
 
 function ShellFrame({ children }: { children: React.ReactNode }) {
-  const { base, placement } = useOrg();
+  const { base } = useOrg();
   return (
     <AppShell>
       <Sidebar closeLabel='Close' label='Navigation'>
@@ -143,8 +133,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           <FluentLogo />
           <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
         </SidebarHeader>
-        <SidebarContent className={placement === 'sidebar' ? 'pt-0' : undefined}>
-          {placement === 'sidebar' ? <SidebarOrgSwitcher /> : null}
+        <SidebarContent className='pt-0'>
+          <SidebarOrgSwitcher />
           <SidebarNav aria-label='App'>
             <ProtoLink root='projects'>
               <SidebarNavItem active={base === 'projects'} href='#'>
