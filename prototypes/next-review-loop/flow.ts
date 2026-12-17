@@ -362,6 +362,11 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home-peer',
+      kind: 'todo',
+      text: 'The drafter’s name and face on this card (and on Ravi’s book page, takes, and comments) need the phone to sync the names of the project’s members. Today it saves only the signed-in user’s name; other people arrive as an ID with no name.',
+    },
+    {
+      on: 'home-peer',
       kind: 'note',
       text: 'This is Ravi’s phone, the peer checker Joseph sent Mark 14 to. Joseph’s Home has no Checking and observing because he has nothing to check.',
     },
