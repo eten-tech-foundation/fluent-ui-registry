@@ -100,7 +100,7 @@ export const offlineReadyFlow = defineFlow({
     book: {
       title: 'Mark',
       description:
-        'A book’s chapters, each saying in words whether it’s on the phone, with a download button where it isn’t. The header’s button downloads more at once.',
+        'The app’s book page: a section per chapter, its passages as covers. Each chapter’s meta line says whether it’s on the phone, with a download button beside the heading where it isn’t. Download chapters, under the title, downloads more at once.',
       route: '(app)/(stack)/chapters',
       variants: {
         key: 'online',
@@ -167,6 +167,7 @@ export const offlineReadyFlow = defineFlow({
     { id: 'offline.book', from: 'offline', to: 'book', kind: 'navigate' },
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
     { id: 'book.download', from: 'book', to: 'download-book', kind: 'overlay' },
+    { id: 'book.sync', from: 'book', to: 'sync', kind: 'navigate' },
     { id: 'download-book.space', from: 'download-book', to: 'offline', kind: 'navigate' },
     {
       id: 'book.not-on-phone',
@@ -244,7 +245,7 @@ export const offlineReadyFlow = defineFlow({
     {
       on: 'book',
       kind: 'decision',
-      text: 'Tiles stay bare: whether a chapter is on the phone is said in its row, in words, with a download button only where it isn’t.',
+      text: 'Same page as the app’s, nothing added to the covers: whether a chapter is on the phone goes in its meta line, after its stage and whose it is, the way the app says Upload pending. Download sits beside the heading only where a chapter isn’t here, as a raised round button like the header’s (Elevation, On mobile), and the header keeps Back and the sync cloud.',
     },
     {
       on: 'download-book',

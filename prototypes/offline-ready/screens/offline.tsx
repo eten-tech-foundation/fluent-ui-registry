@@ -94,7 +94,7 @@ export function OfflineScreen() {
           <Button
             className='self-start'
             size='sm'
-            variant='tactile'
+            variant='outline'
             onClick={() => {
               o.setState({ download: 'waiting', mobileData: false });
               toast.info('Paused. It picks up again on Wi‑Fi.');
@@ -107,7 +107,7 @@ export function OfflineScreen() {
           <Button
             className='self-start'
             size='sm'
-            variant='tactile'
+            variant='outline'
             onClick={() => {
               o.setState({ download: 'downloading' });
               toast.info('Using mobile data for this download only.');
@@ -120,7 +120,7 @@ export function OfflineScreen() {
           <Button
             className='self-start'
             size='sm'
-            variant='tactile'
+            variant='outline'
             onClick={() => o.setState({ download: 'downloading' })}
           >
             Try again

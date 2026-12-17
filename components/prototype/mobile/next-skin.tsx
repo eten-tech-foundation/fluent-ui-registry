@@ -75,7 +75,10 @@ export function NextHeader({ className, ...props }: React.ComponentPropsWithoutR
   );
 }
 
-/** Back, as a 48pt round button. Tactile on a light page, flat on the dark passage hero. */
+/**
+ * Back, as a 48pt round button. On mobile the screen decides, not the job (Elevation, On mobile):
+ * tactile on a light page, flat on the dark passage hero.
+ */
 export function BackButton({ variant = 'tactile' }: { variant?: 'tactile' | 'flat' }) {
   const { back } = useProto();
   return (

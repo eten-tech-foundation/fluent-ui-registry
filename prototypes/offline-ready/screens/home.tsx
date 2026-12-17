@@ -1,17 +1,19 @@
 'use client';
 
 import { CaretRightIcon } from '@phosphor-icons/react';
+import * as React from 'react';
 
 import type { FlowState } from '@/components/prototype/define';
 import { AvatarButton, NextHeader, NextScreen } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { cn } from '@/registry/web/lib/cn';
+import { countFills } from '@/registry/web/lib/workflow';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
-import { BookCover } from '@/registry/web/ui/cover';
-import { IconButton } from '@/registry/web/ui/icon-button';
+import { BookCover, CoverFace } from '@/registry/web/ui/cover';
+import { StageRing } from '@/registry/web/ui/stage-ring';
 
-import { books, formatBytes, person } from '../data';
-import { useChapterStatus, useOffline, useReadiness, useSyncState } from '../parts';
+import { books, formatBytes, project, person } from '../data';
+import { SyncButton, useChapterStatus, useOffline, useReadiness } from '../parts';
 
 export function HomeScreen() {
   return <Home screen='home' />;
@@ -31,7 +33,6 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
   const o = useOffline(pin);
   const ready = useReadiness(pin);
   const status = useChapterStatus(pin);
-  const sync = useSyncState(pin);
   const isHome = screen === 'home';
   const offer = !o.auto && o.online && o.download === 'none';
 
@@ -65,9 +66,7 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
       </Link>
       {/* The cloud says whether your work reached the server, never downloads. */}
       <Link id='home.sync' on={isHome}>
-        <IconButton label={sync.label} size='xl' variant='tactile'>
-          <sync.icon />
-        </IconButton>
+        <SyncButton pin={pin} />
       </Link>
     </NextHeader>
   );
@@ -117,12 +116,26 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
       </div>
       {attention ? <div className='flex flex-col gap-3 px-5 pt-5'>{attention}</div> : null}
       <section>
+        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
+        <NextUpCard status={`Draft · ${project.milestone}`} />
+      </section>
+      {/* Books close Home: first what needs you, then what's next, then everything. */}
+      <section>
         <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Books</h2>
         <div className='flex flex-wrap justify-between gap-y-5 px-5'>
           {books.map(book => {
             const here = book.chapters.filter(c => status(book, c).kind === 'on-phone').length;
-            // Under a tile, only what needs you: offline, a book with nothing on the phone.
-            const meta = !o.online && here === 0 ? 'Not on this phone' : undefined;
+            const yours = book.chapters.filter(c => c.mine).length;
+            const total = book.chapters.length;
+            const done = Math.round(book.recorded * total);
+            // Under a tile, only what needs you: how many chapters are yours, or, offline, that
+            // nothing of the book is on the phone.
+            const meta =
+              !o.online && here === 0
+                ? 'Not on this phone'
+                : yours > 0
+                  ? `${yours} yours`
+                  : undefined;
             const cover = (
               <button
                 aria-label={[book.name, meta].filter(Boolean).join('. ')}
@@ -130,6 +143,16 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
                 type='button'
               >
                 <BookCover
+                  badge={
+                    total > 12 ? (
+                      <StageRing complete={book.peerChecked === true} value={book.recorded} />
+                    ) : (
+                      <StageRing
+                        complete={book.peerChecked === true}
+                        fills={countFills(done, total)}
+                      />
+                    )
+                  }
                   groupSeed={book.name}
                   heading={book.name}
                   meta={meta}
@@ -151,3 +174,57 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
     </NextScreen>
   );
 }
+
+/** The round chevron the attention cards end with, so every card on Home opens the same way. */
+function Chevron({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'flex size-9 shrink-0 items-center justify-center rounded-full bg-bg-default text-fg-primary',
+        className
+      )}
+    >
+      <CaretRightIcon className='size-5 rtl:-scale-x-100' weight='bold' />
+    </span>
+  );
+}
+
+/**
+ * Next up, as in the review-loop prototype: the words and the chevron at the start, and the
+ * passage's cover at the end, bigger than the card, tilted and cropped by its edges.
+ */
+const NextUpCard = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<'button'> & { status: string }
+>(function NextUpCard({ status, className, ...props }, ref) {
+  const title = 'One of you will betray me';
+  return (
+    <button
+      aria-label={`${status}. ${title}. Keep recording.`}
+      className={cn(
+        'relative mx-5 flex h-36 w-[calc(100%-40px)] cursor-pointer overflow-hidden rounded-[var(--radius-scale-md)] bg-surface-default text-start outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default active:opacity-70',
+        className
+      )}
+      ref={ref}
+      type='button'
+      {...props}
+    >
+      <span className='relative z-10 flex w-[55%] min-w-0 flex-col justify-between p-4 pe-2'>
+        <span className='flex flex-col gap-1'>
+          <span className='truncate text-meta text-fg-secondary'>{status}</span>
+          <span className='line-clamp-2 text-title text-fg-primary'>{title}</span>
+        </span>
+        <Chevron />
+      </span>
+      <CoverFace
+        className='absolute -end-3 -top-12 -bottom-1.5 aspect-auto w-48 -rotate-4 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)]'
+        eyebrow='Mark 14'
+        groupSeed='Mark'
+        heading='17–21'
+        progress={0}
+        seed='Mark 14:17–21'
+      />
+    </button>
+  );
+});

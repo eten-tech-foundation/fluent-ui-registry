@@ -131,39 +131,6 @@ export function statusWords(status: ChapterStatus, chapter: OfflineChapter, imag
   }
 }
 
-/** A chapter's control at the end of its row: a check, a progress ring, or Download. */
-export function ChapterControl({
-  status,
-  label,
-  onDownload,
-}: {
-  status: ChapterStatus;
-  label: string;
-  onDownload?: () => void;
-}) {
-  if (status.kind === 'on-phone')
-    return (
-      <CheckCircleIcon aria-hidden className='size-6 shrink-0 text-accent-primary' weight='fill' />
-    );
-  if (status.kind === 'downloading') return <ProgressRing value={status.progress} />;
-  if (status.kind === 'waiting')
-    return <WifiHighIcon aria-hidden className='size-6 shrink-0 text-fg-inactive' />;
-  if (status.kind === 'paused')
-    return <CloudSlashIcon aria-hidden className='size-6 shrink-0 text-fg-inactive' />;
-  if (status.kind === 'queued') return <ProgressRing value={0} />;
-  if (status.kind === 'failed')
-    return (
-      <IconButton label={label} size='lg' variant='tactile' onClick={onDownload}>
-        <ArrowClockwiseIcon />
-      </IconButton>
-    );
-  return (
-    <IconButton label={label} size='lg' variant='tactile' onClick={onDownload}>
-      <DownloadSimpleIcon />
-    </IconButton>
-  );
-}
-
 /** A 24pt ring that fills as a chapter downloads. Decorative: the row says the percentage. */
 export function ProgressRing({ value, className }: { value: number; className?: string }) {
   const r = 9;
@@ -297,6 +264,19 @@ export const pendingUploads = [
  * The header cloud: whether your work has reached the server. It never shows downloads; the line
  * under My work does that.
  */
+/** The header cloud: whether your work reached the server. Tactile, since it shows a state. */
+export const SyncButton = React.forwardRef<
+  HTMLButtonElement,
+  { pin?: FlowState } & React.ComponentPropsWithoutRef<'button'>
+>(function SyncButton({ pin, ...props }, ref) {
+  const sync = useSyncState(pin);
+  return (
+    <IconButton label={sync.label} ref={ref} size='xl' variant='tactile' {...props}>
+      <sync.icon />
+    </IconButton>
+  );
+});
+
 export function useSyncState(pin?: FlowState) {
   const o = useOffline(pin);
   if (!o.online)

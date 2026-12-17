@@ -59,10 +59,11 @@ import { IconButton } from '@/components/fluent/icon-button';
 
 Icon buttons default to `ghost`, since they usually sit in toolbars. `solid`, `soft`, `outline`, and
 `ghost` take the same tones as [Button](/docs/components/actions/button). `tactile` is a raised face
-in a thin rim that sinks while pressed. Use it only for a control that passes the
+in a thin rim that sinks while pressed. On the web, use it only for a control that passes the
 [tactile gate](/docs/foundations/elevation#the-gate): a header button that shows a state, like Sync
 or the rail toggle. Playback goes on [keys](/docs/components/actions/key), and paging, like previous
-and next take, stays `ghost`.
+and next take, stays `ghost`. On mobile, every `xl` round button on a light screen is `tactile`,
+Back included; see [on mobile](/docs/foundations/elevation#on-mobile).
 
 <ComponentPreview>
 <Preview>

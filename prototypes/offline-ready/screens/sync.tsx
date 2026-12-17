@@ -55,7 +55,7 @@ export function SyncScreen() {
           <Button
             className='self-start'
             size='sm'
-            variant='tactile'
+            variant='outline'
             onClick={() => {
               if (o.uploads && !o.mobileData) {
                 o.setState({ uploads: false });
