@@ -177,8 +177,9 @@ function Title({ align, sheet }: { align: 'center' | 'start'; sheet: boolean }) 
 
 export interface PassageScreenProps {
   /**
-   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place,
-   * and the player only listens.
+   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place.
+   * They can record in Peer Check too, but where their Record goes isn't drawn, so the player only
+   * listens here.
    */
   viewer?: 'drafter' | 'peer';
   /** Opens with the player up in Record mode, where the takes are, as the canvas draws it. */
@@ -195,7 +196,8 @@ export interface PassageScreenProps {
  * Peer Check banner as Home's, naming the chapter, not this passage, so it's clear the whole of
  * Mark 14 goes. It's a moment here, not a fixture; Home and the book page keep Send. Offline, it
  * waits as "Waiting to send", then goes once the server has it. Once it's in Peer Check, the hero
- * says who has it and how it comes back (Q29): the drafter can't change it, so Record is gone.
+ * says who has it (Q29): only the peer checker records now, so the drafter's Record is gone until
+ * Community Review.
  * Once it comes back, Record gives way to Comments (below) and this spot stays empty until a newer
  * take is official; then it offers to send the chapter back.
  */
@@ -226,7 +228,7 @@ function ChapterRecorded({ changes, newOfficial }: { changes: boolean; newOffici
           {`${chapter.name} is in ${ravi.name}’s peer check`}
         </span>
         <span className='text-meta text-fg-secondary'>
-          {`You can re-record once ${ravi.name} sends it back.`}
+          {`You can record again once it reaches ${stageLabels.community}.`}
         </span>
       </p>
     );

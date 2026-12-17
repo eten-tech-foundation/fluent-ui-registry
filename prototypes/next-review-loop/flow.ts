@@ -109,7 +109,7 @@ export const nextReviewLoopFlow = defineFlow({
     'passage-peer': {
       title: 'Mark 14:17–21 · Ravi',
       description:
-        'The passage page on Ravi’s phone. Review takes Record’s place and opens take mode on Joseph’s official take. The player only listens.',
+        'The passage page on Ravi’s phone. Review takes Record’s place and opens take mode on Joseph’s official take. As Mark 14’s assigned peer checker, Ravi can also record.',
       route: '(app)/(stack)/passage',
       statusBarMode: 'canvas',
     },
@@ -338,7 +338,7 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'passage',
       kind: 'decision',
-      text: 'Q29: once Mark 14 is sent, it’s Peer Check’s and there’s no undo. Record leaves the hero and the hardware panel stays in Listen; the hero says whose peer check it’s in and that Re-record comes back if they send it back. A send still waiting offline locks it too, since it goes once the phone is online.',
+      text: 'Q29: once Mark 14 is sent, it’s Peer Check’s and there’s no undo. Record leaves the hero and the hardware panel stays in Listen; the hero says whose peer check it’s in and that he can record again once it reaches Community Review, where any translator on the team can. A send still waiting offline locks it too, since it goes once the phone is online.',
     },
     {
       on: 'book',
@@ -372,8 +372,18 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'passage-peer',
+      kind: 'todo',
+      text: 'Ravi, as the assigned peer checker, can record in Peer Check, but Review holds Record’s spot on his hero and his player only listens here. Where his Record goes isn’t drawn yet.',
+    },
+    {
+      on: 'passage-peer',
+      kind: 'question',
+      text: 'When the peer checker records a take in Peer Check, does it sit beside the drafter’s takes on the fan, and can the peer checker make it official?',
+    },
+    {
+      on: 'passage-peer',
       kind: 'decision',
-      text: 'Review opens take mode: Joseph’s official take and the comments on it, nothing else. The other takes are on the fan in Record mode, not here. Review takes Record’s place on the hero; in the app a peer checker can also record their own take, which isn’t drawn here.',
+      text: 'Review opens take mode: Joseph’s official take and the comments on it, nothing else. The other takes are on the fan in Record mode, not here. Review takes Record’s place on the hero.',
     },
     {
       on: 'book-peer',
@@ -388,7 +398,7 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'review',
       kind: 'decision',
-      text: 'Comments go on the official take only. Every take on the fan is the assignee’s, since only the assignee drafts a chapter.',
+      text: 'Comments go on the official take only. The fan holds the takes of whoever can record at this stage.',
     },
     {
       on: 'review',
@@ -423,22 +433,22 @@ export const nextReviewLoopFlow = defineFlow({
     {
       on: 'passage-record',
       kind: 'decision',
-      text: 'Only a chapter’s assignee drafts it. Drafting has no account switching, so there’s no “Who’s recording?” switcher; a group recording together uses the assignee’s account. An assignee recording one passage on two devices is rare (they don’t own two), so it isn’t designed; handle it if it comes up in the field.',
+      text: 'Who records, by stage: in Draft, only the assigned drafter; in Peer Check, only the assigned peer checker; from Community Review on, any translator on the team. Drafting has no account switching, so there’s no “Who’s recording?” switcher; a group recording together uses the assigned person’s account. One person recording a passage on two devices is rare (they don’t own two), so it isn’t designed; handle it if it comes up in the field.',
     },
     {
       on: 'passage-record',
       kind: 'decision',
-      text: 'The fan shows the assignee’s takes, then the next take’s slot; the official take is blue. Takes from other phones never arrive here. Take mode is only the official take and its comments.',
+      text: 'The fan shows the takes for this passage, then the next take’s slot; the official take is blue. Takes from other phones never arrive here. Take mode is only the official take and its comments.',
     },
     {
       on: 'passage-record',
       kind: 'backlog',
-      text: 'Other accounts’ takes on the fan (#279, #910): a team records on one phone, each on their own account, and each account gets one listen-only tile with its face. Not in V1, since only the assignee drafts. Turn on “Grace recorded on this phone too” to see it.',
+      text: 'Other accounts’ takes on the fan (#279, #910): a team records on one phone, each on their own account, and each account gets one listen-only tile with its face. Not in V1, since only the assigned drafter records in Draft. Turn on “Grace recorded on this phone too” to see it.',
     },
     {
       on: 'takes',
       kind: 'decision',
-      text: 'The translator can reply to a comment, and can resolve its thread as the commenting requirements allow (Q22). Replying isn’t drawn here: Joseph hears them and re-records.',
+      text: 'The translator can reply to a comment, and can resolve its thread as the commenting requirements allow (Q22). Replying isn’t drawn here: Joseph hears them and re-records in Community Review.',
     },
   ],
 });
