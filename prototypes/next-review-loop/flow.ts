@@ -377,8 +377,8 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'passage-peer',
-      kind: 'question',
-      text: 'When the peer checker records a take in Peer Check, does it sit beside the drafter’s takes on the fan, and can the peer checker make it official?',
+      kind: 'decision',
+      text: 'A take the peer checker records in Peer Check joins the drafter’s takes on the fan, each with its recorder’s face. Whoever can record at a stage picks the official take, so the peer checker can make any take official, theirs or the drafter’s, deciding with the team. Only a take’s recorder can delete it. Comments already on the old official take stay, labeled “Made on an earlier take”, as the commenting requirements say.',
     },
     {
       on: 'passage-peer',
