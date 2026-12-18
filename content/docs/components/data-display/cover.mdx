@@ -3,7 +3,7 @@ title: Cover
 description: Book and passage covers, with generated art that grows bluer as the work gets done.
 ---
 
-import { CoverAnatomy, CoverBooks, CoverDemo, CoverLarge } from './cover.demo';
+import { CoverAnatomy, CoverBookRows, CoverBooks, CoverDemo, CoverLarge } from './cover.demo';
 
 <Callout type='info' title='Shared with Fluent Mobile'>
   Fluent Mobile draws the same covers in `BookCover`, `PassageCover` and `CoverFace`, from the same
@@ -171,6 +171,26 @@ it.
 <Code>
 
 ```tsx file=./cover.demo.tsx#region=CoverBooks
+
+```
+
+</Code>
+</ComponentPreview>
+
+### In a row
+
+The page edges hold their size from a 160px tile up and shrink with a smaller cover, so a
+`BookCover` still reads as a book when it leads a list row at 40px. At that size, put the book's
+name and count in the row beside it, and leave out `heading` and `badge`: they'd be too small to
+read.
+
+<ComponentPreview>
+<Preview>
+  <CoverBookRows />
+</Preview>
+<Code>
+
+```tsx file=./cover.demo.tsx#region=CoverBookRows
 
 ```
 

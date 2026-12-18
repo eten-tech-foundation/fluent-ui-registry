@@ -131,6 +131,17 @@ describe('covers', () => {
     expect(book?.querySelectorAll(':scope > [aria-hidden]')).toHaveLength(2);
   });
 
+  it('size a book’s page edges by the cover, up to their size on a tile', () => {
+    render(<BookCover className='w-10' heading='Mark' progress={0.5} seed='Mark' />);
+    const book = screen.getByText('Mark').closest('[data-slot=book-cover]');
+    expect(book).toHaveClass('@container', 'w-10');
+    const edges = [...(book?.querySelectorAll(':scope > [aria-hidden]') ?? [])];
+    expect(edges.map(edge => edge.className.match(/\b(?:mx|h)-\[[^\]]+\]/g))).toEqual([
+      ['mx-[min(1rem,10cqi)]', 'h-[min(0.5rem,5cqi)]'],
+      ['mx-[min(0.5rem,5cqi)]', 'h-[min(0.5rem,5cqi)]'],
+    ]);
+  });
+
   it('set the eyebrow just above the heading, and a book has none', () => {
     const { container } = render(
       <CoverFace eyebrow='Mark 14' heading='17–21' progress={0} seed='m' title='The betrayal' />

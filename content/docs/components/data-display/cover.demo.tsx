@@ -136,6 +136,30 @@ export function CoverBooks() {
 }
 // #endregion CoverBooks
 
+// #region CoverBookRows
+/** At row size, the row says the name and the count, so the cover carries neither. */
+export function CoverBookRows() {
+  return (
+    <ul className='flex w-full max-w-sm flex-col gap-4'>
+      {books.map(book => (
+        <li className='flex items-center gap-3' key={book.name}>
+          <BookCover
+            className='w-10 shrink-0'
+            heading=''
+            progress={fillsTotal(ringFillsOf(book.units))}
+            seed={book.name}
+          />
+          <span className='flex min-w-0 flex-col'>
+            <span className='text-body text-fg-primary'>{book.name}</span>
+            <span className='text-meta text-fg-secondary'>{book.detail}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+// #endregion CoverBookRows
+
 // #region CoverAnatomy
 /** Each kind of tile: what sits on the art, and the one line under it when something needs me. */
 export function CoverAnatomy() {

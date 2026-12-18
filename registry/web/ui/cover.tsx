@@ -297,20 +297,29 @@ export type BookCoverProps = FaceProps & {
   className?: string;
 };
 
-/** A book: a cover on the darker ground, with page edges stacked above it. */
+/**
+ * A book: a cover on the darker ground, with page edges stacked above it. The edges hold their size
+ * from a 160px tile up and shrink with a smaller cover, so a book still reads at row size.
+ */
 export const BookCover = React.forwardRef<HTMLSpanElement, BookCoverProps>(function BookCover(
   { className, meta, ...props },
   ref
 ) {
   const book = (
     <span
-      className={cn('flex flex-col', meta == null && className)}
+      className={cn('@container flex flex-col', meta == null && className)}
       data-mode='canvas'
       data-slot='book-cover'
       ref={meta == null ? ref : undefined}
     >
-      <span aria-hidden className='mx-4 mb-px h-2 rounded-t-box bg-surface-default opacity-50' />
-      <span aria-hidden className='mx-2 mb-px h-2 rounded-t-box bg-surface-default' />
+      <span
+        aria-hidden
+        className='mx-[min(1rem,10cqi)] mb-px h-[min(0.5rem,5cqi)] rounded-t-box bg-surface-default opacity-50'
+      />
+      <span
+        aria-hidden
+        className='mx-[min(0.5rem,5cqi)] mb-px h-[min(0.5rem,5cqi)] rounded-t-box bg-surface-default'
+      />
       <Face palette='night' {...props} />
     </span>
   );
