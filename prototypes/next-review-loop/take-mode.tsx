@@ -13,6 +13,7 @@ import * as React from 'react';
 
 import { useProto } from '@/components/prototype/provider';
 import { Avatar } from '@/registry/web/ui/avatar';
+import { Button } from '@/registry/web/ui/button';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { Key } from '@/registry/web/ui/key';
@@ -25,22 +26,11 @@ import {
   type ReviewRange,
 } from '@/registry/web/ui/range-waveform';
 import { formatTime } from '@/registry/web/ui/waveform';
-import { Word, type WordVariant } from '@/registry/web/ui/word';
+import { Word } from '@/registry/web/ui/word';
 
-import {
-  type OwnedTake,
-  type SavedComment,
-  script,
-  SECONDS_PER_WORD,
-  type ScriptWord,
-  speech,
-  TAKE_SECONDS,
-} from './data';
+import { type OwnedTake, type SavedComment, script, speech, TAKE_SECONDS, verses } from './data';
 import { useTicker } from './parts';
 
-const GUTTER_AVATAR = 28;
-/** Where the range's first line rests in the pane: the third line down. */
-const LINE_ANCHOR = 88;
 const levelsFor = (take: OwnedTake) =>
   speech(TAKE_SECONDS * BARS_PER_SECOND, Number(take.id.replace(/\D/g, '')) + take.owner.length);
 
@@ -48,6 +38,40 @@ type Comment = SavedComment & RangeComment;
 
 const commentLabel = (c: RangeComment) =>
   `${c.author}’s comment, ${formatTime(c.start)} to ${formatTime(c.end)}`;
+
+/** "Verse 18" or "Verses 18, 19", or nothing for the whole pericope. */
+const versesLabel = (picked?: number[]) =>
+  picked?.length
+    ? `${picked.length > 1 ? 'Verses' : 'Verse'} ${[...picked].sort((a, b) => a - b).join(', ')}`
+    : null;
+
+/**
+ * Which verse a comment is about, if the commenter knows. Optional: with none picked it's about the
+ * whole pericope, since nothing can tell which verse a stretch of the take falls in.
+ */
+function VersePicker({ picked, onChange }: { picked: number[]; onChange: (v: number[]) => void }) {
+  return (
+    <div aria-label='Which verse? Optional' className='flex flex-col gap-2' role='group'>
+      <p className='text-meta text-fg-secondary'>Which verse? (optional)</p>
+      <div className='flex flex-wrap gap-2'>
+        {verses.map(({ number }) => {
+          const on = picked.includes(number);
+          return (
+            <Button
+              aria-pressed={on}
+              key={number}
+              onClick={() => onChange(on ? picked.filter(n => n !== number) : [...picked, number])}
+              size='sm'
+              variant={on ? 'soft' : 'outline'}
+            >
+              {number}
+            </Button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export interface TakeModeProps {
   /** Who's signed in. Their own comments read as theirs. */
@@ -101,9 +125,9 @@ function TakeModeBody({
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [playingId, setPlayingId] = React.useState<string | null>(null);
   const [commentAt, setCommentAt] = React.useState(0);
-  const [textOn, setTextOn] = React.useState(true);
-  const [lines, setLines] = React.useState<{ y: number[]; height: number }>({ y: [], height: 0 });
-  const wordsRef = React.useRef<HTMLDivElement>(null);
+  // A reviewer starts on the text; someone hearing comments starts on the comments.
+  const [textOn, setTextOn] = React.useState(canComment);
+  const [picked, setPicked] = React.useState<number[]>([]);
 
   const commenting = canComment;
   const recording = mode === 'recording';
@@ -129,19 +153,6 @@ function TakeModeBody({
     setPlayingId(null);
   });
 
-  React.useLayoutEffect(() => {
-    const words = wordsRef.current;
-    if (!words || !textOn) return;
-    const measure = () => {
-      const spans = [...words.children] as HTMLElement[];
-      setLines({ y: spans.map(s => s.offsetTop), height: spans[0]?.offsetHeight ?? 0 });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(words);
-    return () => observer.disconnect();
-  }, [textOn]);
-
   const stopPlayback = () => {
     if (playingAny) setMode('idle');
     setPlayingId(null);
@@ -152,12 +163,19 @@ function TakeModeBody({
     setPlayhead(range.start);
     setMode(kind);
   };
-  const save = (comment: Omit<Comment, 'id' | 'author' | 'start' | 'end'>) => {
+  const save = (comment: Omit<Comment, 'id' | 'author' | 'start' | 'end' | 'verses'>) => {
     const saved = [
       ...comments,
-      { id: `${me}-${comments.length + 1}`, author: me, ...range, ...comment },
+      {
+        id: `${me}-${comments.length + 1}`,
+        author: me,
+        ...range,
+        ...comment,
+        ...(picked.length ? { verses: picked } : null),
+      },
     ];
     setComments(saved);
+    setPicked([]);
     onCommentsChange?.(saved.filter(c => c.author === me).length);
   };
   const toggleRecord = () => {
@@ -191,28 +209,6 @@ function TakeModeBody({
     setPlayingId(id);
   };
 
-  const styleOf = (w: ScriptWord): WordVariant => {
-    if (w.verse) return 'verse';
-    const inRange = w.at >= range.start && w.at < range.end;
-    if (busy && inRange) return 'recording';
-    const heard = w.at + SECONDS_PER_WORD <= playhead;
-    const now = w.at <= playhead && !heard;
-    if (mode === 'playing') {
-      if (now) return 'current';
-      if (heard && w.at >= range.start) return 'read';
-    } else if (inRange) {
-      if (mode !== 'playingRange') return 'current';
-      return heard ? 'read' : now ? 'current' : 'ahead';
-    }
-    if (shown.some(c => w.at >= c.start && w.at < c.end)) return 'marked';
-    return 'plain';
-  };
-
-  const lineAt = (seconds: number) => {
-    const i = script.findIndex(w => !w.verse && w.at >= seconds);
-    return lines.y[i < 0 ? script.length - 1 : i] ?? 0;
-  };
-  const scroll = Math.min(0, LINE_ANCHOR - lineAt(playingAny ? playhead : range.start));
   const timeLabel = playingAny
     ? formatTime(playhead)
     : `${formatTime(range.start)}–${formatTime(range.end)}`;
@@ -257,57 +253,42 @@ function TakeModeBody({
 
         <div className='relative mt-2 min-h-0 flex-1 overflow-hidden'>
           {textOn ? (
-            <div
-              className='relative pt-10 transition-transform duration-release ease-standard motion-reduce:transition-none'
-              style={{ transform: `translateY(${scroll}px)` }}
-            >
-              <div className='ms-[56px] me-6 flex flex-wrap gap-y-1' ref={wordsRef}>
-                {script.map((w, i) => (
-                  <Word key={i} size='lead' variant={styleOf(w)}>
-                    {w.text}
-                  </Word>
-                ))}
+            // The text isn't timed to the take, so nothing in it lights up or follows playback: the
+            // reviewer scrolls it. The range on the waveform is what a comment is anchored to.
+            <div className='flex h-full flex-col'>
+              <div className='min-h-0 flex-1 overflow-y-auto pt-10 pb-12'>
+                <div className='ms-[56px] me-6 flex flex-wrap gap-y-1'>
+                  {script.map((w, i) => (
+                    <Word key={i} size='lead' variant={w.verse ? 'verse' : 'plain'}>
+                      {w.text}
+                    </Word>
+                  ))}
+                </div>
               </div>
-              {shown.map(c => (
-                <Avatar
-                  className='absolute start-5'
-                  key={c.id}
-                  name={c.author}
-                  ring={c.id === selectedId ? 'selected' : 'gap'}
-                  size={GUTTER_AVATAR}
-                  style={{ top: lineAt(c.start) + (lines.height - GUTTER_AVATAR) / 2 }}
-                />
-              ))}
               {busy ? (
-                <Avatar
-                  className='absolute start-5'
-                  name={me}
-                  ring='recording'
-                  size={GUTTER_AVATAR}
-                  style={{ top: lineAt(range.start) }}
-                />
-              ) : null}
-              {recording ? (
-                <NoteCardRecording
-                  className='absolute start-[56px]'
-                  levels={live}
-                  rangeLabel={rangeLabel}
-                  style={{ top: lineAt(range.start) }}
-                />
-              ) : null}
-              {writing !== null ? (
-                <NoteCardWriting
-                  author={me}
-                  className='absolute start-[56px] end-6 z-10'
-                  onSave={() => {
-                    save({ text: writing.trim() });
-                    setWriting(null);
-                  }}
-                  onValueChange={setWriting}
-                  rangeLabel={rangeLabel}
-                  style={{ top: lineAt(range.start) }}
-                  value={writing}
-                />
+                <div className='flex shrink-0 flex-col gap-3 px-5 pt-2 pb-3'>
+                  <div className='flex items-start gap-3'>
+                    <Avatar name={me} ring='recording' size='md' />
+                    {recording ? (
+                      <NoteCardRecording className='flex-1' levels={live} rangeLabel={rangeLabel} />
+                    ) : (
+                      <NoteCardWriting
+                        author={me}
+                        className='flex-1'
+                        onSave={() => {
+                          save({ text: (writing ?? '').trim() });
+                          setWriting(null);
+                        }}
+                        onValueChange={setWriting}
+                        rangeLabel={rangeLabel}
+                        value={writing ?? ''}
+                      />
+                    )}
+                  </div>
+                  <div className='ms-14'>
+                    <VersePicker onChange={setPicked} picked={picked} />
+                  </div>
+                </div>
               ) : null}
             </div>
           ) : (
@@ -318,17 +299,24 @@ function TakeModeBody({
               {shown.map(c => (
                 <div className='flex items-center gap-3' key={c.id}>
                   <Avatar name={c.author} size='md' />
-                  <NoteCard
-                    label={commentLabel(c)}
-                    levels={c.levels}
-                    onPlay={busy || c.text ? undefined : () => playComment(c.id)}
-                    onSelect={busy ? undefined : () => select(c.id)}
-                    playing={c.id === playingId}
-                    progress={commentAt}
-                    selected={c.id === selectedId}
-                    size='compact'
-                    text={c.text}
-                  />
+                  <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                    <p className='text-meta text-fg-secondary'>
+                      {[`${formatTime(c.start)}–${formatTime(c.end)}`, versesLabel(c.verses)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                    <NoteCard
+                      label={commentLabel(c)}
+                      levels={c.levels}
+                      onPlay={busy || c.text ? undefined : () => playComment(c.id)}
+                      onSelect={busy ? undefined : () => select(c.id)}
+                      playing={c.id === playingId}
+                      progress={commentAt}
+                      selected={c.id === selectedId}
+                      size='compact'
+                      text={c.text}
+                    />
+                  </div>
                 </div>
               ))}
               {recording ? (
@@ -351,6 +339,11 @@ function TakeModeBody({
                     rangeLabel={rangeLabel}
                     value={writing}
                   />
+                </div>
+              ) : null}
+              {busy ? (
+                <div className='ms-14'>
+                  <VersePicker onChange={setPicked} picked={picked} />
                 </div>
               ) : null}
             </div>

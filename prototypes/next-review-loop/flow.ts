@@ -152,7 +152,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     review: {
       title: 'Take mode · Ravi reviews',
-      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'Ravi picks a range on Joseph’s official take and records or writes a comment on it. In a group, one person comments for everyone.',
       figma: figma('3576-3982'),
@@ -178,7 +177,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     takes: {
       title: 'Take mode · Joseph hears the comments',
-      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'In Community Review: Joseph’s official take with the Peer Check comments on it, starting on the first. Re-record opens the player in Record mode.',
       figma: figma('3576-3982'),
@@ -580,8 +578,22 @@ export const nextReviewLoopFlow = defineFlow({
       on: 'review',
       kind: 'decision',
       by: 'Chad W',
-      date: '2026-12-16',
-      text: 'Q34: when a take has no word timings, the script lights up at an even pace across the take. That’s the fallback; timings, once something produces them, replace it.',
+      date: '2026-12-18',
+      text: 'Q34, settled: nothing can time a take’s words or tell which verse a stretch of it falls in, so the text doesn’t follow the take. It sits still and the reviewer scrolls it; no word lights up and no face sits at a line. A comment is anchored to the pericope and the range marked on the official take, and plays that stretch of the take it was made on.',
+    },
+    {
+      on: 'review',
+      kind: 'decision',
+      by: 'Chad W',
+      date: '2026-12-18',
+      text: 'While recording or writing a comment, “Which verse? (optional)” lists the pericope’s verses as chips. Picking none leaves the comment on the whole pericope; picked verses show beside its range, like “0:07–0:16 · Verse 18”.',
+    },
+    {
+      on: 'takes',
+      kind: 'decision',
+      by: 'Chad W',
+      date: '2026-12-18',
+      text: 'Hearing comments opens on the comments, each with its range and any verses picked, rather than the text; the text button switches to the text.',
     },
     {
       on: 'finish-review',
