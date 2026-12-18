@@ -583,6 +583,13 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'review',
+      kind: 'backlog',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'Word timing is a future improvement. Once something can time a take’s words, the text lights up as the take plays, the words in a marked range stand out, and each comment’s face sits at its line, here and when Joseph hears the comments. Take mode was drawn that way before Q34 (main at c6cdfc8). Takes without timings keep the still text and range-anchored comments.',
+    },
+    {
+      on: 'review',
       kind: 'decision',
       by: 'Chad W',
       date: '2026-12-18',
