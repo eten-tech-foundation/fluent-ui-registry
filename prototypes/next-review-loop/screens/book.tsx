@@ -10,7 +10,15 @@ import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { PassageCover } from '@/registry/web/ui/cover';
 
-import { chapter, type Passage, passages, project, verseCount, versesOf } from '../data';
+import {
+  chapter,
+  type Passage,
+  passages,
+  project,
+  stageLabels,
+  verseCount,
+  versesOf,
+} from '../data';
 import {
   PeerCheckButton,
   SendStatus,
@@ -96,7 +104,11 @@ export function BookScreen() {
               {sendingBack ? (
                 <PeerCheckButton label='Send Mark 14 back to Ravi' text='Send back' />
               ) : (
-                <PeerCheckButton label='Send to Peer Check' text='Send to peers' />
+                // The next stage's configured name, since an org can rename its stages.
+                <PeerCheckButton
+                  label={`Send ${chapter.name} to ${stageLabels.peer}`}
+                  text={`Send to ${stageLabels.peer}`}
+                />
               )}
             </ProtoLink>
           ) : null}
