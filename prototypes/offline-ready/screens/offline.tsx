@@ -189,17 +189,7 @@ export function OfflineScreen() {
           const row = (
             <ListRow
               aria-label={`${book.name}. ${words}${bytes ? `, ${formatBytes(bytes)}` : ''}`}
-              leading={
-                <span className='w-10 shrink-0'>
-                  <CoverFace
-                    groupSeed={book.name}
-                    heading=''
-                    palette='night'
-                    progress={book.recorded}
-                    seed={`${book.name}:book`}
-                  />
-                </span>
-              }
+              leading={<BookThumb name={book.name} progress={book.recorded} />}
               subtitle={bytes ? `${words} · ${formatBytes(bytes)}` : words}
               title={book.name}
               trailing='chevron'
@@ -216,13 +206,34 @@ export function OfflineScreen() {
             <div key={book.id}>{row}</div>
           );
         })}
+        {/* A project you've left has no book page to open; what's left to do is free it. */}
         {luke ? (
-          <ListRow
-            subtitle={`Río de Vida · ${chapterWords(luke.chapters)} · ${formatBytes(luke.bytes)}`}
-            title='Luke'
-          />
+          <ProtoLink link='offline.free-space'>
+            <ListRow
+              aria-label={`${luke.label}, Río de Vida. ${formatBytes(luke.bytes)}, a project you’ve left. Free up space`}
+              leading={<BookThumb name='Luke' progress={0.4} />}
+              subtitle={`${formatBytes(luke.bytes)} · A project you’ve left`}
+              title={`${luke.label} · Río de Vida`}
+              trailing='chevron'
+            />
+          </ProtoLink>
         ) : null}
       </div>
     </NextScreen>
+  );
+}
+
+/** A book's cover at row size: bare, since the page edges only read at tile size. */
+function BookThumb({ name, progress }: { name: string; progress: number }) {
+  return (
+    <span className='w-10 shrink-0'>
+      <CoverFace
+        groupSeed={name}
+        heading=''
+        palette='night'
+        progress={progress}
+        seed={`${name}:book`}
+      />
+    </span>
   );
 }

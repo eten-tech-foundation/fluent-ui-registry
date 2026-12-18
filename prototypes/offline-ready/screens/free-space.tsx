@@ -42,7 +42,7 @@ export function FreeSpaceScreen({
     </DialogAction>
   );
   return (
-    <div className='flex flex-col gap-4 px-4'>
+    <div className='flex flex-col gap-4'>
       <ul className='flex flex-col gap-1'>
         {items.map(item => {
           const id = `free-${item.id}`;
@@ -67,7 +67,7 @@ export function FreeSpaceScreen({
           );
         })}
       </ul>
-      <p className='px-1 text-meta text-fg-secondary'>
+      <p className='px-4 text-meta text-fg-secondary'>
         Recordings and comments are kept. You can download these chapters again any time.
       </p>
       <div className='flex flex-col gap-1'>

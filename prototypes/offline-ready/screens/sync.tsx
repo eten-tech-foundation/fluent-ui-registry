@@ -11,6 +11,7 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { cn } from '@/registry/web/lib/cn';
 import { Button } from '@/registry/web/ui/button';
+import { SyncCloud } from '@/registry/web/ui/sync-cloud';
 import { toast } from '@/registry/web/ui/toaster';
 
 import { SectionLabel, pendingUploads, useOffline, useReadiness, useSyncState } from '../parts';
@@ -39,18 +40,7 @@ export function SyncScreen() {
         aria-live='polite'
         className='mx-5 flex items-start gap-3 rounded-[24px] bg-surface-default p-5'
       >
-        <sync.icon
-          aria-hidden
-          className={cn(
-            'size-7 shrink-0',
-            sync.failed
-              ? 'text-tone-ink'
-              : !pending && o.online
-                ? 'text-accent-primary'
-                : 'text-fg-secondary'
-          )}
-          data-tone={sync.failed ? 'danger' : undefined}
-        />
+        <SyncCloud className='size-7 text-fg-primary' direction='up' status={sync.status} />
         <div className='flex min-w-0 flex-1 flex-col gap-3'>
           <div className='flex flex-col gap-1'>
             <p className='text-title text-fg-primary'>{sync.title}</p>
@@ -68,7 +58,7 @@ export function SyncScreen() {
                 else toast.info('Synced. Everything is up to date.');
               }}
             >
-              {sync.failed
+              {sync.status === 'failed'
                 ? 'Try again'
                 : o.uploads && !o.mobileData
                   ? 'Upload now with mobile data'
@@ -84,7 +74,7 @@ export function SyncScreen() {
             <SectionLabel>Waiting to upload</SectionLabel>
             <ul className='flex flex-col'>
               {pendingUploads.map(item => {
-                const failed = sync.failed && item.id === 'take';
+                const failed = sync.status === 'failed' && item.id === 'take';
                 const ItemIcon = failed ? WarningCircleIcon : CloudArrowUpIcon;
                 return (
                   <li className='flex min-h-16 items-center gap-4 px-4 py-3' key={item.id}>

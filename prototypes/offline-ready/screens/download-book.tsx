@@ -54,9 +54,9 @@ export function DownloadBookScreen() {
   const fits = bytes <= free;
 
   return (
-    <div className='flex flex-col gap-4 px-4'>
+    <div className='flex flex-col gap-4'>
       {mineCovered ? (
-        <div className='flex flex-col gap-1 px-1'>
+        <div className='flex flex-col gap-1 px-4'>
           <p className='text-body text-fg-primary'>
             {rest.length
               ? `The rest of Mark · ${rest.length} chapters`
@@ -103,7 +103,7 @@ export function DownloadBookScreen() {
         onCheckedChange={setImages}
         title='Images and maps'
       />
-      <p aria-live='polite' className='px-1 text-meta text-fg-secondary'>
+      <p aria-live='polite' className='px-4 text-meta text-fg-secondary'>
         {bytes === 0
           ? mineCovered
             ? 'Nothing left to download.'
@@ -117,7 +117,7 @@ export function DownloadBookScreen() {
       {fits ? (
         <ProtoLink link='download-book.manage'>
           <button
-            className='-my-2 cursor-pointer self-start px-1 py-2 text-meta text-fg-primary underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
+            className='-my-2 cursor-pointer self-start px-4 py-2 text-meta text-fg-primary underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
             type='button'
           >
             Manage space on this phone

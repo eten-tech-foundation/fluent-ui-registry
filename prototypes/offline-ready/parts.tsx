@@ -4,12 +4,9 @@ import {
   ArrowClockwiseIcon,
   CheckCircleIcon,
   CloudArrowUpIcon,
-  CloudCheckIcon,
   WarningCircleIcon,
   CloudSlashIcon,
-  CloudWarningIcon,
   DownloadSimpleIcon,
-  type Icon,
   PauseIcon,
   WifiHighIcon,
 } from '@phosphor-icons/react';
@@ -20,6 +17,7 @@ import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { Switch } from '@/registry/web/ui/switch';
+import { SyncCloud, type SyncCloudStatus } from '@/registry/web/ui/sync-cloud';
 
 import {
   type OfflineBook,
@@ -289,10 +287,9 @@ export const pendingUploads = [
 ] as const;
 
 /**
- * The header cloud: whether your work has reached the server. It never shows downloads; the line
- * under My work does that.
+ * The header cloud: whether your work has reached the server. Tactile, since it shows a state. It
+ * never shows downloads; the line under My work does that.
  */
-/** The header cloud: whether your work reached the server. Tactile, since it shows a state. */
 export const SyncButton = React.forwardRef<
   HTMLButtonElement,
   { pin?: FlowState } & React.ComponentPropsWithoutRef<'button'>
@@ -300,21 +297,16 @@ export const SyncButton = React.forwardRef<
   const sync = useSyncState(pin);
   return (
     <IconButton label={sync.label} ref={ref} size='xl' variant='tactile' {...props}>
-      <sync.icon
-        className={sync.failed ? 'text-tone-ink' : undefined}
-        data-tone={sync.failed ? 'danger' : undefined}
-      />
+      <SyncCloud direction='up' status={sync.status} />
     </IconButton>
   );
 });
 
 interface SyncState {
-  icon: Icon;
+  status: SyncCloudStatus;
   label: string;
   title: string;
   line: string;
-  /** Something tried to go up and didn't. */
-  failed?: boolean;
 }
 
 export function useSyncState(pin?: FlowState): SyncState {
@@ -322,28 +314,27 @@ export function useSyncState(pin?: FlowState): SyncState {
   if (!o.online)
     return o.uploads || o.uploadFailed
       ? {
-          icon: CloudSlashIcon,
+          status: 'offline-pending',
           label: 'Offline. 2 changes saved on this phone',
           title: 'Saved on this phone',
           line: '2 changes go up as soon as you’re back online.',
         }
       : {
-          icon: CloudSlashIcon,
+          status: 'offline',
           label: 'Offline. Nothing waiting to upload',
           title: 'You’re offline',
           line: 'Everything you’ve made is on the server.',
         };
   if (o.uploadFailed)
     return {
-      icon: CloudWarningIcon,
+      status: 'failed',
       label: 'Your take didn’t upload. Open Sync to try again',
       title: 'Your take didn’t upload',
       line: 'It’s still on this phone. Try again to send it.',
-      failed: true,
     };
   if (o.uploads)
     return {
-      icon: CloudArrowUpIcon,
+      status: o.mobileData ? 'syncing' : 'pending',
       label: o.mobileData ? 'Uploading 2 changes' : 'Waiting for Wi‑Fi to upload 2 changes',
       title: o.mobileData ? 'Uploading 2 changes' : 'Waiting for Wi‑Fi to upload',
       line: o.mobileData
@@ -351,7 +342,7 @@ export function useSyncState(pin?: FlowState): SyncState {
         : 'Your work goes up first, as soon as you’re on Wi‑Fi.',
     };
   return {
-    icon: CloudCheckIcon,
+    status: 'synced',
     label: 'All your work is on the server',
     title: 'All your work is on the server',
     line: 'Last synced 2 minutes ago',

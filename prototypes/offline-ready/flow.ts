@@ -265,7 +265,7 @@ export const offlineReadyFlow = defineFlow({
       kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'A failed upload doesn’t hold your downloads. It waits for Try again while your chapters download, the take stays on the phone, and the cloud turns red until it’s up. In the app today, downloads don’t wait for uploads.',
+      text: 'A failed upload doesn’t hold your downloads. It waits for Try again while your chapters download, the take stays on the phone, and the cloud wears a red badge until it’s up. In the app today, downloads don’t wait for uploads.',
     },
     {
       on: 'sync',
@@ -363,7 +363,7 @@ export const offlineReadyFlow = defineFlow({
       kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'The list is called Books, not On this phone, and every book opens its page. That’s the way in from Settings to pick chapters. Books show a bare square cover at this size: the page edges only read at tile size.',
+      text: 'The list is called Books, not On this phone, and every book opens its page. That’s the way in from Settings to pick chapters. A chapter still here from a project you’ve left has no page to open, so its row opens Free up space. Books show a bare square cover at this size: the page edges only read at tile size.',
     },
     {
       on: 'offline',

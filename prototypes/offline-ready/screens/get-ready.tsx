@@ -16,7 +16,7 @@ export function GetReadyScreen() {
   const o = useOffline();
   const [keep, setKeep] = React.useState(true);
   return (
-    <div className='flex flex-col gap-4 px-4'>
+    <div className='flex flex-col gap-4'>
       <ul className='flex flex-col gap-1'>
         {myChapters.map(({ book, chapter }) => (
           <li
