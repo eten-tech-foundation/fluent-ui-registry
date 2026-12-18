@@ -106,30 +106,11 @@ export function Home({
     </NextHeader>
   );
 
-  // The status line: always there, never loud. It's the way into Offline from Home.
-  const short =
-    o.download === 'done'
-      ? o.online
-        ? 'Ready to work offline'
-        : 'Your chapters are on this phone'
-      : o.download === 'downloading' && o.online && o.uploads
-        ? 'Downloads wait for your uploads'
-        : o.download === 'downloading' && o.online
-          ? `Downloading · ${Math.round(('progress' in ready ? (ready.progress ?? 0) : 0) * 100)}%`
-          : o.download === 'waiting' && o.online
-            ? 'Waiting for Wi‑Fi to download'
-            : o.download === 'full'
-              ? 'Phone too full to download'
-              : o.download === 'failed'
-                ? 'A chapter didn’t download'
-                : o.online
-                  ? 'Not ready to work offline'
-                  : 'Download paused';
-
   return (
     <NextScreen header={header}>
       <div className='flex flex-col gap-1 px-5 pt-4 pb-2'>
         <h1 className='text-heading text-fg-primary'>My work</h1>
+        {/* The status line: always there, never loud. It's the way into Offline from Home. */}
         <Link id={`${screen}.status`} on onFollow={carry}>
           <button
             aria-label={`${o.myCount} chapters. ${ready.title}. ${ready.line}. Offline settings`}
@@ -146,7 +127,7 @@ export function Home({
               )}
               weight={ready.tone === 'ready' ? 'fill' : 'regular'}
             />
-            <span>{short}</span>
+            <span>{ready.short}</span>
             <CaretRightIcon aria-hidden className='size-3.5 shrink-0 rtl:-scale-x-100' />
           </button>
         </Link>

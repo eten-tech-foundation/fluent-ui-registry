@@ -7,7 +7,9 @@ import {
   CloudCheckIcon,
   WarningCircleIcon,
   CloudSlashIcon,
+  CloudWarningIcon,
   DownloadSimpleIcon,
+  type Icon,
   PauseIcon,
   WifiHighIcon,
 } from '@phosphor-icons/react';
@@ -44,7 +46,9 @@ export function useOffline(pin?: FlowState) {
   const images = state.images === true;
   const mobileData = state.mobileData === true;
   const markWhole = state.markWhole === true;
-  const uploads = state.uploads === true;
+  // Work that hasn't reached the server: waiting its turn, or tried and failed.
+  const uploads = state.uploads === 'waiting';
+  const uploadFailed = state.uploads === 'failed';
   const offerDismissed = state.offerDismissed === true;
   const raw = (typeof state.download === 'string' ? state.download : 'done') as DownloadState;
   // A chapter that didn't fit means the phone is full, whatever the knob says.
@@ -75,6 +79,7 @@ export function useOffline(pin?: FlowState) {
     freed,
     finishedHere,
     uploads,
+    uploadFailed,
     offerDismissed,
     download,
     extra,
@@ -188,7 +193,7 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
 
 /**
  * The one line that says how the phone stands, for Home and Offline alike, so both say it the same
- * way. `null` when there's nothing to say.
+ * way. `short` is the same in a few words, for Home's status line and Sync's row into Offline.
  */
 export function useReadiness(pin?: FlowState) {
   const o = useOffline(pin);
@@ -199,12 +204,14 @@ export function useReadiness(pin?: FlowState) {
           icon: DownloadSimpleIcon,
           title: 'Your chapters aren’t on this phone',
           line: `${o.myCount} chapters · ${formatBytes(o.myBytes)}`,
+          short: 'Not ready to work offline',
           tone: 'needs-you' as const,
         }
       : {
           icon: CloudSlashIcon,
           title: 'You’re offline, and your chapters aren’t on this phone',
           line: 'They download when you’re back online.',
+          short: 'Download paused',
           tone: 'needs-you' as const,
         };
   }
@@ -214,6 +221,7 @@ export function useReadiness(pin?: FlowState) {
       icon: WarningCircleIcon,
       title: `${stuck.book.name} ${stuck.chapter.number} didn’t fit on this phone`,
       line: 'Free up space to download it.',
+      short: 'Phone too full to download',
       tone: 'needs-you' as const,
     };
   }
@@ -225,6 +233,7 @@ export function useReadiness(pin?: FlowState) {
       line: o.online
         ? 'The connection dropped partway. Try again, or it retries on its own.'
         : 'It tries again when you’re back online.',
+      short: 'A chapter didn’t download',
       tone: 'needs-you' as const,
     };
   }
@@ -233,6 +242,7 @@ export function useReadiness(pin?: FlowState) {
       icon: CheckCircleIcon,
       title: o.online ? 'Ready to work offline' : 'You’re offline. Your chapters are here.',
       line: `${o.myCount} chapters · ${formatBytes(o.myBytes)} on this phone`,
+      short: o.online ? 'Ready to work offline' : 'Your chapters are on this phone',
       tone: 'ready' as const,
     };
   if (!o.online)
@@ -240,6 +250,7 @@ export function useReadiness(pin?: FlowState) {
       icon: PauseIcon,
       title: 'Download paused while you’re offline',
       line: `${left} of ${o.myCount} chapters left. It picks up when you’re back online.`,
+      short: 'Download paused',
       tone: 'busy' as const,
     };
   if (o.download === 'waiting')
@@ -247,19 +258,23 @@ export function useReadiness(pin?: FlowState) {
       icon: WifiHighIcon,
       title: 'Waiting for Wi‑Fi',
       line: `${left} of ${o.myCount} chapters left · ${formatBytes(o.myBytes * (1 - PROGRESS))}`,
+      short: 'Waiting for Wi‑Fi to download',
       tone: 'busy' as const,
     };
+  // A failed upload waits for Try again; it doesn't hold the downloads behind it.
   if (o.uploads)
     return {
       icon: CloudArrowUpIcon,
       title: 'Downloads wait for your uploads',
       line: 'Your new take goes up first. Then your chapters download.',
+      short: 'Downloads wait for your uploads',
       tone: 'busy' as const,
     };
   return {
     icon: DownloadSimpleIcon,
     title: `Downloading your chapters · ${Math.round(PROGRESS * 100)}%`,
     line: `${left} of ${o.myCount} chapters left. Keeps going if you leave the app.`,
+    short: `Downloading · ${Math.round(PROGRESS * 100)}%`,
     tone: 'busy' as const,
     progress: PROGRESS,
   };
@@ -285,15 +300,27 @@ export const SyncButton = React.forwardRef<
   const sync = useSyncState(pin);
   return (
     <IconButton label={sync.label} ref={ref} size='xl' variant='tactile' {...props}>
-      <sync.icon />
+      <sync.icon
+        className={sync.failed ? 'text-tone-ink' : undefined}
+        data-tone={sync.failed ? 'danger' : undefined}
+      />
     </IconButton>
   );
 });
 
-export function useSyncState(pin?: FlowState) {
+interface SyncState {
+  icon: Icon;
+  label: string;
+  title: string;
+  line: string;
+  /** Something tried to go up and didn't. */
+  failed?: boolean;
+}
+
+export function useSyncState(pin?: FlowState): SyncState {
   const o = useOffline(pin);
   if (!o.online)
-    return o.uploads
+    return o.uploads || o.uploadFailed
       ? {
           icon: CloudSlashIcon,
           label: 'Offline. 2 changes saved on this phone',
@@ -306,6 +333,14 @@ export function useSyncState(pin?: FlowState) {
           title: 'You’re offline',
           line: 'Everything you’ve made is on the server.',
         };
+  if (o.uploadFailed)
+    return {
+      icon: CloudWarningIcon,
+      label: 'Your take didn’t upload. Open Sync to try again',
+      title: 'Your take didn’t upload',
+      line: 'It’s still on this phone. Try again to send it.',
+      failed: true,
+    };
   if (o.uploads)
     return {
       icon: CloudArrowUpIcon,
