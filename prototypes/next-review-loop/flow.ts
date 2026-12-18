@@ -121,6 +121,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'home-peer': {
       title: 'Home · Ravi',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'Ravi’s phone, not Joseph’s: once Mark 14 is in his Peer Check, a card saying it arrived, Next up with Mark 14 under Checking and observing, and the Mark book.',
       route: '(app)/(stack)/index',
@@ -498,10 +499,10 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home-peer',
-      kind: 'todo',
+      kind: 'note',
       by: 'Chad W',
-      date: '2026-12-17',
-      text: 'The drafter’s name and face on this card (and on Ravi’s book page, takes, and comments) need the phone to sync the names of the project’s members. Today it saves only the signed-in user’s name; other people arrive as an ID with no name.',
+      date: '2026-12-18',
+      text: 'Requires syncing project members’ names to the phone. Today the phone saves only the signed-in user’s name; others arrive as an ID. The drafter’s name and face here, on Ravi’s book page, on takes, and on comments depend on it, and so do the peer check, take, and comment tickets. Engineering-owned prerequisite.',
     },
     {
       on: 'home-peer',
