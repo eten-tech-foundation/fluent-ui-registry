@@ -15,7 +15,7 @@ html[data-theme='fluent'] #nd-sidebar {
   --color-fd-foreground: var(--sys-fg-primary);
   --color-fd-muted: var(--sys-surface-default);
   --color-fd-muted-foreground: var(--sys-fg-secondary);
-  --color-fd-popover: var(--sys-surface-highlight);
+  --color-fd-popover: var(--sys-surface-raised);
   --color-fd-popover-foreground: var(--sys-fg-primary);
   --color-fd-card: var(--sys-surface-default);
   --color-fd-card-foreground: var(--sys-fg-primary);
