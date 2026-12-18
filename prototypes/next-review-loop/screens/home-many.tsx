@@ -17,10 +17,11 @@ import { NextUp } from './home';
 /** More than this wait until one is done. */
 const MAX_CARDS = 4;
 
-/** Where each card opens. Send cards' confirmation over Home isn't drawn yet. */
-const cardLinks: Partial<Record<HomeCard['kind'], string>> = {
+/** Where each card opens. */
+const cardLinks: Record<HomeCard['kind'], string> = {
   peer: 'many.peer',
   comments: 'many.comments',
+  send: 'many.send',
 };
 
 /** Where each Checking and observing tile opens: its chapter. */
@@ -69,18 +70,18 @@ export function HomeManyScreen() {
           }}
         >
           {cards.map(card => {
-            const link = cardLinks[card.kind];
-            const face = (
-              <AttentionCard
-                className='gap-2 p-3 [&_.line-clamp-3]:line-clamp-1'
-                eyebrow={card.eyebrow}
-                faces={card.faces}
-                icon={icons[card.kind]}
-                stage={card.stage}
-                title={card.title}
-              />
+            const attention = (
+              <ProtoLink link={cardLinks[card.kind]}>
+                <AttentionCard
+                  className='gap-2 p-3 [&_.line-clamp-3]:line-clamp-1'
+                  eyebrow={card.eyebrow}
+                  faces={card.faces}
+                  icon={icons[card.kind]}
+                  stage={card.stage}
+                  title={card.title}
+                />
+              </ProtoLink>
             );
-            const attention = link ? <ProtoLink link={link}>{face}</ProtoLink> : face;
             return (
               <div
                 className={cn('flex shrink-0 snap-start', several ? 'w-[64%]' : 'w-full')}

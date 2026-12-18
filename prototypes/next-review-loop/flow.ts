@@ -35,6 +35,7 @@ export const nextReviewLoopFlow = defineFlow({
   screens: {
     'home-many': {
       title: 'Home · Joseph, several things at once',
+      agreed: { by: 'Joseph Skager', date: '2026-12-18' },
       description:
         'Joseph’s Home when several things need him, like Grace’s Mark 15 to peer check, Ravi’s comments on Mark 13, and Mark 14 and Ruth 2 to send: up to four cards to swipe through, above Next up.',
       route: '(app)/(stack)/index',
@@ -49,6 +50,13 @@ export const nextReviewLoopFlow = defineFlow({
       description:
         'The book page: Mark 14’s passages, what’s left to record, and Send to Peer Check in the chapter’s header.',
       route: '(app)/(stack)/chapters',
+    },
+    'send-home': {
+      title: 'Send to Peer Check?',
+      description: 'This marks the card’s chapter as ready for Peer Check.',
+      presentation: 'dialog',
+      over: 'home-many',
+      figma: figma('2648-616'),
     },
     'send-book': {
       title: 'Send to Peer Check?',
@@ -158,7 +166,7 @@ export const nextReviewLoopFlow = defineFlow({
     {
       id: 'several',
       title: 'When several things need Joseph at once',
-      steps: ['home-many'],
+      steps: ['home-many', 'send-home'],
     },
     {
       id: 'draft',
@@ -213,6 +221,14 @@ export const nextReviewLoopFlow = defineFlow({
     { id: 'many.comments', from: 'home-many', to: 'takes', kind: 'navigate' },
     { id: 'many.peer-tile', from: 'home-many', to: 'passage-peer', kind: 'navigate' },
     { id: 'many.review-tile', from: 'home-many', to: 'community-review', kind: 'navigate' },
+    { id: 'many.send', from: 'home-many', to: 'send-home', kind: 'overlay' },
+    {
+      id: 'send-home.sent',
+      from: 'send-home',
+      to: 'home-peer',
+      kind: 'conditional',
+      when: 'online, so Ravi gets it',
+    },
     {
       id: 'home~home-many',
       from: 'home',
@@ -317,17 +333,17 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home-many',
-      kind: 'note',
+      kind: 'decision',
       by: 'Joseph Skager',
-      date: '2026-12-17',
-      text: 'The order drawn: what someone else is waiting on comes first (peer checks, then comments to hear), then your own chapters to send, oldest first. With more than four, that order decides which wait.',
+      date: '2026-12-18',
+      text: 'The order: what someone else is waiting on comes first (peer checks, then comments to hear), then your own chapters to send, oldest first. With more than four, that order decides which wait. It’s the rule Q29 lacked, so the Send cards stay and Home sends chapters again; Q29 on Joseph’s Home says so.',
     },
     {
       on: 'home-many',
-      kind: 'todo',
-      by: 'Chad W',
-      date: '2026-12-17',
-      text: 'A peer check card opens take mode, as Mark 14 arriving does on Ravi’s Home, and the comments card opens take mode with the comments to hear. Each tile opens its chapter. The Send cards don’t navigate yet: the send confirmation over Home isn’t drawn.',
+      kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'Every card opens its work. A peer check card opens take mode, as Mark 14 arriving does on Ravi’s Home, and the comments card opens take mode with the comments to hear. A Send card opens the same Send to Peer Check dialog as the book page and the passage banner. Each tile opens its chapter.',
     },
     {
       on: 'home-many',
@@ -349,13 +365,6 @@ export const nextReviewLoopFlow = defineFlow({
       by: 'Chad W',
       date: '2026-12-17',
       text: 'Beyond the app’s Next up today: Checking and observing also lists chapters in Community Review that need you, one whole-chapter tile each, after your peer checks. Mobile goes through every stage, so that work needs a standing place on Home, not only a card.',
-    },
-    {
-      on: 'home-many',
-      kind: 'decision',
-      by: 'Joseph Skager',
-      date: '2026-12-17',
-      text: 'Chad’s question on the Send cards, settled: the card order answers Q29, so Send Mark 14 and Send Ruth 2 stay, and Home sends chapters again. Q29 on Joseph’s Home says so.',
     },
     {
       on: 'send-back',
