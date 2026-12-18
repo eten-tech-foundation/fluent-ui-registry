@@ -76,15 +76,30 @@ describe.each(flows.map(flow => [flow.id, flow] as const))('canvas layout of %s'
     expect(readCanvasId(flow, `${flow.initialScreen}~no-such-value`)).toBeNull();
   });
 
-  it('keeps rows and their labels from overlapping', () => {
+  it('keeps rows, their labels, and the stickies under them from overlapping', () => {
     const rowIds = layout.rows.map(row => row.id);
     const boxes = [...Object.values(layout.frames), ...layout.variants];
     for (let index = 1; index < rowIds.length; index++) {
       const above = boxes.filter(box => box.row === rowIds[index - 1]);
-      const bottom = Math.max(...above.map(box => box.y + box.height));
+      const bottom = Math.max(
+        ...above.map(box => box.y + box.height + (layout.noteStacks[box.id] ?? 0))
+      );
       const labelTop = layout.rows[index]!.y - layout.labels.row;
       expect(labelTop).toBeGreaterThan(bottom);
     }
+  });
+
+  it('leaves a long sticky more room than a short one', () => {
+    const on = flow.flows[0]!.steps[0]!;
+    const withNote = (text: string) =>
+      layoutFlow(
+        { ...flow, notes: [{ on, kind: 'note', by: 'Test', date: '2026-12-18', text }] },
+        size
+      );
+    const short = withNote('Short.');
+    const long = withNote('A sticky that runs on for a while. '.repeat(12));
+    expect(long.noteStacks[on]).toBeGreaterThan(short.noteStacks[on]!);
+    expect(long.bounds.height).toBeGreaterThan(short.bounds.height);
   });
 
   it('mirrors for right-to-left', () => {
