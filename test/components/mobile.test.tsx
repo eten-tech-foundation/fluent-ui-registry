@@ -182,6 +182,25 @@ describe('RangeWaveform', () => {
     expect(clampRange(10, 11, 52)).toEqual({ start: 10, end: 13 });
     expect(clampRange(0, 45, 52)).toEqual({ start: 0, end: 30 });
     expect(clampRange(50, 58, 52)).toEqual({ start: 44, end: 52 });
+    expect(clampRange(0, 25, 52, 20)).toEqual({ start: 0, end: 20 });
+  });
+
+  it('grows with scale, and a zoomed-in range stops at the frame', () => {
+    const onRangeChange = vi.fn();
+    const props = { duration: 52, levels, onRangeChange, range: { start: 0, end: 24 } };
+    const { container, rerender } = render(<RangeWaveform {...props} />);
+    const zone = container.querySelector<HTMLElement>('[data-slot="range-waveform"]')!;
+    expect(zone.style.height).toBe('138px');
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight', shiftKey: true });
+
+    rerender(<RangeWaveform {...props} scale={1.5} />);
+    expect(zone.style.height).toBe('186px');
+    // Unmeasured, the frame is 480px: 36 seconds at 1×, 24 at 1.5×.
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight', shiftKey: true });
+    expect(onRangeChange.mock.calls.map(([r]) => r)).toEqual([
+      { start: 0, end: 25 },
+      { start: 0, end: 24 },
+    ]);
   });
 
   it('stacks overlapping markers into lanes', () => {

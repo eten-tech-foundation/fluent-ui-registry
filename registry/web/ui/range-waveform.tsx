@@ -32,8 +32,23 @@ const EDGE_GRAB = 20;
 const KNOB = 54;
 const RING = 56;
 const UNMEASURED_WIDTH = 480;
+/** Zoomed in, the window stops this far inside the frame's edges. */
+const FIT_MARGIN = 24;
+/**
+ * The part of the zone that grows with `scale`: the marker row, a second lane, and the waveform
+ * row. At scale 1.5 the zone is half this taller.
+ */
+export const SCALED_ZONE_HEIGHT = MARKER + MARKER_LANE + ROW;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** How far time widens: `scale`, unless the range wouldn't fit the frame. */
+const zoomFor = (length: number, scale: number, fitSeconds: number) =>
+  Math.min(scale, Math.max(1, fitSeconds / length));
+
+/** Zoomed in, a range can only grow as long as the frame shows. */
+const longestAt = (zoom: number, fitSeconds: number) =>
+  zoom > 1 ? clamp(fitSeconds / zoom, MIN_RANGE, MAX_RANGE) : MAX_RANGE;
 
 export interface ReviewRange {
   /** Seconds into the take. */
@@ -49,9 +64,14 @@ export interface RangeComment extends ReviewRange {
 
 export type RangeWaveformMode = 'idle' | 'playingRange' | 'playing' | 'recording';
 
-/** Keeps a range 3–30 seconds long and inside the take. */
-export function clampRange(start: number, end: number, duration: number): ReviewRange {
-  const length = clamp(end - start, Math.min(MIN_RANGE, duration), Math.min(MAX_RANGE, duration));
+/** Keeps a range 3–30 seconds long, or up to `longest`, and inside the take. */
+export function clampRange(
+  start: number,
+  end: number,
+  duration: number,
+  longest = MAX_RANGE
+): ReviewRange {
+  const length = clamp(end - start, Math.min(MIN_RANGE, duration), Math.min(longest, duration));
   const s = clamp(start, 0, Math.max(0, duration - length));
   return { start: s, end: s + length };
 }
@@ -137,6 +157,8 @@ export interface RangeMarkerProps extends Omit<
   /** Like "Naomi's comment, 0:36 to 0:46". */
   label: string;
   selected?: boolean;
+  /** The face's size and the marker's height, in px. */
+  size?: number;
 }
 
 /**
@@ -144,27 +166,32 @@ export interface RangeMarkerProps extends Omit<
  * and an end tick. Darker when selected.
  */
 export const RangeMarker = React.forwardRef<HTMLButtonElement, RangeMarkerProps>(
-  function RangeMarker({ author, label, selected = false, className, ...props }, ref) {
+  function RangeMarker(
+    { author, label, selected = false, size = MARKER, className, style, ...props },
+    ref
+  ) {
     const ink = selected ? 'bg-fg-primary' : 'bg-fg-secondary';
     return (
       <button
         aria-label={label}
         aria-pressed={selected}
         className={cn(
-          'relative flex h-7 min-w-7 cursor-pointer items-center outline-none before:absolute before:inset-x-0 before:-inset-y-2.5 focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default',
+          'relative flex cursor-pointer items-center outline-none before:absolute before:inset-x-0 before:-inset-y-2.5 focus-visible:ring-2 focus-visible:ring-tone-ink disabled:cursor-default',
           className
         )}
         data-slot='range-marker'
         data-state={selected ? 'selected' : undefined}
         ref={ref}
+        style={{ height: size, minWidth: size, ...style }}
         type='button'
         {...props}
       >
         <Avatar
-          className='z-1 -me-3.5'
+          className='z-1'
           name={author}
           ring={selected ? 'selected' : 'gap'}
-          size={MARKER}
+          size={size}
+          style={{ marginInlineEnd: -size / 2 }}
         />
         <span className='relative flex flex-1 items-center self-stretch'>
           <span className={cn('h-0.5 w-full rounded-full', ink)} />
@@ -258,6 +285,12 @@ export interface RangeWaveformProps extends React.ComponentPropsWithoutRef<'div'
   onSelectComment?: (id: string) => void;
   /** The play knob under the window. It pauses while the range plays. */
   onPlay?: () => void;
+  /**
+   * Zooms the zone in from 1. Heights grow by it: the waveform row and its bars, the markers and
+   * their lanes, the playhead. Time widens by it too, but only while the range still fits the
+   * frame, and a zoomed-in range can't grow past the frame. The chip and play knob keep their size.
+   */
+  scale?: number;
   /** The slider's name for screen readers. */
   label?: string;
   /** How to work the slider from a keyboard, read after its name. */
@@ -290,6 +323,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
       selectedId = null,
       onSelectComment,
       onPlay,
+      scale = 1,
       label = 'Range',
       hint = 'Arrow keys move the range. Hold Shift to make it longer or shorter.',
       valueText = (r, total) =>
@@ -322,11 +356,14 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
     const [dragging, setDragging] = React.useState(false);
     const [resizing, setResizing] = React.useState(false);
     const [atLimit, setAtLimit] = React.useState(false);
+    // A drag keeps the zoom it started at, or resizing would change the zoom under the finger.
+    const [heldZoom, setHeldZoom] = React.useState<number | null>(null);
     const endDrag = () => {
       drag.current = null;
       setDragging(false);
       setResizing(false);
       setAtLimit(false);
+      setHeldZoom(null);
     };
 
     const editable = mode === 'idle';
@@ -334,20 +371,28 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
     const playing = mode === 'playing' && playhead !== undefined;
     const playingRange = mode === 'playingRange' && playhead !== undefined;
     const length = range.end - range.start;
+    const fitSeconds = (width - 2 * FIT_MARGIN) / PX_PER_SECOND;
+    const zoom = heldZoom ?? zoomFor(length, scale, fitSeconds);
+    const longest = longestAt(zoom, fitSeconds);
+    const px = PX_PER_SECOND * zoom;
+    const row = Math.round(ROW * scale);
+    const barMax = Math.round(BAR_MAX * scale);
+    const marker = Math.round(MARKER * scale);
+    const markerLane = Math.round(MARKER_LANE * scale);
+    const overhang = Math.round(OVERHANG * scale);
     const center = width / 2;
-    const origin = playing
-      ? center - playhead * PX_PER_SECOND
-      : center - (range.start + length / 2) * PX_PER_SECOND;
+    const origin = playing ? center - playhead * px : center - (range.start + length / 2) * px;
     const litEnd = playing || playingRange ? playhead : range.end;
     const lanes = markerLanes(comments, selectedId);
-    const waveTop = TOP_ROOM + MARKER + MARKER_TO_WAVE + (laneCount(lanes) - 1) * MARKER_LANE;
+    const waveTop = TOP_ROOM + marker + MARKER_TO_WAVE + (laneCount(lanes) - 1) * markerLane;
     const motion = dragging
       ? 'none'
       : `transform var(--duration-release) ${playing ? 'linear' : 'var(--easing-standard)'}`;
 
     const move = (by: number) =>
-      onRangeChange(clampRange(range.start + by, range.end + by, duration));
-    const resize = (by: number) => onRangeChange(clampRange(range.start, range.end + by, duration));
+      onRangeChange(clampRange(range.start + by, range.end + by, duration, longest));
+    const resize = (by: number) =>
+      onRangeChange(clampRange(range.start, range.end + by, duration, longest));
 
     const chip = recording
       ? { kind: 'locked' as const, text: `${formatTime(range.start)} – ${formatTime(range.end)}` }
@@ -366,7 +411,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
           if (!editable || event.button !== 0) return;
           if ((event.target as Element).closest('button')) return;
           const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
-          const half = (length * PX_PER_SECOND) / 2;
+          const half = (length * px) / 2;
           const kind =
             Math.abs(x - (center - half)) <= EDGE_GRAB
               ? 'start'
@@ -377,6 +422,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
           drag.current = { kind, x: event.clientX, range };
           setDragging(true);
           setResizing(kind !== 'scroll');
+          setHeldZoom(zoom);
         }}
         onPointerMove={event => {
           const d = drag.current;
@@ -384,22 +430,22 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
           const dx = event.clientX - d.x;
           const was = d.range.end - d.range.start;
           if (d.kind === 'scroll') {
-            const by = -dx / PX_PER_SECOND;
-            onRangeChange(clampRange(d.range.start + by, d.range.end + by, duration));
+            const by = -dx / px;
+            onRangeChange(clampRange(d.range.start + by, d.range.end + by, duration, longest));
             return;
           }
           // The window stays centered, so its edge follows the finger as the range grows both ways.
-          const wanted = was + ((d.kind === 'end' ? 1 : -1) * dx * 2) / PX_PER_SECOND;
-          setAtLimit(wanted <= MIN_RANGE || wanted >= MAX_RANGE);
+          const wanted = was + ((d.kind === 'end' ? 1 : -1) * dx * 2) / px;
+          setAtLimit(wanted <= MIN_RANGE || wanted >= longest);
           onRangeChange(
             d.kind === 'end'
-              ? clampRange(d.range.start, d.range.start + wanted, duration)
-              : clampRange(d.range.end - wanted, d.range.end, duration)
+              ? clampRange(d.range.start, d.range.start + wanted, duration, longest)
+              : clampRange(d.range.end - wanted, d.range.end, duration, longest)
           );
         }}
         onPointerUp={endDrag}
         ref={setRefs}
-        style={{ height: waveTop + ROW + RING / 2 }}
+        style={{ height: waveTop + row + RING / 2 }}
         {...props}
       >
         <span className='sr-only' id={hintId}>
@@ -427,7 +473,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
             }
           }}
           role='slider'
-          style={{ top: waveTop, height: ROW }}
+          style={{ top: waveTop, height: row }}
           tabIndex={0}
         />
         <div
@@ -442,15 +488,15 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
               selected={c.id === selectedId}
               style={{
                 top: waveTop,
-                height: ROW,
-                left: c.start * PX_PER_SECOND,
-                width: (c.end - c.start) * PX_PER_SECOND,
+                height: row,
+                left: c.start * px,
+                width: (c.end - c.start) * px,
               }}
             />
           ))}
           {levels.map((level, i) => {
             const t = i / BARS_PER_SECOND;
-            const h = Math.round(BAR_MIN + clamp(level, 0, 1) * (BAR_MAX - BAR_MIN));
+            const h = Math.round(BAR_MIN + clamp(level, 0, 1) * (barMax - BAR_MIN));
             const lit = t >= range.start && t < litEnd;
             const marked = comments.some(c => t >= c.start && t < c.end);
             const outside = t < range.start || t >= range.end;
@@ -462,7 +508,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
                   lit ? 'bg-fg-primary' : marked ? 'bg-fg-secondary' : 'bg-fg-inactive',
                   recording && outside && 'opacity-32'
                 )}
-                style={{ left: i * BAR_SLOT, top: waveTop + (ROW - h) / 2, height: h }}
+                style={{ left: t * px, top: waveTop + (row - h) / 2, height: h }}
               />
             );
           })}
@@ -475,20 +521,21 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
               label={commentLabel(c)}
               onClick={() => onSelectComment?.(c.id)}
               selected={c.id === selectedId}
+              size={marker}
               style={{
-                top: waveTop - MARKER_TO_WAVE - MARKER - (lanes.get(c.id) ?? 0) * MARKER_LANE,
-                left: c.start * PX_PER_SECOND,
-                width: Math.max((c.end - c.start) * PX_PER_SECOND, MARKER),
+                top: waveTop - MARKER_TO_WAVE - marker - (lanes.get(c.id) ?? 0) * markerLane,
+                left: c.start * px,
+                width: Math.max((c.end - c.start) * px, marker),
               }}
             />
           ))}
           {(playing || playingRange) && playhead !== undefined ? (
             <Playhead
               className='absolute'
-              height={ROW + (playingRange ? OVERHANG * 2 : 0)}
+              height={row + (playingRange ? overhang * 2 : 0)}
               style={{
-                top: waveTop - HEAD / 2 - (playingRange ? OVERHANG : 0),
-                left: playhead * PX_PER_SECOND - HEAD / 2,
+                top: waveTop - HEAD / 2 - (playingRange ? overhang : 0),
+                left: playhead * px - HEAD / 2,
               }}
             />
           ) : null}
@@ -499,9 +546,9 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
             state={recording ? 'recording' : resizing || atLimit ? 'adjusting' : 'idle'}
             style={{
               top: waveTop,
-              height: ROW,
-              left: center - (length * PX_PER_SECOND) / 2,
-              width: length * PX_PER_SECOND,
+              height: row,
+              left: center - (length * px) / 2,
+              width: length * px,
               transition: dragging ? 'none' : undefined,
             }}
           />
@@ -509,7 +556,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
         {chip ? (
           <div
             className='pointer-events-none absolute inset-x-0 flex justify-center'
-            style={{ top: waveTop + ROW - 14 }}
+            style={{ top: waveTop + row - 14 }}
           >
             <RangeChip kind={chip.kind}>{chip.text}</RangeChip>
           </div>
@@ -517,7 +564,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
           <ProgressRing
             className='absolute rounded-full bg-bg-default'
             label={playedLabel}
-            style={{ top: waveTop + ROW - RING / 2, left: center - RING / 2 }}
+            style={{ top: waveTop + row - RING / 2, left: center - RING / 2 }}
             value={(playhead - range.start) / Math.max(length, 0.001)}
           >
             <IconButton
@@ -535,7 +582,7 @@ export const RangeWaveform = React.forwardRef<HTMLDivElement, RangeWaveformProps
           <span
             className='absolute grid place-items-center rounded-full border-[3px] border-bg-default'
             style={{
-              top: waveTop + ROW - KNOB / 2,
+              top: waveTop + row - KNOB / 2,
               left: center - KNOB / 2,
               width: KNOB,
               height: KNOB,

@@ -1,12 +1,12 @@
 'use client';
 
 import {
+  ChatsCircleIcon,
   CircleIcon,
   EjectIcon,
   PauseIcon,
   PencilSimpleIcon,
   PlayIcon,
-  TextAlignLeftIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import * as React from 'react';
@@ -23,24 +23,14 @@ import {
   RangeWaveform,
   type RangeWaveformMode,
   type ReviewRange,
+  SCALED_ZONE_HEIGHT,
 } from '@/registry/web/ui/range-waveform';
 import { formatTime } from '@/registry/web/ui/waveform';
-import { Word, type WordVariant } from '@/registry/web/ui/word';
+import { Word } from '@/registry/web/ui/word';
 
-import {
-  type OwnedTake,
-  type SavedComment,
-  script,
-  SECONDS_PER_WORD,
-  type ScriptWord,
-  speech,
-  TAKE_SECONDS,
-} from './data';
+import { type OwnedTake, type SavedComment, script, speech, TAKE_SECONDS } from './data';
 import { useTicker } from './parts';
 
-const GUTTER_AVATAR = 28;
-/** Where the range's first line rests in the pane: the third line down. */
-const LINE_ANCHOR = 88;
 const levelsFor = (take: OwnedTake) =>
   speech(TAKE_SECONDS * BARS_PER_SECOND, Number(take.id.replace(/\D/g, '')) + take.owner.length);
 
@@ -48,6 +38,58 @@ type Comment = SavedComment & RangeComment;
 
 const commentLabel = (c: RangeComment) =>
   `${c.author}’s comment, ${formatTime(c.start)} to ${formatTime(c.end)}`;
+
+/** As on Fluent Mobile: the most the text gives up is the zone at 1.75×, about two lines. */
+const MAX_GROW = SCALED_ZONE_HEIGHT * 0.75;
+/** One arrow key on the handle. */
+const GROW_STEP = MAX_GROW / 4;
+
+/**
+ * The pane handle, as on Fluent Mobile's Range Review: dragging it up zooms the waveform in with the
+ * room the text gives up, and dragging it down zooms back out.
+ */
+function PaneHandle({
+  grow,
+  onGrow,
+}: {
+  grow: number;
+  onGrow: React.Dispatch<React.SetStateAction<number>>;
+}) {
+  const from = React.useRef<{ y: number; grow: number } | null>(null);
+  const clampGrow = (next: number) => Math.min(MAX_GROW, Math.max(0, next));
+  const zoom = Math.round((1 + grow / SCALED_ZONE_HEIGHT) * 100);
+  return (
+    <div
+      aria-label='Waveform zoom'
+      aria-valuemax={Math.round((1 + MAX_GROW / SCALED_ZONE_HEIGHT) * 100)}
+      aria-valuemin={100}
+      aria-valuenow={zoom}
+      aria-valuetext={`${zoom}%`}
+      className='flex shrink-0 cursor-row-resize touch-none justify-center py-4 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
+      onKeyDown={event => {
+        const up = event.key === 'ArrowUp' || event.key === 'ArrowRight';
+        const down = event.key === 'ArrowDown' || event.key === 'ArrowLeft';
+        if (!up && !down) return;
+        event.preventDefault();
+        onGrow(g => clampGrow(g + (up ? GROW_STEP : -GROW_STEP)));
+      }}
+      onPointerCancel={() => (from.current = null)}
+      onPointerDown={event => {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        from.current = { y: event.clientY, grow };
+      }}
+      onPointerMove={event => {
+        // Up is negative: the text gives up what the finger travels.
+        if (from.current) onGrow(clampGrow(from.current.grow - (event.clientY - from.current.y)));
+      }}
+      onPointerUp={() => (from.current = null)}
+      role='slider'
+      tabIndex={0}
+    >
+      <span className='h-1 w-10 rounded-full bg-fg-secondary opacity-(--opacity-disabled)' />
+    </div>
+  );
+}
 
 export interface TakeModeProps {
   /** Who's signed in. Their own comments read as theirs. */
@@ -101,9 +143,9 @@ function TakeModeBody({
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [playingId, setPlayingId] = React.useState<string | null>(null);
   const [commentAt, setCommentAt] = React.useState(0);
+  // The text, as on the passage page and in Record mode; the comments button switches to the list.
   const [textOn, setTextOn] = React.useState(true);
-  const [lines, setLines] = React.useState<{ y: number[]; height: number }>({ y: [], height: 0 });
-  const wordsRef = React.useRef<HTMLDivElement>(null);
+  const [grow, setGrow] = React.useState(0);
 
   const commenting = canComment;
   const recording = mode === 'recording';
@@ -128,19 +170,6 @@ function TakeModeBody({
     setCommentAt(1);
     setPlayingId(null);
   });
-
-  React.useLayoutEffect(() => {
-    const words = wordsRef.current;
-    if (!words || !textOn) return;
-    const measure = () => {
-      const spans = [...words.children] as HTMLElement[];
-      setLines({ y: spans.map(s => s.offsetTop), height: spans[0]?.offsetHeight ?? 0 });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(words);
-    return () => observer.disconnect();
-  }, [textOn]);
 
   const stopPlayback = () => {
     if (playingAny) setMode('idle');
@@ -183,6 +212,15 @@ function TakeModeBody({
     if (picked && selectedId !== id) setRange({ start: picked.start, end: picked.end });
     setSelectedId(s => (s === id ? null : id));
   };
+  /** A comment's face over the waveform switches from the text to the comments, with it selected. */
+  const selectFace = (id: string) => {
+    if (busy) return;
+    if (textOn) {
+      setTextOn(false);
+      if (selectedId === id) return;
+    }
+    select(id);
+  };
   const playComment = (id: string) => {
     if (busy) return;
     if (playingId === id) return setPlayingId(null);
@@ -191,28 +229,6 @@ function TakeModeBody({
     setPlayingId(id);
   };
 
-  const styleOf = (w: ScriptWord): WordVariant => {
-    if (w.verse) return 'verse';
-    const inRange = w.at >= range.start && w.at < range.end;
-    if (busy && inRange) return 'recording';
-    const heard = w.at + SECONDS_PER_WORD <= playhead;
-    const now = w.at <= playhead && !heard;
-    if (mode === 'playing') {
-      if (now) return 'current';
-      if (heard && w.at >= range.start) return 'read';
-    } else if (inRange) {
-      if (mode !== 'playingRange') return 'current';
-      return heard ? 'read' : now ? 'current' : 'ahead';
-    }
-    if (shown.some(c => w.at >= c.start && w.at < c.end)) return 'marked';
-    return 'plain';
-  };
-
-  const lineAt = (seconds: number) => {
-    const i = script.findIndex(w => !w.verse && w.at >= seconds);
-    return lines.y[i < 0 ? script.length - 1 : i] ?? 0;
-  };
-  const scroll = Math.min(0, LINE_ANCHOR - lineAt(playingAny ? playhead : range.start));
   const timeLabel = playingAny
     ? formatTime(playhead)
     : `${formatTime(range.start)}–${formatTime(range.end)}`;
@@ -241,13 +257,15 @@ function TakeModeBody({
         <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
           <h1 className='flex-1 truncate text-overline'>{title}</h1>
           <IconButton
-            label='Show the text'
+            className={shown.length ? 'px-4' : undefined}
+            label={shown.length ? `Comments, ${shown.length}` : 'Comments'}
             onClick={() => setTextOn(on => !on)}
-            selected={textOn}
+            selected={!textOn}
             size='xl'
+            text={shown.length ? String(shown.length) : undefined}
             variant='flat'
           >
-            <TextAlignLeftIcon weight='bold' />
+            <ChatsCircleIcon weight='bold' />
           </IconButton>
           {actions?.(busy)}
           <IconButton disabled={busy} label='Close' onClick={back} size='xl' variant='flat'>
@@ -257,58 +275,16 @@ function TakeModeBody({
 
         <div className='relative mt-2 min-h-0 flex-1 overflow-hidden'>
           {textOn ? (
-            <div
-              className='relative pt-10 transition-transform duration-release ease-standard motion-reduce:transition-none'
-              style={{ transform: `translateY(${scroll}px)` }}
-            >
-              <div className='ms-[56px] me-6 flex flex-wrap gap-y-1' ref={wordsRef}>
+            // The text isn't timed to the take, so nothing in it lights up or follows playback: the
+            // reviewer scrolls it. The range on the waveform is what a comment is anchored to.
+            <div className='h-full overflow-y-auto pt-10 pb-12'>
+              <div className='mx-4 flex flex-wrap gap-y-1'>
                 {script.map((w, i) => (
-                  <Word key={i} size='lead' variant={styleOf(w)}>
+                  <Word key={i} size='lead' variant={w.verse ? 'verse' : 'plain'}>
                     {w.text}
                   </Word>
                 ))}
               </div>
-              {shown.map(c => (
-                <Avatar
-                  className='absolute start-5'
-                  key={c.id}
-                  name={c.author}
-                  ring={c.id === selectedId ? 'selected' : 'gap'}
-                  size={GUTTER_AVATAR}
-                  style={{ top: lineAt(c.start) + (lines.height - GUTTER_AVATAR) / 2 }}
-                />
-              ))}
-              {busy ? (
-                <Avatar
-                  className='absolute start-5'
-                  name={me}
-                  ring='recording'
-                  size={GUTTER_AVATAR}
-                  style={{ top: lineAt(range.start) }}
-                />
-              ) : null}
-              {recording ? (
-                <NoteCardRecording
-                  className='absolute start-[56px]'
-                  levels={live}
-                  rangeLabel={rangeLabel}
-                  style={{ top: lineAt(range.start) }}
-                />
-              ) : null}
-              {writing !== null ? (
-                <NoteCardWriting
-                  author={me}
-                  className='absolute start-[56px] end-6 z-10'
-                  onSave={() => {
-                    save({ text: writing.trim() });
-                    setWriting(null);
-                  }}
-                  onValueChange={setWriting}
-                  rangeLabel={rangeLabel}
-                  style={{ top: lineAt(range.start) }}
-                  value={writing}
-                />
-              ) : null}
             </div>
           ) : (
             <div className='flex h-full flex-col gap-3 overflow-y-auto py-3 ps-5 pe-6'>
@@ -318,48 +294,57 @@ function TakeModeBody({
               {shown.map(c => (
                 <div className='flex items-center gap-3' key={c.id}>
                   <Avatar name={c.author} size='md' />
-                  <NoteCard
-                    label={commentLabel(c)}
-                    levels={c.levels}
-                    onPlay={busy || c.text ? undefined : () => playComment(c.id)}
-                    onSelect={busy ? undefined : () => select(c.id)}
-                    playing={c.id === playingId}
-                    progress={commentAt}
-                    selected={c.id === selectedId}
-                    size='compact'
-                    text={c.text}
-                  />
+                  <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                    <p className='text-meta text-fg-secondary'>
+                      {formatTime(c.start)}–{formatTime(c.end)}
+                    </p>
+                    <NoteCard
+                      label={commentLabel(c)}
+                      levels={c.levels}
+                      onPlay={busy || c.text ? undefined : () => playComment(c.id)}
+                      onSelect={busy ? undefined : () => select(c.id)}
+                      playing={c.id === playingId}
+                      progress={commentAt}
+                      selected={c.id === selectedId}
+                      size='compact'
+                      text={c.text}
+                    />
+                  </div>
                 </div>
               ))}
-              {recording ? (
-                <div className='flex items-center gap-3'>
-                  <Avatar name={me} ring='recording' size='md' />
-                  <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
-                </div>
-              ) : null}
-              {writing !== null ? (
-                <div className='flex items-start gap-3'>
-                  <Avatar name={me} ring='recording' size='md' />
-                  <NoteCardWriting
-                    author={me}
-                    className='flex-1'
-                    onSave={() => {
-                      save({ text: writing.trim() });
-                      setWriting(null);
-                    }}
-                    onValueChange={setWriting}
-                    rangeLabel={rangeLabel}
-                    value={writing}
-                  />
-                </div>
-              ) : null}
             </div>
           )}
           <div className='pointer-events-none absolute inset-x-0 top-0 h-12 bg-linear-to-b from-bg-default to-transparent' />
           <div className='pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-bg-default to-transparent' />
         </div>
 
-        <div className='shrink-0 pt-2'>
+        <PaneHandle grow={grow} onGrow={setGrow} />
+        {busy ? (
+          // Over the markers' room, so the tail ends just above the range. The range always sits
+          // at the waveform's center, so the tail at the center points at it.
+          <div className='relative z-10 -mb-8 flex shrink-0 justify-center px-5 pt-2'>
+            {recording ? (
+              <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
+            ) : (
+              <NoteCardWriting
+                author={me}
+                className='w-full'
+                onSave={() => {
+                  save({ text: (writing ?? '').trim() });
+                  setWriting(null);
+                }}
+                onValueChange={setWriting}
+                rangeLabel={rangeLabel}
+                value={writing ?? ''}
+              />
+            )}
+            <span
+              aria-hidden
+              className='absolute -bottom-1.5 size-3.5 rotate-45 border-r-2 border-b-2 border-accent-comment bg-surface-sunken'
+            />
+          </div>
+        ) : null}
+        <div className='shrink-0'>
           <RangeWaveform
             commentLabel={commentLabel}
             comments={shown}
@@ -372,9 +357,10 @@ function TakeModeBody({
               setPlayingId(null);
               setRange(r);
             }}
-            onSelectComment={select}
+            onSelectComment={selectFace}
             playhead={playhead}
             range={range}
+            scale={1 + grow / SCALED_ZONE_HEIGHT}
             selectedId={selectedId}
           />
         </div>

@@ -213,7 +213,7 @@ export const SECONDS_PER_WORD = 1.75;
 
 export interface ScriptWord {
   text: string;
-  /** Seconds into the take, at an even pace (Q34). */
+  /** Seconds into the take, at an even pace. Only the waveform and range use it; the text isn't timed. */
   at: number;
   /** The verse it's in. */
   number: number;

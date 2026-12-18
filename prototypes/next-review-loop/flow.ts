@@ -152,7 +152,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     review: {
       title: 'Take mode · Ravi reviews',
-      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'Ravi picks a range on Joseph’s official take and records or writes a comment on it. In a group, one person comments for everyone.',
       figma: figma('3576-3982'),
@@ -178,7 +177,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     takes: {
       title: 'Take mode · Joseph hears the comments',
-      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'In Community Review: Joseph’s official take with the Peer Check comments on it, starting on the first. Re-record opens the player in Record mode.',
       figma: figma('3576-3982'),
@@ -580,8 +578,36 @@ export const nextReviewLoopFlow = defineFlow({
       on: 'review',
       kind: 'decision',
       by: 'Chad W',
-      date: '2026-12-16',
-      text: 'Q34: when a take has no word timings, the script lights up at an even pace across the take. That’s the fallback; timings, once something produces them, replace it.',
+      date: '2026-12-18',
+      text: 'Q34, settled: nothing can time a take’s words or tell which verse a stretch of it falls in, so the text doesn’t follow the take. It sits still and the reviewer scrolls it; no word lights up and no face sits at a line. A comment is anchored to the pericope and the range marked on the official take, and plays that stretch of the take it was made on.',
+    },
+    {
+      on: 'review',
+      kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'The text is a reference and nothing is pinned to it, so it spans the width with no gutter, here and when Joseph hears the comments. The comment Ravi records or writes is tied to the range instead: it sits right above the waveform and points at the range. The pane handle between the text and the waveform, as on Fluent Mobile, zooms the waveform in with the room the text gives up.',
+    },
+    {
+      on: 'review',
+      kind: 'backlog',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'Word timing is a future improvement. Once something can time a take’s words, the text lights up as the take plays, the words in a marked range stand out, and each comment’s face sits at its line, here and when Joseph hears the comments. Take mode was drawn that way before Q34 (main at c6cdfc8). Takes without timings keep the still text and range-anchored comments.',
+    },
+    {
+      on: 'review',
+      kind: 'backlog',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'V1 doesn’t ask which verse a comment is about. The range already plays the exact stretch, a pericope is re-recorded whole, and an optional picker would leave most comments without a verse anyway. Once word timing exists, the range tells the verse, so a comment can show it, like “0:07–0:16 · Verse 18”, with nothing to pick. If comments made on mobile must land on verses elsewhere before then, like the web’s verse text, bring back an optional “Which verse?” row of verse chips while commenting.',
+    },
+    {
+      on: 'takes',
+      kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'Take mode opens on the text, as Record mode does, here and when Ravi comments. The comments button, with the count, switches to the list of every comment and its range, and back. Tapping a comment’s face over the waveform switches to the list with that comment selected.',
     },
     {
       on: 'finish-review',
