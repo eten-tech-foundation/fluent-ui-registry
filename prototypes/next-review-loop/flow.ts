@@ -134,8 +134,9 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'passage-peer': {
       title: 'Mark 14:17–21 · Ravi',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
-        'The passage page on Ravi’s phone. Review takes Record’s place and opens take mode on Joseph’s official take. As Mark 14’s assigned peer checker, Ravi can also record.',
+        'The passage page on Ravi’s phone. Review takes Record’s place and opens take mode on Joseph’s official take. As Mark 14’s assigned peer checker, Ravi can also record: Listen opens the player, and its Record switch is open to him.',
       route: '(app)/(stack)/passage',
       statusBarMode: 'canvas',
     },
@@ -511,10 +512,10 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'passage-peer',
-      kind: 'todo',
+      kind: 'decision',
       by: 'Chad W',
-      date: '2026-12-17',
-      text: 'Ravi, as the assigned peer checker, can record in Peer Check, but Review holds Record’s spot on his hero and his player only listens here. Where his Record goes isn’t drawn yet.',
+      date: '2026-12-18',
+      text: 'The peer checker records from the player: Listen opens it, and the hardware panel’s Record switch, locked for others, is open to the assigned peer checker in Peer Check. The hero keeps Listen and Review, since reviewing is the main job and recording is the exception.',
     },
     {
       on: 'passage-peer',

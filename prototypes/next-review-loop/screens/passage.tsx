@@ -177,9 +177,8 @@ function Title({ align, sheet }: { align: 'center' | 'start'; sheet: boolean }) 
 
 export interface PassageScreenProps {
   /**
-   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place.
-   * They can record in Peer Check too, but where their Record goes isn't drawn, so the player only
-   * listens here.
+   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place
+   * on the hero, and they record from the player, whose Record switch is open to them in Peer Check.
    */
   viewer?: 'drafter' | 'peer';
   /** Opens with the player up in Record mode, where the takes are, as the canvas draws it. */
@@ -528,7 +527,7 @@ export function PassageScreen({ viewer = 'drafter', initialMode, stage }: Passag
         )}
       </div>
       <HardwarePanel
-        modeLocked={inTake || peer || locked}
+        modeLocked={inTake || locked}
         onRecordModeChange={on => {
           setPlaying(false);
           setRecordMode(on);
