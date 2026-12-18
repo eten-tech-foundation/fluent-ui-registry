@@ -17,6 +17,7 @@ import { ReviewScreen } from './screens/review';
 import { SendBackScreen } from './screens/send-back';
 import { SendBookScreen } from './screens/send-book';
 import { SendHomeScreen } from './screens/send-home';
+import { SendHomeOneScreen } from './screens/send-home-one';
 import { SendPassageScreen } from './screens/send-passage';
 import { TakesScreen } from './screens/takes';
 import { TitleSheetScreen } from './screens/title-sheet';
@@ -24,6 +25,7 @@ import { TitleSheetScreen } from './screens/title-sheet';
 export const nextReviewLoop = definePrototype(nextReviewLoopFlow, {
   'home-many': HomeManyScreen,
   'send-home': SendHomeScreen,
+  'send-home-one': SendHomeOneScreen,
   home: HomeScreen,
   book: BookScreen,
   'send-book': SendBookScreen,

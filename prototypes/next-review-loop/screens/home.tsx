@@ -1,26 +1,43 @@
 'use client';
 
-import { CaretRightIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, ChatsCircleIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
+import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { CoverFace } from '@/registry/web/ui/cover';
 
-import { chapter, joseph, passages, project, versesOf } from '../data';
+import { chapter, joseph, passages, project, stageLabels, versesOf } from '../data';
 import { HomeShell, useQueuedSend, useStageLabel } from '../parts';
 
 const current = passages.find(p => p.current)!;
 
 /**
- * Joseph's Home: Next up, then his books. Q29 sends a recorded chapter from Home as a card above
- * Next up; that card is drawn on the several-things Home, not here yet.
+ * Joseph's Home: Next up, then his books. Once every passage in Mark 14 is recorded, and until it's
+ * sent, Q29's Send card sits above Next up as a one-card carousel: full width, as a lone card is on
+ * the several-things Home.
  */
 export function HomeScreen() {
+  const { state } = useProto();
   useQueuedSend();
+  const canSend = state.recorded === true && state.send === 'none';
   return (
     <HomeShell bookLink='home.book' person={joseph}>
+      {canSend ? (
+        <div aria-label='Needs you' className='px-5 pt-4 pb-1.5' role='region'>
+          <ProtoLink link='home.send'>
+            <AttentionCard
+              className='gap-2 p-3 [&_.line-clamp-3]:line-clamp-1'
+              eyebrow={`${chapter.name} is recorded`}
+              icon={<ChatsCircleIcon weight='fill' />}
+              stage='peer_check'
+              title={`Send ${chapter.name} to ${stageLabels.peer}`}
+            />
+          </ProtoLink>
+        </div>
+      ) : null}
       <NextUp link='home.next-up' />
     </HomeShell>
   );

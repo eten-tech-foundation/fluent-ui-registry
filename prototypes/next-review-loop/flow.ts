@@ -42,6 +42,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     home: {
       title: 'Home · Joseph',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description: 'Joseph’s work: next up and his books.',
       route: '(app)/(stack)/index',
     },
@@ -51,6 +52,14 @@ export const nextReviewLoopFlow = defineFlow({
       description:
         'The book page: Mark 14’s passages, what’s left to record, and Send to Peer Check in the chapter’s header.',
       route: '(app)/(stack)/chapters',
+    },
+    'send-home-one': {
+      title: 'Send to Peer Check?',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
+      description: 'This marks Mark 14 as ready for Peer Check.',
+      presentation: 'dialog',
+      over: 'home',
+      figma: figma('2648-616'),
     },
     'send-home': {
       title: 'Send to Peer Check?',
@@ -256,6 +265,14 @@ export const nextReviewLoopFlow = defineFlow({
     },
     { id: 'home.next-up', from: 'home', to: 'passage', kind: 'navigate' },
     { id: 'home.book', from: 'home', to: 'book', kind: 'navigate' },
+    { id: 'home.send', from: 'home', to: 'send-home-one', kind: 'overlay' },
+    {
+      id: 'send-home-one.sent',
+      from: 'send-home-one',
+      to: 'home-peer',
+      kind: 'conditional',
+      when: 'online, so Ravi gets it',
+    },
     {
       id: 'book.send',
       from: 'book',
@@ -435,10 +452,10 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'home',
-      kind: 'todo',
-      by: 'Joseph Skager',
-      date: '2026-12-17',
-      text: 'With Q29 sending from Home, this Home should show Send Mark 14 as a one-card carousel once every passage is recorded, like the several-things Home. Not drawn here yet.',
+      kind: 'decision',
+      by: 'Chad W',
+      date: '2026-12-18',
+      text: 'With Q29 sending from Home, this Home shows Send Mark 14 as a one-card carousel once every passage is recorded and until it’s sent: full width, as a lone card is on the several-things Home, opening the same Send to Peer Check dialog. Turn off “Every passage in Mark 14 recorded” to see Home without it.',
     },
     {
       on: 'home',
