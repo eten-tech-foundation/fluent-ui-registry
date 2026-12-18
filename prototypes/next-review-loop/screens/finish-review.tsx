@@ -5,40 +5,26 @@ import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { toast } from '@/registry/web/ui/toaster';
 
-import { chapter, joseph } from '../data';
+import { chapter, stageLabels } from '../data';
 
+/**
+ * Finishing a peer check has one destination, the next stage, so it's a dialog like every other
+ * send: Send or Keep reviewing. There's no Send back; changes happen in the next stage.
+ */
 export function FinishReviewScreen() {
-  const { state, setState, back } = useProto();
-  const comments = typeof state.comments === 'number' ? state.comments : 0;
+  const { back } = useProto();
   return (
-    <div className='flex flex-col gap-4 px-4'>
-      <p className='text-body text-fg-secondary'>
-        {comments === 0
-          ? `No comments yet. Record one on a range to send ${chapter.name} back.`
-          : `${comments} ${comments === 1 ? 'comment' : 'comments'} on Take 2.`}
-      </p>
-      <div className='flex flex-col gap-1'>
-        <ProtoLink link='finish.back'>
-          <DialogAction
-            className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
-            disabled={comments === 0}
-            onClick={() => {
-              setState({ send: 'changes' });
-              toast.info(`Sent back. This is ${joseph.name}’s phone now.`);
-            }}
-          >
-            Send back to {joseph.name}
-          </DialogAction>
-        </ProtoLink>
-        <ProtoLink link='finish.on'>
-          <DialogAction className='bg-surface-default text-fg-primary active:bg-surface-sunken'>
-            Send to Community Review
-          </DialogAction>
-        </ProtoLink>
-        <DialogAction quiet onClick={back}>
-          Keep reviewing
+    <>
+      <ProtoLink link='finish.on'>
+        <DialogAction
+          onClick={() => toast.info(`Sent. ${chapter.name} is in ${stageLabels.community} now.`)}
+        >
+          Send
         </DialogAction>
-      </div>
-    </div>
+      </ProtoLink>
+      <DialogAction quiet onClick={back}>
+        Keep reviewing
+      </DialogAction>
+    </>
   );
 }

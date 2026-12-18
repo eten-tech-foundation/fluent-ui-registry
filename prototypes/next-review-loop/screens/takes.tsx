@@ -10,9 +10,9 @@ import { joseph, josephTakes, naomiComments, OFFICIAL_TAKE, raviComments } from 
 import { TakeMode } from '../take-mode';
 
 /**
- * Joseph's take mode once Mark 14 comes back: his official take and every comment on it. It's only
- * reached from Home's changes-requested card, so the comments are always here. He hears them, then
- * re-records in the player's Record mode, where all the takes are.
+ * Joseph's take mode in Community Review: his official take and the Peer Check comments on it. It's
+ * reached from Home's comments card (or, in the backlog send-back loop, its changes-requested card),
+ * so the comments are always here. He hears them, then re-records in the player's Record mode.
  */
 export function TakesScreen() {
   const { state } = useProto();

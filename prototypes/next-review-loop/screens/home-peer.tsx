@@ -6,12 +6,15 @@ import { ProtoLink } from '@/components/prototype/proto-link';
 import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { PassageCover } from '@/registry/web/ui/cover';
 
-import { chapter, joseph, passages, project, ravi, verseCount, versesOf } from '../data';
+import { chapter, joseph, project, ravi } from '../data';
 import { HomeShell, TileRing } from '../parts';
 
+/** Mark 14 holds 72 verses. */
+const chapterVerses = 72;
+
 /**
- * Ravi's Home once Mark 14 is in his Peer Check. Three ways in: the card that says it arrived, a
- * passage in Checking and observing (where the app lists chapters to check), and the Mark book.
+ * Ravi's Home once Mark 14 is in his Peer Check: Ravi's phone, not Joseph's. Three ways in: the card
+ * that says it arrived, Mark 14 under Next up's Checking and observing, and the Mark book.
  */
 export function HomePeerScreen() {
   const status = `Peer check · ${project.milestone}`;
@@ -31,35 +34,34 @@ export function HomePeerScreen() {
       bookLink='peer.book'
       person={ravi}
     >
-      <section aria-label='Checking and observing'>
-        <h2 className='px-5 pt-6 pb-3 text-label text-fg-secondary'>Checking and observing</h2>
+      {/*
+        As in Fluent Mobile's Next up: one heading, then what to record (Ravi has nothing of his own
+        drawn here, so the app's empty line), then Checking and observing as a smaller label inside it.
+      */}
+      <section aria-label='Next up'>
+        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
+        <p className='px-5 text-body text-fg-secondary'>
+          Nothing to record right now. Pick a chapter from a book below.
+        </p>
+        <h3 className='px-5 pt-6 pb-3 text-label text-fg-secondary'>Checking and observing</h3>
+        {/* One tile per chapter, the whole chapter, as the app lists chapters to check. */}
         <div className='flex gap-4 overflow-x-auto px-5 pb-2'>
-          {passages.map(passage => {
-            const cover = (
-              <PassageCover
-                aria-label={`${passage.title}, ${passage.reference}, ${status}`}
-                asChild={passage.current}
-                badge={<TileRing done={verseCount(passage)} total={verseCount(passage)} />}
-                className='w-36 shrink-0'
-                eyebrow={chapter.name}
-                groupSeed={chapter.book}
-                heading={versesOf(passage)}
-                key={passage.reference}
-                progress={1}
-                seed={passage.reference}
-                title={status}
-              >
-                {passage.current ? <button type='button' /> : null}
-              </PassageCover>
-            );
-            return passage.current ? (
-              <ProtoLink key={passage.reference} link='peer.passage'>
-                {cover}
-              </ProtoLink>
-            ) : (
-              cover
-            );
-          })}
+          <ProtoLink link='peer.passage'>
+            <PassageCover
+              aria-label={`${chapter.name}, ${status}`}
+              asChild
+              badge={<TileRing done={chapterVerses} total={chapterVerses} />}
+              className='w-36 shrink-0'
+              eyebrow={chapter.name}
+              groupSeed={chapter.book}
+              heading={`1–${chapterVerses}`}
+              progress={1}
+              seed={`${chapter.book}:${chapter.number}:chapter`}
+              title={status}
+            >
+              <button type='button' />
+            </PassageCover>
+          </ProtoLink>
         </div>
       </section>
     </HomeShell>

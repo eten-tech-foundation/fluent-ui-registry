@@ -39,6 +39,7 @@ import {
   passages,
   ravi,
   speech,
+  stageLabels,
   TAKE_SECONDS,
   verses,
 } from '../data';
@@ -176,8 +177,8 @@ function Title({ align, sheet }: { align: 'center' | 'start'; sheet: boolean }) 
 
 export interface PassageScreenProps {
   /**
-   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place,
-   * and the player only listens.
+   * Whose phone. The drafter records here. The peer checker reviews: Review takes Record's place
+   * on the hero, and they record from the player, whose Record switch is open to them in Peer Check.
    */
   viewer?: 'drafter' | 'peer';
   /** Opens with the player up in Record mode, where the takes are, as the canvas draws it. */
@@ -194,7 +195,8 @@ export interface PassageScreenProps {
  * Peer Check banner as Home's, naming the chapter, not this passage, so it's clear the whole of
  * Mark 14 goes. It's a moment here, not a fixture; Home and the book page keep Send. Offline, it
  * waits as "Waiting to send", then goes once the server has it. Once it's in Peer Check, the hero
- * says who has it and how it comes back (Q29): the drafter can't change it, so Record is gone.
+ * says who has it (Q29): only the peer checker records now, so the drafter's Record is gone until
+ * Community Review.
  * Once it comes back, Record gives way to Comments (below) and this spot stays empty until a newer
  * take is official; then it offers to send the chapter back.
  */
@@ -225,7 +227,7 @@ function ChapterRecorded({ changes, newOfficial }: { changes: boolean; newOffici
           {`${chapter.name} is in ${ravi.name}’s peer check`}
         </span>
         <span className='text-meta text-fg-secondary'>
-          {`You can re-record once ${ravi.name} sends it back.`}
+          {`You can record again once it reaches ${stageLabels.community}.`}
         </span>
       </p>
     );
@@ -238,7 +240,8 @@ function ChapterRecorded({ changes, newOfficial }: { changes: boolean; newOffici
           eyebrow={`${chapter.name} is recorded`}
           icon={<ChatsCircleIcon weight='fill' />}
           stage='peer_check'
-          title={`Send ${chapter.name} to your peers`}
+          // The next stage's configured name, since an org can rename its stages.
+          title={`Send ${chapter.name} to ${stageLabels.peer}`}
         />
       </ProtoLink>
     </div>
@@ -276,8 +279,8 @@ export function PassageScreen({ viewer = 'drafter', initialMode, stage }: Passag
     state.recorded === true ? 'take-2' : null
   );
   /**
-   * Other accounts that recorded this passage on this phone, one tile each: the take they selected,
-   * listen only (#279, #910). Takes from other phones never reach this one.
+   * Backlog: other accounts that recorded this passage on this phone, one tile each, listen only
+   * (#279, #910). Off by default, since only the assignee drafts in V1.
    */
   const others: OwnedTake[] = !peer && state.graceTakes === true ? [graceSelected] : [];
   const [frontId, setFrontId] = React.useState(() => officialId ?? takes.at(-1)!.id);
@@ -524,7 +527,7 @@ export function PassageScreen({ viewer = 'drafter', initialMode, stage }: Passag
         )}
       </div>
       <HardwarePanel
-        modeLocked={inTake || peer || locked}
+        modeLocked={inTake || locked}
         onRecordModeChange={on => {
           setPlaying(false);
           setRecordMode(on);
