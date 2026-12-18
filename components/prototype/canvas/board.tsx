@@ -219,13 +219,13 @@ export const Board = React.forwardRef<BoardHandle, BoardProps>(function Board(
 
   const fitAll = React.useCallback(
     (animated = true) => {
-      const { bounds, noteSlot } = layout;
+      const { bounds } = layout;
       fitTo(
         {
           x: bounds.x,
           y: bounds.y - 80,
           width: bounds.width,
-          height: bounds.height + 80 + noteSlot,
+          height: bounds.height + 80,
         },
         { animated }
       );
