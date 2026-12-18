@@ -4,6 +4,7 @@ Entries group by month. Each line names the registry item that changed.
 
 ## December 2026
 
+- `cover`: `BookCover`'s page edges hold their size from a 160px tile up and shrink with a smaller cover, instead of staying 8px tall and 16px in, so a book reads as a book when it leads a 40px list row. Tiles at 160px and wider look the same. The docs page has an "In a row" example.
 - `logo`: new. `Logo`, `LogoMark`, and `LogoWordmark`: the brand's own artwork as inline SVG in the brand's ink, so it follows hardware, canvas, and accent. The docs page also has the files as SVG, in the brand blue and white, under `/brand`. Shared with Fluent Mobile.
 - `loader`: new. The Fluent mark, moving while a page, panel, or the app loads or syncs, drawn from `logo`'s blades. `write` draws each blade in and carries it off the end, `stream` runs a current through a resting mark, and `pulse` brightens one blade after another. For syncing, `upload` lifts the blades from the bottom up, `download` drops them from the top down, and `sync` runs the middle blade's current against the outer two. 16 to 64px, in the brand's ink on hardware, canvas, and accent. It needs no client JavaScript, so it renders in a route's `loading.tsx`.
 - `spinner`: new. A small ring for buttons, rows, and fields, drawn like the stage ring: its four segments fill clockwise one after another, then empty in the same order. 12 to 24px, in the current text color or a tone's.
