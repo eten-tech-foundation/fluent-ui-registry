@@ -47,12 +47,14 @@ export const nextReviewLoopFlow = defineFlow({
     },
     book: {
       title: 'Mark',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'The book page: Mark 14’s passages, what’s left to record, and Send to Peer Check in the chapter’s header.',
       route: '(app)/(stack)/chapters',
     },
     'send-home': {
       title: 'Send to Peer Check?',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description: 'This marks the card’s chapter as ready for Peer Check.',
       presentation: 'dialog',
       over: 'home-many',
@@ -60,6 +62,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'send-book': {
       title: 'Send to Peer Check?',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description: 'This marks Mark 14 as ready for Peer Check.',
       presentation: 'dialog',
       over: 'book',
@@ -67,6 +70,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     passage: {
       title: 'Mark 14:17–21',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'The passage page opens on the dark hero. Listen or Record opens the player: the source on its waveform, takes on the fan.',
       route: '(app)/(stack)/passage',
@@ -75,6 +79,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'passage-record': {
       title: 'Mark 14:17–21 · Record mode',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'The player in Record mode, where the takes live: Joseph’s on the fan, then the next take’s slot. Only the assignee drafts, so every take here is his. The Record key adds to them.',
       route: '(app)/(stack)/passage',
@@ -102,6 +107,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'send-passage': {
       title: 'Send to Peer Check?',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description: 'This sends all of Mark 14 to Peer Check, not just this passage.',
       presentation: 'dialog',
       over: 'passage',
@@ -109,6 +115,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'title-sheet': {
       title: 'One of you will betray me',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       presentation: 'sheet',
       over: 'passage',
     },
@@ -120,6 +127,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     'book-peer': {
       title: 'Mark · Ravi',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'The book page on Ravi’s phone: Joseph’s Mark 14, in his peer check, with no Send.',
       route: '(app)/(stack)/chapters',
@@ -133,12 +141,14 @@ export const nextReviewLoopFlow = defineFlow({
     },
     review: {
       title: 'Take mode · Ravi reviews',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'Ravi picks a range on Joseph’s official take and records or writes a comment on it. In a group, one person comments for everyone.',
       figma: figma('3576-3982'),
     },
     'finish-review': {
       title: 'Send Mark 14 to Community Review?',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
         'Ravi’s comments go with it. In Community Review, any translator on the team can re-record.',
       presentation: 'dialog',
@@ -403,7 +413,7 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'passage-record',
-      kind: 'decision',
+      kind: 'backlog',
       by: 'Joseph Skager',
       date: '2026-12-11',
       text: 'After changes, a take recorded since the comments came back asks once: “Use take 3 instead of take 2?”, with Make official. It never turns official on its own, since the new take may be worse. Once it is, the passage, Home and the book all offer sending Mark 14 back to Ravi.',
