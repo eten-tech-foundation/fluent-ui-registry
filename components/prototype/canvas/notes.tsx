@@ -2,46 +2,48 @@
 
 import * as React from 'react';
 
-import type { Tone } from '@/registry/web/lib/tone';
+import type { Flow } from '../define';
+import { notesOn } from '../graph';
+import { type Layout, noteSpacing, noteWidth } from '../layout';
+import { NoteByline, noteTones } from '../note';
 
-import type { Flow, NoteKind } from '../define';
-import type { Layout } from '../layout';
-
-export const noteTones: Record<NoteKind, { tone: Tone; label: string }> = {
-  question: { tone: 'info', label: 'Question' },
-  todo: { tone: 'warning', label: 'To do' },
-  decision: { tone: 'success', label: 'Decision' },
-  note: { tone: 'neutral', label: 'Note' },
-};
-
-/** Sticky notes from the flow, stacked under the frame they're about. */
+/** Sticky notes from the flow, stacked under the frame they're about, each as tall as its text. */
 export const Notes = React.memo(function Notes({ flow, layout }: { flow: Flow; layout: Layout }) {
-  const placed = new Map<string, number>();
+  const size = layout.noteSlot / 10;
   return (
     <>
-      {(flow.notes ?? []).map((note, index) => {
-        const box = layout.frames[note.on];
-        if (!box) return null;
-        const slot = placed.get(note.on) ?? 0;
-        placed.set(note.on, slot + 1);
-        const { tone, label } = noteTones[note.kind];
-        const size = layout.noteSlot / 10;
+      {Object.values(layout.frames).map(box => {
+        const notes = notesOn(flow, box.id);
+        if (!notes.length) return null;
         return (
           <div
-            className='absolute flex flex-col gap-[0.4em] overflow-hidden rounded-box bg-tone-tint p-[0.9em] text-tone-ink shadow-soft'
-            data-tone={tone}
-            key={index}
+            className='absolute flex flex-col'
+            key={box.id}
             style={{
               left: box.x,
-              top: box.y + box.height + 32 + slot * layout.noteSlot,
-              width: Math.min(box.width, layout.noteSlot * 2.6),
-              maxHeight: layout.noteSlot - 24,
+              top: box.y + box.height + noteSpacing.top,
+              width: noteWidth(layout.noteSlot, box.width),
+              gap: noteSpacing.gap,
               fontSize: size,
               lineHeight: 1.35,
             }}
           >
-            <span className='text-[0.75em] font-semibold tracking-wide uppercase'>{label}</span>
-            <span className='text-fg-primary'>{note.text}</span>
+            {notes.map((note, index) => {
+              const { tone, label } = noteTones[note.kind];
+              return (
+                <div
+                  className='flex flex-col gap-[0.4em] rounded-box bg-tone-tint p-[0.9em] text-tone-ink shadow-soft'
+                  data-tone={tone}
+                  key={index}
+                >
+                  <span className='flex items-center justify-between gap-[0.75em] text-[0.75em]'>
+                    <span className='font-semibold tracking-wide uppercase'>{label}</span>
+                    <NoteByline avatarSize={Math.round(size * 1.5)} note={note} showName={false} />
+                  </span>
+                  <span className='text-fg-primary'>{note.text}</span>
+                </div>
+              );
+            })}
           </div>
         );
       })}

@@ -1,0 +1,154 @@
+---
+title: Sync cloud
+description: The header cloud that says whether this device's work is synced, and moves while it syncs.
+---
+
+import {
+  SyncCloudDemo,
+  SyncCloudDirections,
+  SyncCloudModes,
+  SyncCloudStates,
+} from './sync-cloud.demo';
+
+<Callout type='info' title='Shared with Fluent Mobile'>
+  Fluent Mobile's `CloudSyncStatusIcon`, with the same eight states, the same cloud, and green,
+  amber, and red for synced, waiting, and failed. Syncing is where they differ: mobile spins a refresh glyph
+  inside the cloud, and this fills the cloud like the [Spinner](/docs/components/feedback/spinner).
+  Mobile should follow.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <SyncCloudDemo />
+</Preview>
+<Code>
+
+```tsx file=./sync-cloud.demo.tsx#region=SyncCloudDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='sync-cloud'>
+
+```tsx title="components/fluent/sync-cloud.tsx" file=../../../../registry/web/ui/sync-cloud.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { IconButton } from '@/components/fluent/icon-button';
+import { SyncCloud } from '@/components/fluent/sync-cloud';
+
+<IconButton label='Syncing… Open Sync page.' size='xl' variant='tactile'>
+  <SyncCloud status='syncing' />
+</IconButton>;
+```
+
+Put the cloud in the header's round button, which opens the Sync page. The button's label says the
+status, so the cloud needs no `label` of its own there. For a button or a row that's busy, use
+[Spinner](/docs/components/feedback/spinner); for a whole screen that waits on a sync, use the
+[Loader](/docs/components/feedback/loader)'s sync variants.
+
+## Examples
+
+### States
+
+The cloud is the same in every state; the glyph in it changes. Arrows show which way work goes, and
+color says how it's going: the brand's ink while it moves, then a badge in amber while it waits, red
+when it failed, and green once it's done. Offline, the whole cloud turns gray.
+
+<ComponentPreview>
+<Preview>
+  <SyncCloudStates />
+</Preview>
+<Code>
+
+```tsx file=./sync-cloud.demo.tsx#region=SyncCloudStates
+
+```
+
+</Code>
+</ComponentPreview>
+
+When the status changes, the cloud pops in. When it becomes `synced`, the check draws in too. The
+first status it shows doesn't animate, so a page that opens synced stays still.
+
+### Syncing
+
+While syncing, the cloud's outline fills in four segments, on the same beat as the spinner, and the
+arrows lift the way the loader's blades do. `direction` sets which way they go: `up` while
+uploading, `down` while downloading, and `both`, the default, when work moves both ways or the app
+can't tell.
+
+<ComponentPreview>
+<Preview>
+  <SyncCloudDirections />
+</Preview>
+<Code>
+
+```tsx file=./sync-cloud.demo.tsx#region=SyncCloudDirections
+
+```
+
+</Code>
+</ComponentPreview>
+
+### On every mode
+
+The cloud takes the button's text color. A status sits on a badge in its tone's solid, with the
+on-solid glyph a Badge uses, so green, amber, and red are the same on every mode and the glyph
+clears AA on them. A thin line can't do that for amber: dark enough to read on bone, it turns brown.
+On canvas and accent screens, use the `flat` round button.
+
+<ComponentPreview>
+<Preview>
+  <SyncCloudModes />
+</Preview>
+<Code>
+
+```tsx file=./sync-cloud.demo.tsx#region=SyncCloudModes
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Accessibility
+
+Give the button the status as its label, like Fluent Mobile's "Online · all synced. Open Sync
+page.", and leave out the cloud's `label`. A cloud with a `label` is an image with that name.
+Without one, it's hidden from screen readers.
+
+Under reduced motion, a syncing cloud stays whole and fades slowly, and its arrows hold still.
+Status changes still show, without the pop.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'status',
+      type: "'checking' | 'synced' | 'syncing' | 'pending' | 'updates' | 'failed' | 'offline' | 'offline-pending'",
+      description:
+        "`pending` has work waiting to upload, `updates` has updates waiting to download, and `offline-pending` is offline with work only on this device. `checking` is before the app knows whether it's online.",
+    },
+    {
+      name: 'direction',
+      type: "'up' | 'down' | 'both'",
+      default: "'both'",
+      description: 'Which way work moves while syncing.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'The status screen readers hear. Hidden without it.',
+    },
+  ]}
+/>

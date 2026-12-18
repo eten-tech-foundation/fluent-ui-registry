@@ -98,16 +98,22 @@ export const mobileOfflineFlow = defineFlow({
     {
       on: 'prepare-for-offline',
       kind: 'question',
+      by: 'Joseph Skager',
+      date: '2026-12-10',
       text: 'Should a passage downloaded on its own show as prepared here?',
     },
     {
       on: 'offline-dialog',
       kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-10',
       text: 'Proposal, not in the app: there, an offline Download only says “The text didn’t download.” Offer Prepare for offline from here: it’s the fix for next time.',
     },
     {
       on: 'manage-storage',
       kind: 'todo',
+      by: 'Joseph Skager',
+      date: '2026-12-10',
       text: 'Design a full page. Today storage sits at the bottom of Prepare for offline.',
     },
   ],

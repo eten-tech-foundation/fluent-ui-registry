@@ -3,7 +3,7 @@
 import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import { Avatar } from '@/registry/web/ui/avatar';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { formatTime, Waveform, WaveformRegion } from '@/registry/web/ui/waveform';
 
@@ -55,10 +55,10 @@ export function WaveformDemo() {
 
 // #region WaveformRegionsDemo
 const comments = [
-  { id: 'a', initials: 'MA', start: 3, end: 5.5, lane: 0 },
-  { id: 'b', initials: 'JU', start: 7, end: 11, lane: 0 },
-  { id: 'c', initials: 'RO', start: 9.5, end: 12, lane: 1 },
-  { id: 'd', initials: 'MA', start: 26, end: 30, lane: 0 },
+  { id: 'a', author: 'Marta', start: 3, end: 5.5, lane: 0 },
+  { id: 'b', author: 'Julia', start: 7, end: 11, lane: 0 },
+  { id: 'c', author: 'Rosa', start: 9.5, end: 12, lane: 1 },
+  { id: 'd', author: 'Marta', start: 26, end: 30, lane: 0 },
 ];
 
 export function WaveformRegionsDemo() {
@@ -73,7 +73,7 @@ export function WaveformRegionsDemo() {
             action={
               item.id === selected ? (
                 <IconButton
-                  label={playing ? 'Pause' : `Play the comment from ${item.initials}`}
+                  label={playing ? 'Pause' : `Play the comment from ${item.author}`}
                   onClick={toggle}
                   tooltip={false}
                   variant='solid'
@@ -86,13 +86,9 @@ export function WaveformRegionsDemo() {
                 </IconButton>
               ) : undefined
             }
-            badge={
-              <Avatar className='size-6 text-[10px]' size='sm'>
-                <AvatarFallback>{item.initials}</AvatarFallback>
-              </Avatar>
-            }
+            badge={<Avatar name={item.author} size='sm' />}
             end={item.end}
-            label={`Comment from ${item.initials}`}
+            label={`Comment from ${item.author}`}
             lane={item.lane}
             onClick={() => setSelected(item.id)}
             resolved={item.id === 'd'}

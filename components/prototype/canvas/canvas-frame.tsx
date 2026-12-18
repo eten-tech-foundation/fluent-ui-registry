@@ -5,6 +5,7 @@ import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
 
+import { AgreedBadge } from '../agreed';
 import { type Display, type FromFrame, frameUrl, type Rect, receive, send } from '../bridge';
 import type { Flow, FlowState } from '../define';
 import type { FrameBox, VariantBox } from '../layout';
@@ -53,7 +54,7 @@ export const CanvasFrame = React.memo(function CanvasFrame({
       style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
       onClick={event => {
         event.stopPropagation();
-        onSelect(screenId);
+        onSelect(box.id);
       }}
       onDoubleClick={() => onOpen(screenId, variant?.pin)}
     >
@@ -61,14 +62,17 @@ export const CanvasFrame = React.memo(function CanvasFrame({
         className='absolute start-0 bottom-full flex origin-bottom-left scale-(--frame-label) flex-col pb-2'
         style={{ maxWidth: `calc(${box.width}px / var(--frame-label))` }}
       >
-        <span
-          className={cn(
-            'truncate text-label',
-            selected ? 'text-accent-primary' : 'text-fg-primary'
-          )}
-          title={title}
-        >
-          {title}
+        <span className='flex min-w-0 items-center gap-2'>
+          <span
+            className={cn(
+              'truncate text-label',
+              selected ? 'text-accent-primary' : 'text-fg-primary'
+            )}
+            title={title}
+          >
+            {title}
+          </span>
+          {screen?.agreed ? <AgreedBadge agreed={screen.agreed} /> : null}
         </span>
         <span className='truncate font-meta text-meta text-fg-secondary'>
           {variant

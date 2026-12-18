@@ -1,9 +1,9 @@
 ---
 title: Attention card
-description: Home's card for the one thing that needs me now.
+description: Home's card for what needs me now, and for the work that's next.
 ---
 
-import { AttentionCardDemo } from './attention-card.demo';
+import { AttentionCardDemo, AttentionCardMedia } from './attention-card.demo';
 
 <Callout type='info' title='Mobile only'>
   Built for Fluent Mobile's screens, ported from its component gallery (Cards › Attention card).
@@ -24,9 +24,46 @@ import { AttentionCardDemo } from './attention-card.demo';
 </ComponentPreview>
 
 The card sits at the top of Home when something is waiting on me, like changes a peer checker
-requested. It says what kind of thing it is, who or what it's about, and what to do. The whole card is
-one button, read as one sentence: "Changes requested. Ravi left 3 notes on your Mark 14. Make
-changes." Faces show the people involved, and the title names them for screen readers.
+requested. A short eyebrow says what kind of thing it is, and the title says what to do as one
+sentence that names the action: "Hear Ravi's 3 comments on Mark 14". The whole card is one button,
+with a chevron at its end like a row, so there's no separate action line to repeat it. It reads as
+one sentence: "Changes requested. Hear Ravi's 3 comments on Mark 14." Faces show the people
+involved, and the title names them for screen readers. When the title can't name the action, pass
+`actionLabel` and it's read after the title, but not shown.
+
+## Stage
+
+Most of what needs me moves a chapter through its workflow, so give the card the `stage` it's
+about. It becomes that stage's banner: the phase tint behind it and the phase's text color for
+the eyebrow and the chevron. Ready to send, a peer check arriving, and changes requested are all
+Peer Check, so on mobile, which lives in Draft, the banner is usually amber. Community Review
+turns it purple and the checks blue. Leave `stage` out for anything that isn't a stage, and the
+card keeps its plain surface and blue dot.
+
+Give it an `icon` too, in place of the dot, that says what the stage is about in a way anyone can
+read: a chat bubble for Peer Check, where peers comment. Don't use a stage ring here. The segments
+mean something to us, not to someone in the field, and the eyebrow already names the stage.
+
+## Media
+
+Give the card `media`, like the cover of a passage, and it opens that piece of work instead of
+asking for something. Fluent Mobile's Next up is this card: the eyebrow says where the work
+stands, the title names it, and `actionLabel` says what opening it does, like "Start recording".
+Keep it without a `stage`, so the banners above it stay the things that need you, and Home reads
+as one list of the same cards: what needs you, then what's next.
+
+<ComponentPreview>
+<Preview>
+  <AttentionCardMedia />
+</Preview>
+<Code>
+
+```tsx file=./attention-card.demo.tsx#region=AttentionCardMedia
+
+```
+
+</Code>
+</ComponentPreview>
 
 ## Installation
 
@@ -44,11 +81,11 @@ changes." Faces show the people involved, and the title names them for screen re
 import { AttentionCard } from '@/components/fluent/attention-card';
 
 <AttentionCard
-  actionLabel='Make changes'
   eyebrow='Changes requested'
-  faces={['RK']}
+  faces={['Ravi']}
   onClick={openChanges}
-  title='Ravi left 3 notes on your Mark 14'
+  stage='peer_check'
+  title='Hear Ravi’s 3 comments on Mark 14'
 />
 ```
 
@@ -57,9 +94,12 @@ import { AttentionCard } from '@/components/fluent/attention-card';
 <PropsTable
   data={[
     { name: 'eyebrow', type: 'string', description: 'What kind of thing needs me, like "Changes requested".' },
-    { name: 'title', type: 'string', description: 'Who or what, as a sentence.' },
-    { name: 'actionLabel', type: 'string', description: 'What to do about it, like "Make changes".' },
-    { name: 'faces', type: 'string[]', description: 'Initials of the people involved.' },
+    { name: 'title', type: 'string', description: 'What to do, as a sentence that names the action.' },
+    { name: 'actionLabel', type: 'string', description: 'Read after the title, not shown, when the title doesn’t say what the card does.' },
+    { name: 'faces', type: 'string[]', description: 'Names of the people involved, drawn as their account faces.' },
+    { name: 'stage', type: 'Stage | Status', description: 'The workflow stage it’s about. Turns the card into that stage’s banner.' },
+    { name: 'icon', type: 'ReactNode', description: 'A 16px icon before the eyebrow, in place of the dot, like a chat bubble for Peer Check.' },
+    { name: 'media', type: 'ReactNode', description: 'A picture at the start, like a passage’s cover. The card then opens that work.' },
     { name: 'label', type: 'string', description: 'The card’s name. Defaults to eyebrow, title, and action as sentences.' },
   ]}
 />

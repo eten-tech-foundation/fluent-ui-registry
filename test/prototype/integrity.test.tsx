@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { defineFlow, screenFile } from '@/components/prototype/define';
-import { isNavigable, pathTo } from '@/components/prototype/graph';
+import { isNavigable, openNotesOn, pathTo } from '@/components/prototype/graph';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { ProtoProvider } from '@/components/prototype/provider';
 import { ScreenStack } from '@/components/prototype/screen-stack';
@@ -11,6 +11,12 @@ import { prototypes } from '@/prototypes';
 import { flows } from '@/prototypes/flows';
 
 const root = path.resolve(__dirname, '../..');
+
+function expectSigned({ by, date }: { by: string; date: string }, where: string) {
+  expect(by.trim(), `${where} has no author`).not.toBe('');
+  expect(date, `${where} needs a YYYY-MM-DD date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), where).toBe(date);
+}
 
 it('lists the same prototypes, in the same order, in flows.ts and index.ts', () => {
   expect(prototypes.map(prototype => prototype.flow)).toEqual(flows);
@@ -42,6 +48,24 @@ describe.each(prototypes.map(prototype => [prototype.flow.id, prototype] as cons
     it('opens every overlay over a screen, and only overlays', () => {
       for (const [id, screen] of Object.entries(flow.screens)) {
         expect(Boolean(screen.presentation), id).toBe(Boolean(screen.over));
+      }
+    });
+
+    it('signs and dates every note', () => {
+      for (const note of flow.notes ?? []) {
+        expectSigned(note, `${note.on}: ${note.text.slice(0, 40)}`);
+      }
+    });
+
+    it('agrees only to built screens with nothing open, signed and dated', () => {
+      for (const [id, screen] of Object.entries(flow.screens)) {
+        if (!screen.agreed) continue;
+        expectSigned(screen.agreed, `${id}'s agreement`);
+        expect(screen.stub, `${id} isn't built, so it can't be agreed`).toBeFalsy();
+        expect(
+          openNotesOn(flow, id).map(note => `${note.kind}: ${note.text.slice(0, 60)}`),
+          `${id} is agreed but still has open notes`
+        ).toEqual([]);
       }
     });
 

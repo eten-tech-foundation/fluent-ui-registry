@@ -1,41 +1,30 @@
 'use client';
 
+import { DialogAction } from '@/components/prototype/mobile/dialog';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { Button } from '@/registry/web/ui/button';
 import { toast } from '@/registry/web/ui/toaster';
 
-import { chapter, joseph } from '../data';
+import { chapter, stageLabels } from '../data';
 
+/**
+ * Finishing a peer check has one destination, the next stage, so it's a dialog like every other
+ * send: Send or Keep reviewing. There's no Send back; changes happen in the next stage.
+ */
 export function FinishReviewScreen() {
-  const { state, setState, back } = useProto();
-  const comments = typeof state.comments === 'number' ? state.comments : 0;
+  const { back } = useProto();
   return (
-    <div className='flex flex-col gap-4 pb-2'>
-      <p className='text-body-sm text-fg-secondary'>
-        {comments === 0
-          ? `No comments yet. Record one on a range to send ${chapter.name} back.`
-          : `${comments} ${comments === 1 ? 'comment' : 'comments'} on Take 2.`}
-      </p>
-      <div className='flex flex-col gap-2'>
-        <ProtoLink link='finish.back'>
-          <Button
-            disabled={comments === 0}
-            onClick={() => {
-              setState({ send: 'changes' });
-              toast.info(`Sent back. This is ${joseph.name}’s phone now.`);
-            }}
-          >
-            Send back to {joseph.name}
-          </Button>
-        </ProtoLink>
-        <ProtoLink link='finish.on'>
-          <Button variant='outline'>Send to Community Review</Button>
-        </ProtoLink>
-        <Button variant='ghost' onClick={back}>
-          Keep reviewing
-        </Button>
-      </div>
-    </div>
+    <>
+      <ProtoLink link='finish.on'>
+        <DialogAction
+          onClick={() => toast.info(`Sent. ${chapter.name} is in ${stageLabels.community} now.`)}
+        >
+          Send
+        </DialogAction>
+      </ProtoLink>
+      <DialogAction quiet onClick={back}>
+        Keep reviewing
+      </DialogAction>
+    </>
   );
 }

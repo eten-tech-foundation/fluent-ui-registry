@@ -21,5 +21,7 @@ export function useOverlayHeading(heading: OverlayHeading) {
   const { title, description } = heading;
   React.useLayoutEffect(() => {
     set?.({ title, description });
+    // One overlay can replace another in the same sheet; the next one starts from the flow's title.
+    return () => set?.({});
   }, [set, title, description]);
 }

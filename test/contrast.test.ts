@@ -92,12 +92,69 @@ describe('contrast', () => {
       expect(ratio(mode, '--tone-ink', surface)).toBeGreaterThanOrEqual(AA_LARGE);
     });
 
-    it.each(['draft', 'review', 'check', 'complete'])(
-      'the %s progress ring meets 3:1 on the page',
-      phase => {
-        expect(ratio(mode, `--sys-progress-${phase}`, '--sys-bg-default')).toBeGreaterThanOrEqual(
-          AA_LARGE
-        );
+    // Text on a phase or stage wash is fg-primary; fg-secondary falls under AA on the stronger washes. Washes appear in hardware and on canvas, never
+    // inside an accent screen, so accent is not held to this.
+    it.skipIf(mode === 'accent').each([
+      ['phase', 'not-started'],
+      ['phase', 'draft'],
+      ['phase', 'review'],
+      ['phase', 'check'],
+      ['phase', 'complete'],
+      ['stage', 'drafting'],
+      ['stage', 'peer'],
+      ['stage', 'community'],
+      ['stage', 'linguist'],
+      ['stage', 'theological'],
+      ['stage', 'consultant'],
+      ['stage', 'complete'],
+    ])('%s %s: fg-primary meets AA on its wash', (kind, name) => {
+      const vars =
+        kind === 'phase'
+          ? modeVars(mode, undefined, name)
+          : modeVars(mode, undefined, undefined, name);
+      const color = (n: string) => resolveColor(vars, n, schemeFor[mode]);
+      for (const text of ['--sys-fg-primary']) {
+        expect(wcagContrast(color(text), color('--phase-tint'))).toBeGreaterThanOrEqual(AA);
+      }
+    });
+
+    it.each([
+      ['phase', 'not-started'],
+      ['phase', 'draft'],
+      ['phase', 'review'],
+      ['phase', 'check'],
+      ['phase', 'complete'],
+      ['stage', 'not-started'],
+      ['stage', 'drafting'],
+      ['stage', 'peer'],
+      ['stage', 'community'],
+      ['stage', 'linguist'],
+      ['stage', 'theological'],
+      ['stage', 'consultant'],
+      ['stage', 'complete'],
+    ])('%s %s: on-solid text meets AA on the solid', (kind, name) => {
+      const vars =
+        kind === 'phase'
+          ? modeVars(mode, undefined, name)
+          : modeVars(mode, undefined, undefined, name);
+      const color = (n: string) => resolveColor(vars, n, schemeFor[mode]);
+      expect(
+        wcagContrast(color('--phase-on-solid'), color('--phase-solid'))
+      ).toBeGreaterThanOrEqual(AA);
+    });
+
+    it
+      .skipIf(mode === 'accent')
+      .each(['drafting', 'peer', 'community', 'linguist', 'theological', 'consultant', 'complete'])(
+      'the %s vivid color meets 3:1 on its wash and the page',
+      stage => {
+        const vars = modeVars(mode, undefined, undefined, stage);
+        const color = (name: string) => resolveColor(vars, name, schemeFor[mode]);
+        for (const under of ['--phase-tint', '--sys-bg-default']) {
+          expect(wcagContrast(color('--phase-vivid'), color(under))).toBeGreaterThanOrEqual(
+            AA_LARGE
+          );
+        }
       }
     );
 

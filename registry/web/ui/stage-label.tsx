@@ -63,8 +63,9 @@ export const StageLabel = React.forwardRef<HTMLSpanElement, StageLabelProps>(fun
       {...props}
     >
       <StageRing
-        className={phase === 'not-started' ? 'text-phase' : 'text-phase-progress'}
+        className={phase === 'not-started' ? 'text-phase' : 'text-phase-vivid'}
         fills={ringFills({ status })}
+        kind='stage'
         size='xs'
       />
       {children}

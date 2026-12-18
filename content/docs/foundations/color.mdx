@@ -130,10 +130,16 @@ color is too dark to read.
 Workflow stages take their colors from the category hues, one hue per
 [phase](/docs/foundations/workflow#phases): gray for not started, amber for draft, purple for
 review, blue for check, and green for complete. Inside a phase the stages step along the hue:
-drafting is amber and peer check is deep amber, and the three checks lighten from the brand blue
+drafting is amber and peer check is orange, and the three checks lighten from the brand blue
 (blue-700) to blue-500 to blue-300, since darker blues vanish on canvas surfaces. Stage colors
 hold in every mode, like the category hues they come from. Pair them with a
 label: color alone never carries the meaning.
+
+A stage token is the one place a stage's color is written. A `data-stage` scope sets the phase
+solid to its stage token, and the phase recipe gives that stage its own tint, text and ring, so
+changing a stage is one line.
+`--sys-stage-draft-extra` (orange + 16% black) and `--sys-stage-review-extra` (purple + 24% white)
+are the extra stages a custom workflow can add to Draft or Review.
 
 <TokenSwatches
   tokens={[
@@ -145,31 +151,41 @@ label: color alone never carries the meaning.
     { utility: 'bg-stage-theological', cssVar: '--sys-stage-theological', usage: 'Theological check' },
     { utility: 'bg-stage-consultant', cssVar: '--sys-stage-consultant', usage: 'Consultant check' },
     { utility: 'bg-stage-complete', cssVar: '--sys-stage-complete', usage: 'Complete' },
+    { utility: 'bg-stage-draft-extra', cssVar: '--sys-stage-draft-extra', usage: 'A third Draft stage' },
+    { utility: 'bg-stage-review-extra', cssVar: '--sys-stage-review-extra', usage: 'A second Review stage' },
   ]}
 />
 
-## Progress
+## Phase and stage colors
 
-A progress ring takes its phase's color, picked per mode so the arc reads on the page behind it.
-Accent mode draws every phase after Draft in the accent, since purple and green vanish on blue.
-Not started reads `fg-secondary`. Inside a [phase scope](/docs/foundations/workflow#phase-scope),
-`--phase-progress` picks the right one for you.
+Inside a [phase scope](/docs/foundations/workflow#phase-scope) there are five names: two bases, two
+colors that sit on them, and an edge. Text on a wash is not one of them: it stays neutral.
 
-<TokenSwatches
-  tokens={[
-    { utility: 'bg-progress-draft', cssVar: '--sys-progress-draft', usage: 'Draft' },
-    { utility: 'bg-progress-review', cssVar: '--sys-progress-review', usage: 'Review' },
-    { utility: 'bg-progress-check', cssVar: '--sys-progress-check', usage: 'Check' },
-    { utility: 'bg-progress-complete', cssVar: '--sys-progress-complete', usage: 'Complete' },
-  ]}
-/>
+| Token              | Utility               | Use it for                                                          |
+| ------------------ | --------------------- | ------------------------------------------------------------------- |
+| `--phase-solid`    | `bg-phase`            | A filled control in the hue: a stage button, a dot, a segment       |
+| `--phase-tint`     | `bg-phase-tint`       | A wash: a stage band, a banner, a card, a highlighted verse         |
+| `--phase-vivid`    | `text-phase-vivid`    | Graphics and icons on the wash or the page: a ring, a stripe, a bar |
+| `--phase-on-solid` | `text-phase-on-solid` | Text and icons on the solid                                         |
+| `--phase-border`   | `border-phase-border` | The wash's edge, and a stage button's empty track                   |
 
-| Phase    | Hardware                                  | Canvas                                 | Accent     |
-| -------- | ----------------------------------------- | -------------------------------------- | ---------- |
-| Draft    | strong amber (amber is 1.7:1 on the page) | amber                                  | amber      |
-| Review   | purple                                    | purple lifted 25% toward white (4.5:1) | the accent |
-| Check    | blue                                      | blue                                   | the accent |
-| Complete | green                                     | green                                  | the accent |
+**Text on a wash is `fg-primary`, all of it.** The wash, the ring and the button already say which
+stage it is, so the words don't need the color. `fg-secondary` falls under 4.5:1 on the stronger
+washes (purple, the Linguist blue, green), so meta text on a wash is `fg-primary` too; set it apart
+with size or the mono face instead.
+
+`--phase-vivid` keeps the hue's full color and moves only its lightness: at most 0.5 on hardware,
+at least 0.6 on canvas, so a ring or icon reads at 3:1 or more on its own wash. Dark hues like
+purple, the Linguist blue and green stay as they are; amber and the palest blue come down to a deep
+gold and a slate blue. It's for graphics, not text.
+
+A ring next to words that already say the progress, like a stage band's "38 of 72 verses", is an
+echo of them, so it can be the bright `--phase-solid` instead. A ring that stands alone, like a
+Stage label's in a list, uses `--phase-vivid`.
+
+A stage button is the solid with `--phase-on-solid`, in every mode. On-solid is bone 950 on the
+light hues (gray, amber, orange and the lighter check blues) and white on the dark ones (purple, the
+Linguist blue, green), so it meets 4.5:1 on each.
 
 ## Status
 
@@ -188,6 +204,50 @@ in canvas, and 48% in accent, which lands on the reds Fluent Mobile uses in each
 The comment amber, `accent-comment`, marks a comment while it is being recorded: the words it is
 about and its stretch of the waveform. It is the amber category hue and holds in every mode, on
 both apps.
+
+## Amber and orange, role by role
+
+Amber does more jobs than any other hue: it's the Draft phase, the warning tone, and the comment
+mark, and Draft's later steps move into orange. Each job takes amber through its own recipe, so the same hue lands on different colors. This
+table paints every amber role live, in each mode, with the value it resolves to.
+
+<HueRoles
+  groups={[
+    {
+      title: 'The hues',
+      roles: [
+        { name: '--sys-cat-amber', usedBy: 'Category chips, the comment mark, the Drafting stage', recipe: 'The amber category color', kind: 'fill', value: 'var(--sys-cat-amber)' },
+        { name: '--sys-stage-peer', usedBy: 'Peer check stage', recipe: 'The orange category color', kind: 'fill', value: 'var(--sys-stage-peer)' },
+        { name: '--sys-stage-draft-extra', usedBy: 'A third Draft stage', recipe: 'Orange 16% toward black', kind: 'fill', value: 'var(--sys-stage-draft-extra)' },
+      ],
+    },
+    {
+      title: 'Draft phase (data-phase="draft")',
+      roles: [
+        { name: '--phase-tint', usedBy: 'Stage band, banners, cards, a highlighted verse', recipe: 'Amber 32% into the page', kind: 'fill', value: 'var(--phase-tint)', scope: { phase: 'draft' } },
+        { name: '--phase-border', usedBy: 'The wash\'s edge', recipe: 'Amber 48% into the page', kind: 'fill', value: 'var(--phase-border)', scope: { phase: 'draft' } },
+        { name: '--phase-vivid', usedBy: 'Rings, stripes, bars and icons on the wash or the page', recipe: 'Amber at full color, lightness at most 0.5 (hardware) or at least 0.6 (canvas, accent)', kind: 'text', value: 'var(--phase-vivid)', scope: { phase: 'draft' } },
+        { name: '--phase-solid', usedBy: 'Send to peers and other stage buttons, with on-solid text', recipe: 'Amber, with bone 950 text', kind: 'pair', value: 'var(--phase-solid)', on: 'var(--phase-on-solid)', scope: { phase: 'draft' } },
+      ],
+    },
+    {
+      title: 'Peer check stage (data-stage="peer")',
+      roles: [
+        { name: '--phase-tint', usedBy: 'A Peer check banner or band', recipe: 'Orange 32% into the page', kind: 'fill', value: 'var(--phase-tint)', scope: { phase: 'draft', stage: 'peer' } },
+        { name: '--phase-vivid', usedBy: 'Peer check ring, stripes and icons', recipe: 'Orange at full color, lightness capped', kind: 'text', value: 'var(--phase-vivid)', scope: { phase: 'draft', stage: 'peer' } },
+        { name: '--phase-solid', usedBy: 'A Peer check button, with on-solid text', recipe: 'Orange, with bone 950 text', kind: 'pair', value: 'var(--phase-solid)', on: 'var(--phase-on-solid)', scope: { phase: 'draft', stage: 'peer' } },
+      ],
+    },
+    {
+      title: 'Warning tone (data-tone="warning")',
+      roles: [
+        { name: '--tone-solid', usedBy: 'Warning badge fill', recipe: 'The amber category color, with bone 950 text', kind: 'pair', value: 'var(--tone-solid)', on: 'var(--tone-fg)', scope: { tone: 'warning' } },
+        { name: '--tone-tint', usedBy: 'Warning notice background', recipe: 'Amber 12% into the surface', kind: 'fill', value: 'var(--tone-tint)', scope: { tone: 'warning' } },
+        { name: '--tone-ink', usedBy: 'Warning text and icons, like the player\'s takes warning', recipe: 'Amber 40% into the ink, in every mode', kind: 'text', value: 'var(--tone-ink)', scope: { tone: 'warning' } },
+      ],
+    },
+  ]}
+/>
 
 ## Category colors
 
@@ -220,9 +280,10 @@ Primitives are the raw ramps. Only the brand and system layers read them. Bone b
 and ink, and blue builds the brand and the accent mode. Every other hue is a single
 category color, and its lighter and darker versions are mixes, not ramp steps. A mix weighs with
 a fixed alpha step (`--alpha-24`), never an ad-hoc percentage. Blue's lighter versions come from
-its ramp, since the blue category color is `blue-700`. Amber is the one exception: deep amber
-(`--cat-amber-deep`) and strong amber (`--cat-amber-strong`) step it toward orange for the Draft
-phase, which no mix reaches. A test holds stage, phase and progress colors to these rules.
+its ramp, since the blue category color is `blue-700`. No hue has extra primitives: when a phase
+needs a step its own hue can't reach, it moves to the next hue. Draft goes from amber to orange,
+then orange 16% toward black. Nothing is hand-tuned. A test holds stage and phase colors to these
+rules.
 
 <RampStrip name='bone' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />
 <RampStrip name='blue' steps={[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]} />

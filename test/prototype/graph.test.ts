@@ -1,5 +1,14 @@
 import { defineFlow } from '@/components/prototype/define';
-import { back, findGaps, follow, goRoot, pathTo } from '@/components/prototype/graph';
+import {
+  back,
+  findGaps,
+  follow,
+  goRoot,
+  noteAuthors,
+  notesByDay,
+  openNotesOn,
+  pathTo,
+} from '@/components/prototype/graph';
 
 const flow = defineFlow({
   id: 'sample',
@@ -23,7 +32,11 @@ const flow = defineFlow({
     { id: 'menu.detail', from: 'menu', to: 'detail', kind: 'conditional', when: 'signed in' },
     { id: 'detail~home', from: 'detail', to: 'home', kind: 'related', label: 'Same data' },
   ],
-  notes: [{ on: 'detail', kind: 'question', text: 'Who sees this?' }],
+  notes: [
+    { on: 'detail', kind: 'question', by: 'Ana R.', date: '2026-12-10', text: 'Who sees this?' },
+    { on: 'list', kind: 'decision', by: 'Luis M.', date: '2026-12-12', text: 'Newest first.' },
+    { on: 'home', kind: 'todo', by: 'Ana R.', date: '2026-12-12', text: 'Empty state.' },
+  ],
 });
 
 describe('prototype graph', () => {
@@ -63,6 +76,26 @@ describe('prototype graph', () => {
     expect(gaps.orphans).toEqual(['lost']);
     expect(gaps.related.map(link => link.id)).toEqual(['detail~home']);
     expect(gaps.conditional.map(link => link.id)).toEqual(['menu.detail']);
-    expect(gaps.notes).toHaveLength(1);
+    expect(gaps.notes).toHaveLength(3);
+  });
+
+  it('finds the open questions and todos that keep a screen from being agreed', () => {
+    expect(openNotesOn(flow, 'detail').map(note => note.text)).toEqual(['Who sees this?']);
+    expect(openNotesOn(flow, 'home').map(note => note.text)).toEqual(['Empty state.']);
+    expect(openNotesOn(flow, 'list')).toEqual([]);
+  });
+
+  it('counts who wrote the notes, most first', () => {
+    expect(noteAuthors(flow.notes)).toEqual([
+      { name: 'Ana R.', count: 2 },
+      { name: 'Luis M.', count: 1 },
+    ]);
+  });
+
+  it('groups notes by day, newest day first, keeping the flow order within a day', () => {
+    expect(notesByDay(flow.notes).map(day => [day.date, day.notes.map(note => note.on)])).toEqual([
+      ['2026-12-12', ['list', 'home']],
+      ['2026-12-10', ['detail']],
+    ]);
   });
 });

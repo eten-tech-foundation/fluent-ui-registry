@@ -32,6 +32,24 @@ blue, and its tile carries a check. Deleting a take leaves it in place for five 
 an Undo that runs down. Mobile deletes by dragging a take to the bin; here a focused take deletes with
 Delete or Backspace.
 
+## Everyone's takes
+
+When several people record on one phone, each on their own account, their takes share the fan after
+yours: one tile per person, the take they selected. Give a take its `owner` and its tile carries that
+person's face. Someone else's take plays like yours, but it never deletes, and
+the official toggle is yours to offer only on your own takes: leave `onMakeOfficial` off the card and
+pass its `owner`, so the face starts the caption. The official take is blue whoever recorded it, and
+the next take always lands with yours.
+
+```tsx
+const takes: FanTake[] = [
+  { id: 'take-1', takeNumber: 1 },
+  { id: 'take-2', takeNumber: 2, official: true },
+  { id: 'next', takeNumber: 3, placeholder: true },
+  { id: 'grace-1', takeNumber: 1, owner: 'Grace' },
+];
+```
+
 ## Installation
 
 <InstallTabs item='take-fan'>
@@ -85,6 +103,7 @@ import { TakeCard, TakeFan } from '@/components/fluent/take-fan';
     { name: 'placeholder', type: 'boolean', description: 'The dashed slot for the next take.' },
     { name: 'deleted', type: 'boolean', description: 'Deleted, with the undo window open.' },
     { name: 'passage', type: 'string', description: 'A passage take over this verse, like "v. 22–25".' },
+    { name: 'owner', type: 'string', description: 'Someone else’s take, by name: their face on the tile, and it never deletes. Leave out for your own.' },
   ]}
 />
 
@@ -104,5 +123,6 @@ import { TakeCard, TakeFan } from '@/components/fluent/take-fan';
     { name: 'blockedReason', type: 'string', description: 'Why recording is off, in place of the label.' },
     { name: 'officialLabel', type: 'string', description: 'Defaults to "Make v. 23 · Take 3 official".' },
     { name: 'undoLabel', type: 'string', description: 'Defaults to "Undo deleting v. 23 · Take 3".' },
+    { name: 'owner', type: 'string', description: 'Someone else’s take, by name: their face starts the caption.' },
   ]}
 />

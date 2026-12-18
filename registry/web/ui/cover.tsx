@@ -158,9 +158,13 @@ function CoverShaderLayers({ shader, live }: { shader: CoverShader; live: boolea
 }
 
 interface FaceProps {
-  /** A small line at the top, like "Mark 14". */
-  eyebrow: React.ReactNode;
-  /** Set large at the bottom, like a verse range or a book's name. */
+  /**
+   * A small line just above the heading that says where the heading sits, like "Mark 14" over a
+   * verse range. Leave it out when the heading names the work by itself, as a book's name or a
+   * chapter's reference does.
+   */
+  eyebrow?: React.ReactNode;
+  /** Set large at the bottom: a book's name, a chapter's reference, or a passage's verse range. */
   heading: string;
   /** A stable id the art is drawn from, so the same work always gets the same cover. */
   seed: string;
@@ -181,9 +185,10 @@ interface FaceProps {
 
 const Face = React.forwardRef<
   HTMLSpanElement,
-  FaceProps & { palette: CoverPalette; className?: string }
+  FaceProps & { palette: CoverPalette; artTitle?: React.ReactNode; className?: string }
 >(function Face(
   {
+    artTitle,
     eyebrow,
     heading,
     seed,
@@ -222,15 +227,15 @@ const Face = React.forwardRef<
     >
       <CoverArt spec={spec} />
       <CoverShaderLayers live={live} shader={shader} />
-      <span className='absolute inset-0 flex flex-col justify-between p-[7.3cqi] [text-shadow:0_0_6cqi_var(--cover-ground)]'>
-        <span
-          className={cn(
-            'truncate text-[8.5cqi] leading-[1.4] font-normal',
-            badge != null && 'pe-[23cqi]'
-          )}
-        >
-          {eyebrow}
-        </span>
+      <span className='absolute inset-0 flex flex-col justify-end p-[7.3cqi] [text-shadow:0_0_6cqi_var(--cover-ground)]'>
+        {eyebrow != null && eyebrow !== '' && (
+          <span
+            className='truncate text-[8.5cqi] leading-[1.4] font-normal'
+            data-slot='cover-eyebrow'
+          >
+            {eyebrow}
+          </span>
+        )}
         <span
           className='truncate leading-[1.25] font-bold tracking-[-0.01em]'
           style={{
@@ -239,6 +244,14 @@ const Face = React.forwardRef<
         >
           <bdi>{heading}</bdi>
         </span>
+        {artTitle != null && (
+          <span
+            className='line-clamp-2 pt-[1.5cqi] text-[6.5cqi] leading-[1.3] font-normal'
+            data-slot='cover-title'
+          >
+            {artTitle}
+          </span>
+        )}
       </span>
       {badge != null && (
         <span
@@ -255,37 +268,68 @@ const Face = React.forwardRef<
 export type CoverFaceProps = FaceProps & {
   /** `night` is the darker ground, for books; `surface` is for passages. */
   palette?: CoverPalette;
+  /**
+   * The passage's name, on the art under the heading, up to two lines. Only on a large cover, like
+   * a hero: on a small tile it's too small to read, so put it under the tile instead.
+   */
+  title?: React.ReactNode;
   className?: string;
 };
 
 /**
- * A square cover: generated art, an eyebrow, a large heading, and a badge. Always canvas, and
- * built from spans, so it can sit inside a link or a button.
+ * A square cover: generated art, a badge in the top end corner, and at the bottom a large heading
+ * with an optional eyebrow just above it. Always canvas, and built from spans, so it can sit inside
+ * a link or a button.
  */
 export const CoverFace = React.forwardRef<HTMLSpanElement, CoverFaceProps>(function CoverFace(
-  { palette = 'surface', ...props },
+  { palette = 'surface', title, ...props },
   ref
 ) {
-  return <Face palette={palette} ref={ref} {...props} />;
+  return <Face artTitle={title} palette={palette} ref={ref} {...props} />;
 });
 
-export type BookCoverProps = FaceProps & { className?: string };
+export type BookCoverProps = FaceProps & {
+  /**
+   * One line under the cover, only when something there needs me, like "3 yours". The ring says
+   * how far the book is and the heading names it, so don't repeat either.
+   */
+  meta?: React.ReactNode;
+  className?: string;
+};
 
-/** A book: a cover on the darker ground, with page edges stacked above it. */
+/**
+ * A book: a cover on the darker ground, with page edges stacked above it. The edges hold their size
+ * from a 160px tile up and shrink with a smaller cover, so a book still reads at row size.
+ */
 export const BookCover = React.forwardRef<HTMLSpanElement, BookCoverProps>(function BookCover(
-  { className, ...props },
+  { className, meta, ...props },
   ref
 ) {
-  return (
+  const book = (
     <span
-      className={cn('flex flex-col', className)}
+      className={cn('@container flex flex-col', meta == null && className)}
       data-mode='canvas'
       data-slot='book-cover'
-      ref={ref}
+      ref={meta == null ? ref : undefined}
     >
-      <span aria-hidden className='mx-4 mb-px h-2 rounded-t-box bg-surface-default opacity-50' />
-      <span aria-hidden className='mx-2 mb-px h-2 rounded-t-box bg-surface-default' />
+      <span
+        aria-hidden
+        className='mx-[min(1rem,10cqi)] mb-px h-[min(0.5rem,5cqi)] rounded-t-box bg-surface-default opacity-50'
+      />
+      <span
+        aria-hidden
+        className='mx-[min(0.5rem,5cqi)] mb-px h-[min(0.5rem,5cqi)] rounded-t-box bg-surface-default'
+      />
       <Face palette='night' {...props} />
+    </span>
+  );
+  if (meta == null) return book;
+  return (
+    <span className={cn('flex flex-col gap-1', className)} ref={ref}>
+      {book}
+      <span className='flex flex-col text-meta text-fg-secondary' data-slot='cover-meta'>
+        {meta}
+      </span>
     </span>
   );
 });
@@ -295,13 +339,18 @@ export interface PassageCoverProps
   /** The passage's name under the cover, up to two lines. The ring on the art says how far it is. */
   title?: React.ReactNode;
   /**
+   * A quieter line under the title, only when something needs me: "2 comments" on a passage, or on
+   * a chapter that isn't mine, whose it is.
+   */
+  meta?: React.ReactNode;
+  /**
    * Render the child element, like a router link or a button, as the tile. A button with
    * `aria-pressed` rings the cover while it's the one selected.
    */
   asChild?: boolean;
 }
 
-/** A chapter or passage: a cover with its name under it. */
+/** A chapter or passage: a cover with its name, and maybe a quieter line, under it. */
 export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>(
   function PassageCover(
     {
@@ -314,6 +363,7 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
       badge,
       live,
       title,
+      meta,
       asChild = false,
       className,
       children,
@@ -351,6 +401,11 @@ export const PassageCover = React.forwardRef<HTMLSpanElement, PassageCoverProps>
           seed={seed}
         />
         {title != null && <span className='line-clamp-2 text-label text-fg-primary'>{title}</span>}
+        {meta != null && (
+          <span className='truncate text-meta text-fg-secondary' data-slot='cover-meta'>
+            {meta}
+          </span>
+        )}
       </Comp>
     );
   }

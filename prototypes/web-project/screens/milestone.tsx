@@ -3,11 +3,12 @@
 import { UserPlusIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { ProtoFlag } from '@/components/prototype/flag';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { cn } from '@/registry/web/lib/cn';
 import { Button } from '@/registry/web/ui/button';
 
-import { chapterList, milestoneOf, peerCheckerLocked } from '../data';
+import { chapterList, isAssigned, milestoneOf, peerCheckerLocked } from '../data';
 import {
   BookPicker,
   type BookView,
@@ -64,6 +65,18 @@ export function MilestoneScreen() {
   const scrolled = useScrolledPast(summaryRef);
 
   const setRail = (next: string) => setState({ rail: next });
+  // A manager shift-clicks covers to pick chapters for Assign, like ticking rows in List.
+  const coverTicks = manager
+    ? {
+        ticked,
+        onShiftPick: (id: string) => {
+          const next = new Set(ticked);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          setTicked(next);
+        },
+      }
+    : {};
   const assign = (ids: string[]) => setState({ assigning: ids.join(',') });
 
   // Opening a chapter from the columns brings its section into view.
@@ -119,7 +132,7 @@ export function MilestoneScreen() {
                 >
                   <Button size='sm'>
                     <UserPlusIcon />
-                    Assign
+                    {assignable.every(isAssigned) ? 'Change people' : 'Assign'}
                   </Button>
                 </ProtoLink>
               ) : (
@@ -183,9 +196,14 @@ export function MilestoneScreen() {
               onTick={setTicked}
             />
           ) : display === 'standard' ? (
-            <ChapterCovers chapters={chapters} rail={rail} onRail={setRail} />
+            <ChapterCovers chapters={chapters} rail={rail} onRail={setRail} {...coverTicks} />
           ) : (
-            <ChapterSections chapters={chapters} rail={rail} onRail={setRail} />
+            <ProtoFlag
+              kind='backlog'
+              label='Breaking each chapter down by passage is a future feature.'
+            >
+              <ChapterSections chapters={chapters} rail={rail} onRail={setRail} {...coverTicks} />
+            </ProtoFlag>
           )}
         </div>
         {railChapter && railPassage ? (

@@ -5,7 +5,7 @@ import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
 import { fillsTotal, type Stage, stageOf } from '@/registry/web/lib/workflow';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import { Avatar } from '@/registry/web/ui/avatar';
 import { Checkbox } from '@/registry/web/ui/checkbox';
 import { CoverFace, PassageCover } from '@/registry/web/ui/cover';
 import { CountBar, SegmentedBarLegend } from '@/registry/web/ui/segmented-bar';
@@ -204,7 +204,7 @@ function Cover({
   chapter: Chapter;
   passage: Passage;
   selected: boolean;
-  onPick: () => void;
+  onPick: (event: React.MouseEvent) => void;
 }) {
   return (
     <PassageCover
@@ -229,16 +229,30 @@ function coverGrid(railOpen: boolean) {
   );
 }
 
+/** Shift-click ticks a cover's chapter for Assign; a plain click opens the rail. */
+export interface CoverTicks {
+  ticked?: ReadonlySet<string>;
+  onShiftPick?: (chapterId: string) => void;
+}
+
+function pick(event: React.MouseEvent, chapterId: string, open: () => void, ticks: CoverTicks) {
+  if (event.shiftKey && ticks.onShiftPick) {
+    event.preventDefault();
+    ticks.onShiftPick(chapterId);
+  } else open();
+}
+
 /** Pericope: a section per chapter, its passages as covers. */
 export function ChapterSections({
   chapters,
   rail,
   onRail,
+  ...ticks
 }: {
   chapters: Chapter[];
   rail: string;
   onRail: (rail: string) => void;
-}) {
+} & CoverTicks) {
   const open = parseRail(rail);
   return (
     <div className='flex flex-col gap-4'>
@@ -277,8 +291,12 @@ export function ChapterSections({
                   key={passage.start}
                   chapter={chapter}
                   passage={passage}
-                  selected={rail === passageKey(chapter, passage)}
-                  onPick={() => onRail(passageKey(chapter, passage))}
+                  selected={
+                    rail === passageKey(chapter, passage) || Boolean(ticks.ticked?.has(chapter.id))
+                  }
+                  onPick={event =>
+                    pick(event, chapter.id, () => onRail(passageKey(chapter, passage)), ticks)
+                  }
                 />
               ))}
             </div>
@@ -294,11 +312,12 @@ export function ChapterCovers({
   chapters,
   rail,
   onRail,
+  ...ticks
 }: {
   chapters: Chapter[];
   rail: string;
   onRail: (rail: string) => void;
-}) {
+} & CoverTicks) {
   return (
     <div className={cn(coverGrid(rail !== ''), 'p-4')}>
       {chapters.map(chapter => (
@@ -307,7 +326,6 @@ export function ChapterCovers({
           asChild
           badge={<StageRing {...chapterRing(chapter)} />}
           data-chapter={chapter.id}
-          eyebrow={chapter.book}
           groupSeed={chapter.book}
           heading={String(chapter.number)}
           progress={fillsTotal(fillsOf(chapter))}
@@ -316,9 +334,9 @@ export function ChapterCovers({
         >
           <button
             aria-label={`${chapterName(chapter)}, ${progressLine(chapter)}`}
-            aria-pressed={rail === chapter.id}
+            aria-pressed={rail === chapter.id || Boolean(ticks.ticked?.has(chapter.id))}
             type='button'
-            onClick={() => onRail(chapter.id)}
+            onClick={event => pick(event, chapter.id, () => onRail(chapter.id), ticks)}
           />
         </PassageCover>
       ))}
@@ -345,9 +363,7 @@ function Person({ initials }: { initials: string | undefined }) {
   if (!initials) return <span className='text-fg-secondary'>—</span>;
   return (
     <span className='flex items-center gap-2 whitespace-nowrap'>
-      <Avatar name={memberName(initials)} size='sm'>
-        <AvatarFallback>{initials}</AvatarFallback>
-      </Avatar>
+      <Avatar name={memberName(initials)} seed={initials} size='sm' />
       {memberName(initials)}
     </span>
   );

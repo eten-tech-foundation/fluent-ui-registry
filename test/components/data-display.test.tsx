@@ -161,7 +161,7 @@ describe('StageLabel', () => {
     expect(label).not.toHaveAttribute('data-status');
     const ring = label.querySelector('[data-slot=stage-ring]');
     expect(ring).toHaveAttribute('aria-hidden', 'true');
-    expect(ring).toHaveClass('text-phase-progress', 'size-4');
+    expect(ring).toHaveClass('text-phase-vivid', 'size-4');
     // Peer check: drafting is done.
     expect(
       [...ring!.querySelectorAll('[data-fill]')].map(el => el.getAttribute('data-fill'))

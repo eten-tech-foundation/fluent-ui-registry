@@ -24,7 +24,7 @@ export function AccountsScreen() {
           }
           aria-pressed={account === active}
           key={account.email}
-          leading={<Avatar initials={account.initials} />}
+          leading={<Avatar name={account.name} />}
           subtitle={account.email}
           title={account.name}
           trailing={account === active ? <RowCheck /> : null}

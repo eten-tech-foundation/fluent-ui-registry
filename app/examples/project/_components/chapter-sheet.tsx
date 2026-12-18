@@ -126,6 +126,7 @@ export function ChapterSheet({
                   <StageRing
                     className='text-tone-ink'
                     fills={fillsOf(chapter)}
+                    kind='stage'
                     label={progressLine(chapter)}
                     size='md'
                   />

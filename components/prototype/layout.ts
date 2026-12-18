@@ -1,4 +1,4 @@
-import type { Direction, Flow, FlowState } from './define';
+import type { Direction, Flow, FlowState, NoteDef } from './define';
 import { notesOn } from './graph';
 
 export interface FrameBox {
@@ -38,8 +38,10 @@ export interface Layout {
   order: string[];
   rows: RowBox[];
   bounds: { x: number; y: number; width: number; height: number };
-  /** Room under each frame for one sticky note. */
+  /** The sticky notes' scale: their type is a tenth of it, and they're up to 2.6 of it wide. */
   noteSlot: number;
+  /** About how far each frame's stickies reach below it, by frame id. Frames without notes are 0. */
+  noteStacks: Record<string, number>;
   /** Height kept above the frames for their labels and for the row's title, in canvas units. */
   labels: { frame: number; row: number };
   /** Rows run right to left when `rtl`. */
@@ -54,6 +56,36 @@ export interface LayoutOptions {
 }
 
 export const unsortedRow = 'unsorted';
+
+/** Canvas units from a frame to its first sticky, and between stickies. */
+export const noteSpacing = { top: 32, gap: 24 };
+
+/** A sticky's width: the frame's, up to 2.6 slots. */
+export function noteWidth(slot: number, frameWidth: number) {
+  return Math.min(frameWidth, slot * 2.6);
+}
+
+/**
+ * About how far a frame's stickies reach below it, from the length of their text, so the next row
+ * starts clear of them. The ems match a sticky in `canvas/notes.tsx`: 0.9em padding, a 1.5em
+ * byline, a 0.4em gap, and lines 1.35em tall. Letters are taken as 0.55em wide, which errs tall.
+ */
+function noteStack(notes: readonly NoteDef[], slot: number, frameWidth: number) {
+  if (!notes.length) return 0;
+  const size = slot / 10;
+  const perLine = Math.max(
+    1,
+    Math.floor((noteWidth(slot, frameWidth) - size * 1.8) / (size * 0.55))
+  );
+  const heights = notes.map(
+    note => size * (1.8 + 1.5 + 0.4 + Math.ceil(note.text.length / perLine) * 1.35)
+  );
+  return (
+    noteSpacing.top +
+    heights.reduce((sum, height) => sum + height, 0) +
+    noteSpacing.gap * (notes.length - 1)
+  );
+}
 
 /**
  * Places every screen once. Each flow is a row, left to right in step order. A screen shared by
@@ -97,6 +129,7 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
   if (unsorted.length) sequences.push({ id: unsortedRow, title: 'Unsorted', screens: unsorted });
 
   const frames: Record<string, FrameBox> = {};
+  const noteStacks: Record<string, number> = {};
   const variants: VariantBox[] = [];
   const rows: RowBox[] = [];
   const order: string[] = [];
@@ -116,8 +149,10 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
       order.push(id);
     });
     rows.push({ id: sequence.id, title: sequence.title, x: 0, y: top - labels.frame });
-    const mostNotes = Math.max(0, ...sequence.screens.map(id => notesOn(flow, id).length));
-    y = top + height + mostNotes * noteSlot + rowGap;
+    for (const id of sequence.screens) {
+      noteStacks[id] = noteStack(notesOn(flow, id), noteSlot, width);
+    }
+    y = top + height + Math.max(0, ...sequence.screens.map(id => noteStacks[id] ?? 0)) + rowGap;
 
     for (const id of sequence.screens) {
       const screen = flow.screens[id];
@@ -167,7 +202,10 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
   const minX = Math.min(0, ...boxes.map(frame => frame.x));
   const minY = Math.min(0, ...boxes.map(frame => frame.y));
   const maxX = Math.max(0, ...boxes.map(frame => frame.x + frame.width));
-  const maxY = Math.max(0, ...boxes.map(frame => frame.y + frame.height));
+  const maxY = Math.max(
+    0,
+    ...boxes.map(frame => frame.y + frame.height + (noteStacks[frame.id] ?? 0))
+  );
   return {
     frames,
     variants,
@@ -175,7 +213,27 @@ export function layoutFlow(flow: Flow, { width, height, dir = 'ltr' }: LayoutOpt
     rows,
     bounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
     noteSlot,
+    noteStacks,
     labels,
     dir,
   };
+}
+
+/** The frame or variant drawn for a canvas id, like `chapter` or `chapter~peer`. */
+export function boxOf(layout: Layout, id: string): FrameBox | VariantBox | undefined {
+  return layout.frames[id] ?? layout.variants.find(variant => variant.id === id);
+}
+
+/**
+ * Splits a canvas id into its screen and, for a variant, the state it pins. Returns null when the
+ * id names no screen, or a value the screen's variants don't list.
+ */
+export function readCanvasId(flow: Flow, id: string): { screen: string; pin?: FlowState } | null {
+  const [screenId, value] = id.split('~');
+  const screen = flow.screens[screenId];
+  if (!screen) return null;
+  if (value === undefined) return { screen: screenId };
+  const option = screen.variants?.values.find(option => String(option.value) === value);
+  if (!screen.variants || !option) return null;
+  return { screen: screenId, pin: { [screen.variants.key]: option.value } };
 }

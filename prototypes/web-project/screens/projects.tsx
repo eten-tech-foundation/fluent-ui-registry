@@ -4,7 +4,7 @@ import { FlagIcon, PlusIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
-import { Avatar, AvatarFallback, AvatarStack } from '@/registry/web/ui/avatar';
+import { Avatar, AvatarStack } from '@/registry/web/ui/avatar';
 import { Button } from '@/registry/web/ui/button';
 import { type Segment, SegmentedBar } from '@/registry/web/ui/segmented-bar';
 import {
@@ -19,6 +19,7 @@ import { toast } from '@/registry/web/ui/toaster';
 
 import {
   chaptersIn,
+  activityLabel,
   completeCount,
   memberName,
   members,
@@ -48,7 +49,7 @@ function MilestoneCell({ line, activity }: { line: string; activity: string }) {
         <FlagIcon aria-hidden className='size-4 text-fg-secondary' />
         {line}
       </span>
-      <span className='text-meta text-fg-secondary'>Last activity {activity}</span>
+      <span className='text-meta text-fg-secondary'>Last activity {activityLabel(activity)}</span>
     </span>
   );
 }
@@ -66,9 +67,7 @@ function Team({ initials }: { initials: string[] }) {
   return (
     <AvatarStack max={4} overflowLabel={count => `${count} more`} size='sm'>
       {initials.map(person => (
-        <Avatar key={person} label={memberName(person)} name={memberName(person)}>
-          <AvatarFallback>{person}</AvatarFallback>
-        </Avatar>
+        <Avatar key={person} label={memberName(person)} name={memberName(person)} seed={person} />
       ))}
     </AvatarStack>
   );

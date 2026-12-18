@@ -22,6 +22,15 @@ uses the same curve, `cubic-bezier(0.2, 0, 0, 1)`, shared with mobile.
 | `animate-pop-in`, `animate-pop-out`     | Menus, popovers, dialogs |
 | `animate-sheet-in`, `animate-sheet-out` | Side sheets              |
 
+## Loops
+
+| Animation                                                                                      | Used by                                            |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `animate-shimmer`                                                                              | Skeleton, Progress                                 |
+| `animate-loader-write`, `animate-loader-stream`, `animate-loader-pulse`, `animate-loader-lift` | [Loader](/docs/components/feedback/loader)         |
+| `animate-loader-fill`                                                                          | [Spinner](/docs/components/feedback/spinner)       |
+| `animate-sync-lift`, `animate-sync-check`                                                      | [Sync cloud](/docs/components/feedback/sync-cloud) |
+
 ## Motion in JavaScript
 
 Components that animate values CSS can't, like the [stage ring](/docs/components/data-display/stage-ring)
@@ -33,3 +42,6 @@ in `@fluent/motion`, so they match the tokens. Motion's durations are in seconds
 When someone asks for reduced motion, every animation and transition inside a Fluent scope drops to
 1ms. State still changes; it just doesn't travel. For motion driven from JavaScript, check
 `prefersReducedMotion()` from `@fluent/motion`.
+
+Loaders and spinners are the exception, because a loop cut to 1ms strobes. Their parts hold still
+and the whole loader fades slowly (`animate-loader-calm`), so it still says the app is working.

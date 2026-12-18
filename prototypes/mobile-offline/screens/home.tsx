@@ -19,7 +19,7 @@ export function HomeScreen() {
   const header = (
     <NextHeader>
       <ProtoLink link='home.accounts'>
-        <AvatarButton initials={me.initials} label={`${me.name}. Accounts`} />
+        <AvatarButton name={me.name} label={`${me.name}. Accounts`} />
       </ProtoLink>
       <SyncCloud />
     </NextHeader>
@@ -41,7 +41,6 @@ export function HomeScreen() {
               <>
                 <BookCover
                   badge={<CoverRing value={book.recorded} />}
-                  eyebrow='Book'
                   groupSeed={book.groupSeed}
                   heading={book.name}
                   progress={book.recorded}

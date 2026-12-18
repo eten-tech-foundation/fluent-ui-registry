@@ -35,6 +35,8 @@ const config = {
               'passage/comment-pill': 'passage/note-card',
               // Round button became Icon button's Xl size, in tactile and flat.
               'actions/round-button': 'actions/icon-button',
+              // Pass button went with Range Review's turns; Write a comment is an Icon button.
+              'actions/pass-button': 'actions/icon-button',
             }).flatMap(([from, to]) =>
               [from, `mobile/${from.split('/')[1]}`].map(old => ({
                 source: `/docs/components/${old}`,

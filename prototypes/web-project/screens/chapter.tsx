@@ -13,13 +13,21 @@ import {
   LockSimpleIcon,
   SpeakerHighIcon,
   WarningIcon,
+  ChatsCircleIcon,
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { ProtoFlag, useFlagsShown } from '@/components/prototype/flag';
 import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
-import { phaseOf, type Status } from '@/registry/web/lib/workflow';
-import { Avatar, AvatarFallback } from '@/registry/web/ui/avatar';
+import {
+  phaseOf,
+  type RingFills,
+  ringFills,
+  stageOfAny,
+  type Status,
+} from '@/registry/web/lib/workflow';
+import { Avatar, AvatarStack } from '@/registry/web/ui/avatar';
 import { Button } from '@/registry/web/ui/button';
 import { buttonVariants } from '@/registry/web/ui/button-variants';
 import {
@@ -76,9 +84,12 @@ import {
   changes,
   exportFormats,
   findings,
+  liveFindings,
   notes,
   notesIn,
+  noteStages,
   pageForStatus,
+  pageOrder,
   passage,
   personName,
   type RailTab,
@@ -89,10 +100,17 @@ import {
   stagePageOf,
   stagePages,
   type TextView,
+  type Wording,
   wordings,
 } from '../parts/stage-data';
 import { StagePlayer } from '../parts/stage-player';
-import { type CheckState, openFindings, StageRail, toastIgnored } from '../parts/stage-rail';
+import {
+  type CheckState,
+  type NoteStage,
+  openFindings,
+  StageRail,
+  toastIgnored,
+} from '../parts/stage-rail';
 
 /** Verses drafted in Mark 14 outside the passage on screen. */
 const DRAFTED_ELSEWHERE = 35;
@@ -106,7 +124,22 @@ export function ChapterScreen() {
   return <StagePageView key={page} page={page} />;
 }
 
-/** A button that fills as the work gets done, and only works once it's full. */
+/** A secondary button in a stage's wash, with neutral text. */
+const draftWash = {
+  '--tone-tint': 'var(--phase-tint)',
+  '--tone-ink': 'var(--sys-fg-primary)',
+} as React.CSSProperties;
+
+/** The stage's own button colors: the solid hue with the text that reads on it. */
+const stageSolid = {
+  '--tone-tint': 'var(--phase-solid)',
+  '--tone-ink': 'var(--phase-on-solid)',
+} as React.CSSProperties;
+
+/**
+ * A button that fills as the work gets done, and only works once it's full. It's in the stage's
+ * colors: a track in the wash's edge color with the stage text, filling with the solid hue.
+ */
 function FillButton({
   done,
   label,
@@ -124,7 +157,7 @@ function FillButton({
   const pct = Math.round(Math.min(1, Math.max(0, done)) * 100);
   if (!blocked) {
     return (
-      <Button onClick={onClick}>
+      <Button style={stageSolid} variant='soft' onClick={onClick}>
         {icon}
         {label}
       </Button>
@@ -134,14 +167,27 @@ function FillButton({
     <Tooltip>
       <TooltipTrigger asChild>
         <span className='relative inline-flex'>
-          <Button aria-disabled className='cursor-not-allowed' variant='soft'>
+          <Button
+            aria-disabled
+            className='cursor-not-allowed'
+            style={
+              {
+                '--tone-tint': 'var(--phase-border)',
+                '--tone-ink': 'var(--sys-fg-primary)',
+              } as React.CSSProperties
+            }
+            variant='soft'
+          >
             {icon}
             {label}
           </Button>
           <span
             aria-hidden
-            className={cn(buttonVariants(), 'pointer-events-none absolute inset-0')}
-            style={{ clipPath: `inset(0 ${100 - pct}% 0 0 round 9999px)` }}
+            className={cn(
+              buttonVariants({ variant: 'soft' }),
+              'pointer-events-none absolute inset-0'
+            )}
+            style={{ ...stageSolid, clipPath: `inset(0 ${100 - pct}% 0 0 round 9999px)` }}
           >
             {icon}
             {label}
@@ -149,18 +195,6 @@ function FillButton({
         </span>
       </TooltipTrigger>
       <TooltipContent>{blocked}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-function Gate({ reason, children }: { reason?: string; children: React.ReactElement }) {
-  if (!reason) return children;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className='inline-flex'>{children}</span>
-      </TooltipTrigger>
-      <TooltipContent>{reason}</TooltipContent>
     </Tooltip>
   );
 }
@@ -180,6 +214,9 @@ function StagePageView({ page }: { page: StagePageId }) {
   const saveTimer = React.useRef<number | undefined>(undefined);
   React.useEffect(() => () => window.clearTimeout(saveTimer.current), []);
 
+  /* Drafting pages: the editor's checks run live, and Chapter view keeps the source beside it. */
+  const drafting = page.startsWith('draft') || page === 'conflict';
+
   /* Rail. */
   const [rail, setRail] = React.useState<RailTab | null>(config.rail ?? null);
   const [checks, setChecks] = React.useState<CheckState>(() => ({
@@ -195,6 +232,18 @@ function StagePageView({ page }: { page: StagePageId }) {
   /* Notes. */
   const inText = notesIn(config.wording);
   const [noteOpen, setNoteOpen] = React.useState<string | undefined>(config.note);
+  // A note opened from an earlier stage, through the Notes tab: it reads only.
+  const [pastStage, setPastStage] = React.useState<Wording | null>(null);
+  const order = pageOrder[page] ?? 0;
+  const stagesWithNotes: NoteStage[] = noteStages
+    .filter(stage => stage.order <= order)
+    .map(stage => ({
+      wording: stage.wording,
+      label: stage.label,
+      status: stage.status,
+      current: stage.order === order,
+      notes: notesIn(stage.wording),
+    }));
   const [resolved, setResolved] = React.useState<ReadonlySet<string>>(
     () => new Set(['ana-tomen', 'luis-gracias'])
   );
@@ -203,6 +252,7 @@ function StagePageView({ page }: { page: StagePageId }) {
   );
   const [sent, setSent] = React.useState(false);
   const [checked, setChecked] = React.useState(true);
+  const flagsShown = useFlagsShown();
   const [showChanges, setShowChanges] = React.useState(false);
   const [player, setPlayer] = React.useState(page === 'community' || page === 'conflict');
   const [playing, setPlaying] = React.useState<number | undefined>(
@@ -228,6 +278,7 @@ function StagePageView({ page }: { page: StagePageId }) {
       setRail('checks');
       return;
     }
+    setPastStage(null);
     setNoteOpen(id);
     setRail(null);
   };
@@ -244,23 +295,42 @@ function StagePageView({ page }: { page: StagePageId }) {
   if (!findingsHere) marks.selected = noteOpen;
 
   /* The header. */
-  const forAnaCount = forAna.size + (findingsHere ? checks.noted.size + 1 : 0);
-  const sendBack =
+  // Only peer check sends a chapter back to Ana's draft (mobile's Changes requested). Later
+  // stages keep their notes with the stage and only move forward, as the app does.
+  const sendsBack = page === 'peer' && flagsShown;
+  const forAnaCount = sendsBack ? forAna.size : 0;
+  const sendBackButton =
     forAnaCount > 0 && !sent ? (
+      // The band's secondary action, in Drafting's wash with neutral text, and the chat icon in
+      // Drafting's vivid color.
       <Button
+        data-phase='draft'
+        data-stage='drafting'
+        style={draftWash}
+        variant='soft'
         onClick={() => {
           setSent(true);
           toast(`Sent ${forAnaCount} ${forAnaCount === 1 ? 'note' : 'notes'} to Ana`);
         }}
       >
+        <ChatsCircleIcon className='text-phase-vivid' weight='fill' />
         Send {forAnaCount} {forAnaCount === 1 ? 'note' : 'notes'} to Ana
       </Button>
     ) : sent ? (
-      <Button disabled variant='soft'>
+      <Button disabled variant='outline'>
         <CheckIcon />
         Sent to Ana
       </Button>
     ) : null;
+  // Mobile's Changes requested is a dev preview and the web app has no send-back, so it's New.
+  const sendBack = sendBackButton ? (
+    <ProtoFlag
+      kind='new'
+      label='Sending notes back to the drafter is new: the apps only move a chapter forward today.'
+    >
+      {sendBackButton}
+    </ProtoFlag>
+  ) : null;
 
   const nextLabel = config.next ? statusLabels[stagePages[config.next].status] : '';
   let meta: string[] = [];
@@ -306,17 +376,21 @@ function StagePageView({ page }: { page: StagePageId }) {
       break;
     }
     case 'peer': {
-      const done = checked ? 6 : 5;
-      meta = [`${done} of ${PASSAGES} passages checked`];
+      // The per-passage tick is new. With flags off, peer check is one status for the chapter,
+      // as in the app, so Advance is always ready.
+      const done = !flagsShown ? PASSAGES : checked ? 6 : 5;
+      meta = flagsShown ? [`${done} of ${PASSAGES} passages checked`] : [];
       progress = done / PASSAGES;
       actions = (
         <>
-          <Gate reason={`${PASSAGES - done} passages left to check`}>
-            <Button disabled variant='ghost'>
-              Advance to {nextLabel}
-            </Button>
-          </Gate>
           {sendBack}
+          <FillButton
+            blocked={done < PASSAGES ? `${PASSAGES - done} passages left to check` : undefined}
+            done={progress}
+            icon={<ArrowRightIcon />}
+            label={`Advance to ${nextLabel}`}
+            onClick={() => advance(`Mark 14 moved to ${nextLabel}`)}
+          />
         </>
       );
       break;
@@ -327,12 +401,12 @@ function StagePageView({ page }: { page: StagePageId }) {
       meta = [`${openNotes} open`, `${inText.length} ${inText.length === 1 ? 'note' : 'notes'}`];
       progress = 1 - openNotes / Math.max(1, inText.length);
       actions = (
-        <>
-          <Button variant='ghost' onClick={() => advance(`Mark 14 moved to ${nextLabel}`)}>
-            Advance to {nextLabel}
-          </Button>
-          {sendBack}
-        </>
+        <FillButton
+          done={1}
+          icon={<ArrowRightIcon />}
+          label={`Advance to ${nextLabel}`}
+          onClick={() => advance(`Mark 14 moved to ${nextLabel}`)}
+        />
       );
       break;
     }
@@ -340,12 +414,12 @@ function StagePageView({ page }: { page: StagePageId }) {
       meta = [`${open.length} open ${open.length === 1 ? 'finding' : 'findings'}`];
       progress = 1 - open.length / findings.length;
       actions = (
-        <>
-          <Button variant='ghost' onClick={() => advance(`Mark 14 moved to ${nextLabel}`)}>
-            Advance to {nextLabel}
-          </Button>
-          {sendBack}
-        </>
+        <FillButton
+          done={1}
+          icon={<ArrowRightIcon />}
+          label={`Advance to ${nextLabel}`}
+          onClick={() => advance(`Mark 14 moved to ${nextLabel}`)}
+        />
       );
       break;
     }
@@ -382,12 +456,25 @@ function StagePageView({ page }: { page: StagePageId }) {
     <StageRail
       checks={checks}
       hasFindings={findingsHere}
+      live={drafting ? liveFindings(drafts) : undefined}
+      noteStages={stagesWithNotes}
+      onOpenNote={(id, wording) => {
+        const current = stagesWithNotes.find(stage => stage.wording === wording)?.current;
+        setPastStage(current ? null : wording);
+        setNoteOpen(id);
+        setRail(null);
+        if (view === 'verse') setView(config.view === 'verse' ? 'pericope' : config.view);
+      }}
+      onGoToVerse={verse => {
+        setView('verse');
+        if (passage.verses.includes(verse)) setActive(verse);
+      }}
       signOffTicks={page === 'consultant' ? ticks : undefined}
       tab={rail}
       onClose={() => setRail(null)}
       onComment={id => {
         setChecks(current => ({ ...current, noted: new Set([...current.noted, id]) }));
-        toast('Noted for Ana');
+        toast(sendsBack ? 'Noted for Ana' : 'Comment added');
       }}
       onIgnore={id => {
         setChecks(current => ({ ...current, ignored: new Set([...current.ignored, id]) }));
@@ -420,17 +507,24 @@ function StagePageView({ page }: { page: StagePageId }) {
   ) : note && view !== 'verse' ? (
     <NotePanel
       forAna={forAna.has(note.id)}
-      list={inText}
+      list={pastStage ? notesIn(pastStage) : inText}
       note={note}
+      past={pastStage ? noteStages.find(stage => stage.wording === pastStage)?.label : undefined}
       resolved={resolved.has(note.id)}
-      onClose={() => setNoteOpen(undefined)}
-      onForAna={() =>
-        setForAna(current => {
-          const next = new Set(current);
-          if (next.has(note.id)) next.delete(note.id);
-          else next.add(note.id);
-          return next;
-        })
+      onClose={() => {
+        setNoteOpen(undefined);
+        setPastStage(null);
+      }}
+      onForAna={
+        sendsBack
+          ? () =>
+              setForAna(current => {
+                const next = new Set(current);
+                if (next.has(note.id)) next.delete(note.id);
+                else next.add(note.id);
+                return next;
+              })
+          : undefined
       }
       onOpen={setNoteOpen}
       onResolve={() =>
@@ -453,28 +547,31 @@ function StagePageView({ page }: { page: StagePageId }) {
       <header
         className='flex flex-wrap items-center gap-x-6 gap-y-3 bg-phase-tint px-8 py-6'
         data-phase={phaseOf(config.status)}
+        data-stage={stageOfAny(config.status)}
       >
         <div className='flex min-w-0 flex-col gap-1'>
           <h1 className='text-heading'>Mark 14</h1>
           <p className='flex flex-wrap items-center gap-x-2 text-body-sm'>
-            <span className='text-label text-phase-ink'>{statusLabels[config.status]}</span>
+            <span className='text-label text-fg-primary'>{statusLabels[config.status]}</span>
             {[...meta, 'Spanish'].map(item => (
               <React.Fragment key={item}>
                 <span aria-hidden className='text-fg-secondary'>
                   ·
                 </span>
-                <span className='text-meta text-fg-secondary'>{item}</span>
+                <span className='text-meta text-fg-primary'>{item}</span>
               </React.Fragment>
             ))}
           </p>
         </div>
         <div className='ms-auto flex items-center gap-4'>
+          {/* The band writes the progress out in words, so its ring can be the bright solid hue. */}
           <StageRing
-            className='text-phase-progress'
+            className='text-phase'
             complete={page === 'complete'}
-            label={`${Math.round(progress * 100)}% through ${statusLabels[config.status]}`}
+            fills={bandFills(config.status, progress)}
+            kind='stage'
+            label={`${statusLabels[config.status]}, ${Math.round(progress * 100)}% through`}
             size='md'
-            value={progress}
           />
           {actions}
         </div>
@@ -536,7 +633,14 @@ function StagePageView({ page }: { page: StagePageId }) {
           >
             <BookOpenTextIcon />
           </IconButton>
-          <PageMenu pm={pm} reopenable={page === 'complete'} onReopen={() => setReopen(true)} />
+          {page !== 'complete' || pm ? (
+            <PageMenu
+              exportHere={page !== 'complete'}
+              pm={pm}
+              reopenable={page === 'complete'}
+              onReopen={() => setReopen(true)}
+            />
+          ) : null}
         </div>
 
         {page === 'peer' ? (
@@ -550,9 +654,11 @@ function StagePageView({ page }: { page: StagePageId }) {
 
         {change && view !== 'chapter' ? (
           <div className='flex flex-wrap items-center gap-4 border-b border-border-subtle pb-4'>
-            <Avatar size='md'>
-              <AvatarFallback>{change.who[0]}</AvatarFallback>
-            </Avatar>
+            <AvatarStack size='md'>
+              {change.who.map(person => (
+                <Avatar key={person} name={personName(person)} seed={person} />
+              ))}
+            </AvatarStack>
             <div className='flex flex-col'>
               <span className='text-meta text-fg-secondary'>Since {change.since}</span>
               <span className='text-label'>
@@ -607,7 +713,7 @@ function StagePageView({ page }: { page: StagePageId }) {
                 checked={checked}
                 draftLabel={draftLabel}
                 editable={page === 'peer'}
-                gutter={page === 'community'}
+                gutter={inText.length > 0 && !marks.quiet}
                 leftSide={page === 'consultant' ? 'back' : 'bsb'}
                 marks={marks}
                 playing={playing}
@@ -616,6 +722,7 @@ function StagePageView({ page }: { page: StagePageId }) {
               />
             ) : (
               <ChapterView
+                withSource={drafting}
                 editable={page === 'drafting-done'}
                 marks={marks}
                 wording={page.startsWith('draft') || page === 'conflict' ? 'peer' : config.wording}
@@ -683,13 +790,17 @@ function ViewSwitch({
   );
 }
 
+/** More: export at any stage (Complete also has its own Export button), and Reopen for a manager. */
 function PageMenu({
   pm,
   reopenable,
+  exportHere,
   onReopen,
 }: {
   pm: boolean;
   reopenable: boolean;
+  /** Lists the export formats; off where the band already has Export. */
+  exportHere: boolean;
   onReopen: () => void;
 }) {
   return (
@@ -699,13 +810,32 @@ function PageMenu({
           <DotsThreeIcon />
         </IconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-64'>
-        <DropdownMenuItem onSelect={() => toast('Printing Mark 14 as a PDF')}>
-          Print PDF
-        </DropdownMenuItem>
+      <DropdownMenuContent align='end' className='w-80'>
+        {exportHere ? (
+          <>
+            <DropdownMenuLabel>Export Mark 14 as it stands</DropdownMenuLabel>
+            {exportFormats.map(format => (
+              <DropdownMenuItem
+                description={format.hint}
+                key={format.id}
+                onSelect={() => toast(`Exporting Mark 14 as ${format.label}`)}
+              >
+                {formatIcons[format.id]}
+                {format.label}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuItem
+              description='The latest take for each passage'
+              onSelect={() => toast('Exporting the audio for Mark 14, one file a passage')}
+            >
+              <SpeakerHighIcon />
+              Audio, by passage
+            </DropdownMenuItem>
+          </>
+        ) : null}
         {pm && reopenable ? (
           <>
-            <DropdownMenuSeparator />
+            {exportHere ? <DropdownMenuSeparator /> : null}
             <DropdownMenuItem
               description='Send it back to a stage, with a reason'
               onSelect={onReopen}
@@ -763,9 +893,24 @@ function ExportMenu() {
   );
 }
 
+/**
+ * The band's stage ring: the stages before this one full, and this one as far as its work has come.
+ * The three checks share the last quarter.
+ */
+function bandFills(status: Status, progress: number): RingFills {
+  const fills = [...ringFills({ status })] as [number, number, number, number];
+  const checks: Status[] = ['linguist_check', 'theological_check', 'consultant_check'];
+  if (status === 'draft') fills[0] = progress;
+  else if (status === 'peer_check') fills[1] = progress;
+  else if (status === 'community_review') fills[2] = progress;
+  else if (checks.includes(status)) fills[3] = (checks.indexOf(status) + progress) / 3;
+  return fills;
+}
+
 function NotePanel({
   note,
   list,
+  past,
   resolved,
   forAna,
   onClose,
@@ -775,11 +920,14 @@ function NotePanel({
 }: {
   note: StageNote;
   list: StageNote[];
+  /** The earlier stage it's from: it reads only. */
+  past?: string;
   resolved: boolean;
   forAna: boolean;
   onClose: () => void;
   onResolve: () => void;
-  onForAna: () => void;
+  /** Marks the note to send back to Ana. Only peer check sends back. */
+  onForAna?: () => void;
   onOpen: (id: string) => void;
 }) {
   const index = list.findIndex(item => item.id === note.id);
@@ -787,11 +935,13 @@ function NotePanel({
     const next = list[(index + by + list.length) % list.length];
     if (next) onOpen(next.id);
   };
-  const status = note.isNew
-    ? 'New'
-    : note.forWhom
-      ? `For ${personName(note.forWhom).split(' ')[0]}`
-      : undefined;
+  const status = past
+    ? `From ${past}`
+    : note.isNew
+      ? 'New'
+      : note.forWhom
+        ? `For ${personName(note.forWhom).split(' ')[0]}`
+        : undefined;
   return (
     <NoteCard
       aria-label={`${personName(note.author)}’s note`}
@@ -800,11 +950,7 @@ function NotePanel({
     >
       <NoteCardHeader
         author={personName(note.author)}
-        avatar={
-          <Avatar size='sm'>
-            <AvatarFallback>{note.author}</AvatarFallback>
-          </Avatar>
-        }
+        avatar={<Avatar name={personName(note.author)} seed={note.author} size='sm' />}
         closeLabel='Close note'
         meta={[`v${note.verse}`, note.at ?? note.when].join(' · ')}
         status={status}
@@ -826,33 +972,35 @@ function NotePanel({
         {note.text}
       </NoteCardTranscript>
       {note.translation ? <NoteCardTranslation>{note.translation}</NoteCardTranslation> : null}
-      <NoteCardActions>
-        <Button
-          size='sm'
-          variant='outline'
-          onClick={() => toast('Replies aren’t in this prototype')}
-        >
-          Reply
-        </Button>
-        <Button
-          aria-pressed={resolved}
-          size='sm'
-          variant={resolved ? 'soft' : 'outline'}
-          onClick={onResolve}
-        >
-          {resolved ? 'Resolved' : 'Resolve'}
-        </Button>
-        {note.author !== 'AR' ? (
+      {past ? null : (
+        <NoteCardActions>
           <Button
-            aria-pressed={forAna}
             size='sm'
-            variant={forAna ? 'soft' : 'outline'}
-            onClick={onForAna}
+            variant='outline'
+            onClick={() => toast('Replies aren’t in this prototype')}
           >
-            {forAna ? 'Marked for Ana' : 'For Ana'}
+            Reply
           </Button>
-        ) : null}
-      </NoteCardActions>
+          <Button
+            aria-pressed={resolved}
+            size='sm'
+            variant={resolved ? 'soft' : 'outline'}
+            onClick={onResolve}
+          >
+            {resolved ? 'Resolved' : 'Resolve'}
+          </Button>
+          {onForAna && note.author !== 'AR' ? (
+            <Button
+              aria-pressed={forAna}
+              size='sm'
+              variant={forAna ? 'soft' : 'outline'}
+              onClick={onForAna}
+            >
+              {forAna ? 'Marked for Ana' : 'For Ana'}
+            </Button>
+          ) : null}
+        </NoteCardActions>
+      )}
       {note.history ? (
         <div className='flex flex-col gap-1 border-t border-border-subtle pt-3'>
           <span className='text-overline text-fg-secondary'>Settled in {note.history.stage}</span>

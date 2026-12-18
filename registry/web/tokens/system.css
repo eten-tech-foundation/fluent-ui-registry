@@ -50,19 +50,31 @@
     --sys-accent-comment: var(--sys-cat-amber);
 
     /*
-     * Workflow stages, as category hues. They hold in every mode. Each phase has one hue and its
-     * stages step through it: drafting then peer check in amber, which deepens, and the three
+     * Workflow stages, as category hues. They hold in every mode, and they're the one place a
+     * stage's color is written: phase steps read them. Each phase has one hue
+     * and its stages step through it: drafting in amber, then peer check in orange, and the three
      * checks in blue, which lighten from the brand blue along the ramp. Darker blues vanish on the
-     * canvas surfaces, so the checks step lighter.
+     * canvas surfaces, so the checks step lighter. The extra steps (a third Draft stage, Review's
+     * second) are for custom workflows that add a stage to a phase.
      */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
-    --sys-stage-peer: var(--cat-amber-deep);
+    --sys-stage-peer: var(--sys-cat-orange);
     --sys-stage-community: var(--sys-cat-purple);
     --sys-stage-linguist: var(--sys-cat-blue);
     --sys-stage-theological: var(--blue-500);
     --sys-stage-consultant: var(--blue-300);
     --sys-stage-complete: var(--sys-cat-green);
+    --sys-stage-draft-extra: color-mix(
+      in oklab,
+      var(--sys-cat-orange),
+      var(--black) var(--alpha-16)
+    );
+    --sys-stage-review-extra: color-mix(
+      in oklab,
+      var(--sys-cat-purple),
+      var(--white) var(--alpha-24)
+    );
   }
 
   /* Hardware */
@@ -82,15 +94,13 @@
     --sys-border-highlight: var(--white);
     --sys-border-shadow: var(--bone-400);
     --sys-border-rim: var(--bone-400);
-    --sys-progress-draft: var(--cat-amber-strong);
-    --sys-progress-review: var(--sys-cat-purple);
-    --sys-progress-check: var(--sys-cat-blue);
-    --sys-progress-complete: var(--sys-cat-green);
-    --phase-draft-fg: oklch(0.4482 0.0818 64.01);
-    --phase-draft-ink: oklch(0.4088 0.0683 66.12);
     --tone-tint-base: initial;
     --record-weight: var(--alpha-100);
     --tactile-flat: initial;
+    /* Vivid phase colors keep their hue's full color and set only lightness: at most 0.5 on
+     * paper, so they read on their own wash. */
+    --mode-vivid-floor: 0;
+    --mode-vivid-ceiling: 0.5;
   }
 
   [data-theme],
@@ -116,17 +126,13 @@
     --sys-border-highlight: var(--bone-800);
     --sys-border-shadow: var(--black);
     --sys-border-rim: var(--bone-900);
-    --sys-progress-draft: var(--sys-cat-amber);
-    --sys-progress-review: color-mix(in oklab, var(--sys-cat-purple), var(--white) var(--alpha-24));
-    --sys-progress-check: var(--sys-cat-blue);
-    --sys-progress-complete: var(--sys-cat-green);
-    --phase-draft-fg: initial;
-    --phase-draft-ink: initial;
     --tone-tint-base: initial;
     --sys-accent-primary: var(--brand-primary);
     --sys-fg-on-accent: var(--brand-primary-fg);
     --record-weight: var(--alpha-82);
     --tactile-flat: 0 0 #0000;
+    --mode-vivid-floor: 0.6;
+    --mode-vivid-ceiling: 1;
   }
 
   .dark [data-theme]:not([data-mode]),
@@ -154,16 +160,12 @@
     --sys-border-highlight: var(--blue-500);
     --sys-border-shadow: var(--blue-900);
     --sys-border-rim: var(--blue-400);
-    --sys-progress-draft: var(--sys-cat-amber);
-    --sys-progress-review: var(--sys-accent-primary);
-    --sys-progress-check: var(--sys-accent-primary);
-    --sys-progress-complete: var(--sys-accent-primary);
-    --phase-draft-fg: initial;
-    --phase-draft-ink: initial;
     --sys-accent-primary: var(--bone-100);
     --sys-fg-on-accent: var(--blue-800);
     --record-weight: var(--alpha-48);
     --tactile-flat: 0 0 #0000;
+    --mode-vivid-floor: 0.6;
+    --mode-vivid-ceiling: 1;
   }
 
   /* Derived roles: the clear wash, the subtle line, record, and shadows. */
@@ -280,70 +282,84 @@
 
   /*
    * Phases. A scope with data-phase="not-started | draft | review | check | complete" sets one
-   * workflow phase's colors, so a stage label, a chapter heading or a chart inside it reads one set
-   * of names. The solid is the phase's hue. Its three steps are the stages inside the phase, in
-   * order (a custom workflow may add a third Draft stage). Each step is the hue, a mix of it at a
-   * fixed alpha step, or, for Check, the blue ramp; Draft's deep and strong ambers are the one pair
-   * no mix reaches. Tint, border, fg and ink follow the
-   * category chip recipe. Progress is the phase's color for a progress ring, per mode.
+   * workflow phase's colors as five names. Two bases: the solid (the hue, for filled controls) and
+   * the tint (the wash). On top: vivid, for rings, stripes and icons, the hue at full color with
+   * only its lightness moved so it reads on the wash; and on-solid, for text on the hue. The border
+   * edges the wash. Text on a wash stays neutral (fg-primary, fg-secondary). A data-stage
+   * scope sets the solid to that stage's color, and the same recipe gives the stage its own set.
+   * Each scope sets on-solid with its solid: bone 950 on light hues, white on dark ones.
    */
-  [data-phase] {
+  [data-phase],
+  [data-stage] {
     --phase-paper: oklch(from var(--sys-bg-default) l 0 none);
-    --phase-ink-gray: oklch(from var(--sys-fg-primary) l 0 none);
     --phase-tint: color-mix(in oklch, var(--phase-solid) var(--alpha-32), var(--phase-paper));
     --phase-border: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-paper));
-    --phase-fg: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-ink-gray));
-    --phase-ink: color-mix(in oklch, var(--phase-solid) var(--alpha-40), var(--phase-ink-gray));
+    --phase-vivid: oklch(
+      from var(--phase-solid) clamp(var(--mode-vivid-floor), l, var(--mode-vivid-ceiling)) c h
+    );
   }
 
   [data-phase='not-started'] {
     --phase-solid: var(--sys-cat-gray);
-    --phase-step-1: var(--sys-cat-gray);
-    --phase-step-2: color-mix(in oklab, var(--sys-cat-gray), var(--black) var(--alpha-12));
-    --phase-step-3: var(--phase-fg);
-    --phase-progress: var(--sys-fg-secondary);
+    --phase-on-solid: var(--bone-950);
   }
 
-  /* Draft's text on hardware is hand-tuned browner than the recipe. Other modes use the recipe. */
   [data-phase='draft'] {
     --phase-solid: var(--sys-cat-amber);
-    --phase-fg: var(
-      --phase-draft-fg,
-      color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-ink-gray))
-    );
-    --phase-ink: var(
-      --phase-draft-ink,
-      color-mix(in oklch, var(--phase-solid) var(--alpha-40), var(--phase-ink-gray))
-    );
-    --phase-step-1: var(--sys-cat-amber);
-    --phase-step-2: var(--cat-amber-deep);
-    --phase-step-3: var(--cat-amber-strong);
-    --phase-progress: var(--sys-progress-draft);
+    --phase-on-solid: var(--bone-950);
   }
 
-  /* Review's later steps are purple lifted toward white, then toward the bone page. */
   [data-phase='review'] {
     --phase-solid: var(--sys-cat-purple);
-    --phase-step-1: var(--sys-cat-purple);
-    --phase-step-2: color-mix(in oklab, var(--sys-cat-purple), var(--white) var(--alpha-24));
-    --phase-step-3: color-mix(in oklab, var(--sys-cat-purple), var(--bone-50) var(--alpha-64));
-    --phase-progress: var(--sys-progress-review);
+    --phase-on-solid: var(--white);
   }
 
   [data-phase='check'] {
     --phase-solid: var(--sys-cat-blue);
-    --phase-step-1: var(--sys-cat-blue);
-    --phase-step-2: var(--blue-500);
-    --phase-step-3: var(--blue-300);
-    --phase-progress: var(--sys-progress-check);
+    --phase-on-solid: var(--white);
   }
 
   [data-phase='complete'] {
     --phase-solid: var(--sys-cat-green);
-    --phase-step-1: var(--sys-cat-green);
-    --phase-step-2: color-mix(in oklab, var(--sys-cat-green), var(--black) var(--alpha-16));
-    --phase-step-3: var(--phase-fg);
-    --phase-progress: var(--sys-progress-complete);
+    --phase-on-solid: var(--white);
+  }
+
+  /*
+   * Stages. Each sets the solid from its stage token, and the text that reads on it; the recipe
+   * above does the rest. They
+   * come after the phases so a stage wins on an element that sets both.
+   */
+  [data-stage='not-started'] {
+    --phase-solid: var(--sys-stage-not-started);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='drafting'] {
+    --phase-solid: var(--sys-stage-drafting);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='peer'] {
+    --phase-solid: var(--sys-stage-peer);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='community'] {
+    --phase-solid: var(--sys-stage-community);
+    --phase-on-solid: var(--white);
+  }
+  [data-stage='linguist'] {
+    --phase-solid: var(--sys-stage-linguist);
+    --phase-on-solid: var(--white);
+  }
+  [data-stage='theological'] {
+    --phase-solid: var(--sys-stage-theological);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='consultant'] {
+    --phase-solid: var(--sys-stage-consultant);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='complete'] {
+    --phase-solid: var(--sys-stage-complete);
+    --phase-on-solid: var(--white);
   }
 
   /*

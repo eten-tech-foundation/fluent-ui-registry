@@ -80,8 +80,9 @@ const BOX = 36;
 const MIN_OFFSET = BOX / 4;
 
 /**
- * Fluent Mobile's six face hues, in turn order. The ink is whichever of the two reads better on the
- * hue, worked out from mobile's colors.
+ * Fluent Mobile's six face hues. An account's hue comes from its seed, so two people can share one;
+ * their faces still differ, and a name always sits beside them. The ink is whichever of the two
+ * reads better on the hue, worked out from mobile's colors.
  */
 const hues = [
   { hue: 'green', color: 'var(--sys-cat-green)', ink: 'light' },
@@ -117,10 +118,13 @@ function offCenter(x: number, y: number): [number, number] {
   return [(x * MIN_OFFSET) / length, (y * MIN_OFFSET) / length];
 }
 
-/** The face for a name: its hue (by turn when given, else by name) and the beam geometry. */
-export function avatarFace(name: string, turn?: number) {
-  const n = nameHash(name);
-  const { color, ink } = hues[(turn ?? n) % hues.length];
+/**
+ * An account's face: its hue and the beam geometry, all from one seed, ideally the account's ID so
+ * the face holds if the name changes. The same seed draws the same face on every phone and screen.
+ */
+export function avatarFace(seed: string) {
+  const n = nameHash(seed);
+  const { color, ink } = hues[n % hues.length]!;
   const preX = unit(n, 10, 1);
   const preY = unit(n, 10, 2);
   const [x, y] = offCenter(preX < 5 ? preX + BOX / 9 : preX, preY < 5 ? preY + BOX / 9 : preY);
@@ -142,15 +146,8 @@ export function avatarFace(name: string, turn?: number) {
   };
 }
 
-/**
- * The people in a session, in turn order. Inside it, a face's hue comes from the person's turn, so
- * up to six people never share one. Outside it, or for anyone not in it, from their name.
- */
-export const AvatarTurnOrder = React.createContext<readonly string[]>([]);
-
-function AvatarFace({ name }: { name: string }) {
-  const turn = React.useContext(AvatarTurnOrder).indexOf(name);
-  const f = avatarFace(name, turn < 0 ? undefined : turn);
+function AvatarFace({ seed }: { seed: string }) {
+  const f = avatarFace(seed);
   const clipId = `face-${React.useId().replace(/[^\w-]/g, '')}`;
   const center = BOX / 2;
   return (
@@ -200,15 +197,20 @@ function AvatarFace({ name }: { name: string }) {
 
 export interface AvatarProps extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> {
   /**
-   * `sm` 24, `md` 32, `lg` 40, or `xl` 48, or a size in px, like mobile's 28 on markers and 132 for
-   * the handover. Defaults to the enclosing AvatarStack's size, or `md`.
+   * `sm` 24, `md` 32, `lg` 40, or `xl` 48, or a size in px, like mobile's 28 on a comment's
+   * marker or 44 in a caption. Defaults to the enclosing AvatarStack's size, or `md`.
    */
   size?: AvatarSize | number;
   /**
-   * Draws a generated face for this name in place of initials: the same face every time, colored
-   * by the person's turn inside `AvatarTurnOrder`, else by their name. A photo inside covers it.
+   * The person's name. Draws their generated face, the one their account has everywhere, in place
+   * of initials. A photo inside covers it.
    */
   name?: string;
+  /**
+   * What the face is drawn from: the account's ID, so the face doesn't change with the name.
+   * Defaults to `name`.
+   */
+  seed?: string;
   /**
    * `gap` rings it in the page color, for avatars that overlap or sit on a marker. `selected` and
    * `recording` add an ink or comment-amber ring outside that.
@@ -225,7 +227,7 @@ export const Avatar = React.forwardRef<
   React.ComponentRef<typeof AvatarPrimitive.Root>,
   AvatarProps
 >(function Avatar(
-  { className, size: sizeProp, name, ring = 'none', label, style, children, ...props },
+  { className, size: sizeProp, name, seed, ring = 'none', label, style, children, ...props },
   ref
 ) {
   const stackSize = React.useContext(StackSizeContext);
@@ -250,7 +252,7 @@ export const Avatar = React.forwardRef<
       style={px === undefined ? style : { width: px, height: px, ...style }}
       {...props}
     >
-      {name ? <AvatarFace name={name} /> : null}
+      {name ? <AvatarFace seed={seed ?? name} /> : null}
       {children}
     </AvatarPrimitive.Root>
   );

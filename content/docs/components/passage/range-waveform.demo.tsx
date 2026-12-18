@@ -3,7 +3,6 @@
 import { CircleIcon, EjectIcon, PauseIcon, PlayIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-import { AvatarTurnOrder } from '@/registry/web/ui/avatar';
 import { Key, KeyDeck } from '@/registry/web/ui/key';
 import {
   BARS_PER_SECOND,
@@ -46,71 +45,69 @@ export function RangeWaveformDemo() {
   };
 
   return (
-    <AvatarTurnOrder.Provider value={reviewers}>
-      <div className='flex w-full max-w-[412px] flex-col'>
-        <div className='flex flex-col gap-2 rounded-t-card bg-bg-default pt-4' data-mode='accent'>
-          <RangeWaveform
-            comments={comments}
-            duration={DURATION}
-            levels={levels}
-            mode={mode}
-            onPlay={() => play('playingRange')}
-            onRangeChange={next => {
-              setSelectedId(null);
-              setRange(next);
-            }}
-            onSelectComment={id => {
-              const picked = comments.find(c => c.id === id);
-              if (picked && selectedId !== id) setRange({ start: picked.start, end: picked.end });
-              setSelectedId(s => (s === id ? null : id));
-            }}
-            playhead={playhead}
-            range={range}
-            selectedId={selectedId}
-          />
-          <p className='px-6 pb-4 text-title text-fg-primary'>
-            {mode === 'playing' || mode === 'playingRange'
-              ? formatTime(playhead)
-              : `${formatTime(range.start)}–${formatTime(range.end)}`}
-            <span className='text-meta text-fg-secondary'> / {formatTime(DURATION)}</span>
-          </p>
-        </div>
-        <KeyDeck>
-          <Key
-            active={recording}
-            announceLatched={false}
-            label={recording ? 'Save the comment' : 'Record a comment'}
-            onClick={() => {
-              if (recording) {
-                setComments(cs => [...cs, { id: `c${cs.length + 1}`, author: 'Joseph', ...range }]);
-                setMode('idle');
-                return;
-              }
-              setSelectedId(null);
-              setMode('recording');
-            }}
-          >
-            {recording ? (
-              <PauseIcon className='text-accent-record' weight='fill' />
-            ) : (
-              <CircleIcon className='text-accent-record' weight='fill' />
-            )}
-          </Key>
-          <Key
-            active={mode === 'playing'}
-            announceLatched={false}
-            disabled={recording}
-            label={mode === 'playing' ? 'Pause' : 'Play on from the range'}
-            onClick={() => play('playing')}
-          >
-            {mode === 'playing' ? <PauseIcon weight='fill' /> : <PlayIcon weight='fill' />}
-          </Key>
-          <Key disabled label='Finish take'>
-            <EjectIcon weight='fill' />
-          </Key>
-        </KeyDeck>
+    <div className='flex w-full max-w-[412px] flex-col'>
+      <div className='flex flex-col gap-2 rounded-t-card bg-bg-default pt-4' data-mode='accent'>
+        <RangeWaveform
+          comments={comments}
+          duration={DURATION}
+          levels={levels}
+          mode={mode}
+          onPlay={() => play('playingRange')}
+          onRangeChange={next => {
+            setSelectedId(null);
+            setRange(next);
+          }}
+          onSelectComment={id => {
+            const picked = comments.find(c => c.id === id);
+            if (picked && selectedId !== id) setRange({ start: picked.start, end: picked.end });
+            setSelectedId(s => (s === id ? null : id));
+          }}
+          playhead={playhead}
+          range={range}
+          selectedId={selectedId}
+        />
+        <p className='px-6 pb-4 text-title text-fg-primary'>
+          {mode === 'playing' || mode === 'playingRange'
+            ? formatTime(playhead)
+            : `${formatTime(range.start)}–${formatTime(range.end)}`}
+          <span className='text-meta text-fg-secondary'> / {formatTime(DURATION)}</span>
+        </p>
       </div>
-    </AvatarTurnOrder.Provider>
+      <KeyDeck>
+        <Key
+          active={recording}
+          announceLatched={false}
+          label={recording ? 'Save the comment' : 'Record a comment'}
+          onClick={() => {
+            if (recording) {
+              setComments(cs => [...cs, { id: `c${cs.length + 1}`, author: 'Joseph', ...range }]);
+              setMode('idle');
+              return;
+            }
+            setSelectedId(null);
+            setMode('recording');
+          }}
+        >
+          {recording ? (
+            <PauseIcon className='text-accent-record' weight='fill' />
+          ) : (
+            <CircleIcon className='text-accent-record' weight='fill' />
+          )}
+        </Key>
+        <Key
+          active={mode === 'playing'}
+          announceLatched={false}
+          disabled={recording}
+          label={mode === 'playing' ? 'Pause' : 'Play on from the range'}
+          onClick={() => play('playing')}
+        >
+          {mode === 'playing' ? <PauseIcon weight='fill' /> : <PlayIcon weight='fill' />}
+        </Key>
+        <Key disabled label='Finish take'>
+          <EjectIcon weight='fill' />
+        </Key>
+      </KeyDeck>
+    </div>
   );
 }
 // #endregion RangeWaveformDemo

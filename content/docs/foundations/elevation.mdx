@@ -24,8 +24,67 @@ pointed at or focused.
 ## Tactile controls
 
 Tactile controls use the mobile app's physical look: a knob or key sits raised, and a track or a
-pressed key sinks. The switch and segmented tabs use them, as will recording and playback controls.
-Buttons elsewhere stay flat.
+pressed key sinks. The two apps decide differently who gets it. On the web, a control earns that
+look by passing the gate below; everything else stays flat, however physical it feels. On mobile,
+the round button is the look: see [on mobile](#on-mobile).
+
+### The gate
+
+On the web, all three have to be true. If one fails, the control is flat.
+
+1. **It holds a state.** It latches, or steps something that's running: playing, recording,
+   syncing, a mode, a view, a setting. Send on, Resolve, Export, Back and Close happen once and
+   hold nothing.
+2. **It takes effect at once.** No Save or Submit. A switch applies the moment it flips. A checkbox
+   or picker inside a form waits for the commit, so it stays flat.
+3. **It belongs to the tool, not the work.** Playback, recording, sync, mode, view, layout, a
+   setting. Where you are (tabs, a select, a pager, previous and next chapter or take) and what the
+   work is (a stage, a paragraph style) stay flat.
+
+Every tactile control on the web also gets a keyboard shortcut, shown in its tooltip.
+
+### Then pick the part by its job
+
+| Job                                | Part                                                          | Where                                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Plays or records audio             | [Keys](/docs/components/actions/key) on a `KeyDeck`           | Play, Previous and Next at the start of the [recordings player](/docs/components/passage/recordings-player). One deck per screen.                      |
+| Turns a setting on or off          | [Switch](/docs/components/forms/switch)                       | The only tactile part in a settings list.                                                                                                              |
+| Shows the same content another way | Segmented [Tabs](/docs/components/navigation/tabs)            | Two to four views beside what they change: Verse, Pericope and Chapter; Grid and List. A picker inside a form, or one that edits the text, stays flat. |
+| A header button that shows a state | `tactile` [icon button](/docs/components/actions/icon-button) | Sync (syncing, synced, offline) and the rail or sidebar toggle (open, closed). On the web, Back, Close and Settings hold nothing, so they stay flat.   |
+| Anything else                      | A flat button                                                 | Commitments like Keep this take or Send, Back and Close, paging, forms, editing commands.                                                              |
+
+Keys never travel alone: they live on one deck, docked to what they play. A key in a card is a key
+without its deck, so a note card's Reply, Resolve and For Ana stay flat, and the player's keys play
+the note.
+
+### On mobile
+
+On a phone the 48px round button is the main control, and its raised face is how a round thing
+reads as tappable: there's no hover to hint at it. So mobile decides by shape, not by the button's
+job.
+
+- **A round icon button on a light screen is `tactile`,** when the circle is the whole button: Back,
+  Close, Settings, Sync, and a chapter's Download. A header never mixes a flat round button with a
+  raised one.
+- **A round icon inside something bigger you tap stays flat,** like the chevron in an
+  [attention card](/docs/components/data-display/attention-card) or at the end of a row. The card
+  or row is the control, and cards and rows are flat.
+- **A button with words is flat:** Send, Keep this take, Try again, and the buttons in a dialog or
+  sheet.
+- **On the dark canvas and blue accent screens, everything is flat.** A `tactile` button goes flat
+  there on its own.
+
+To check a circle, tap just beside it. If that does the same thing, the circle is part of something
+bigger and stays flat. If it does nothing, the circle is the button, and it's raised.
+
+Switches, segmented tabs, and keys follow the same rules on both apps.
+
+### Only tracks sink
+
+A tactile part is raised at rest and sinks only while pressed or latched. Nothing you click sits
+sunken: `shadow-inset` is for tracks that hold a raised part, the switch track and the segmented
+tabs list. Fields you type into, and selects you click to open, are flat: they fail the gate, so
+they take the field surface and rim, not the tactile look.
 
 <div className='not-prose my-6 flex gap-6 rounded-card bg-surface-default p-8'>
   <div className='flex size-16 items-center justify-center rounded-full bg-surface-default shadow-raised'>

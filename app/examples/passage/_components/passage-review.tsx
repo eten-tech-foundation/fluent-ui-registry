@@ -32,6 +32,7 @@ import {
 } from '@/registry/web/ui/breadcrumb';
 import { Button } from '@/registry/web/ui/button';
 import { IconButton } from '@/registry/web/ui/icon-button';
+import { Key, KeyDeck } from '@/registry/web/ui/key';
 import {
   NoteCard,
   NoteCardActions,
@@ -186,6 +187,7 @@ function StageSummary({ passage }: { passage: PassageSummary }) {
       <StageRing
         className='text-tone-ink'
         fills={ringFills({ status: passage.status })}
+        kind='stage'
         label={stage}
       />
       <span aria-hidden>{stage}</span>
@@ -387,20 +389,22 @@ function PassageReviewBody({ passage, review }: { passage: PassageSummary; revie
             className='flex flex-col items-center gap-1.5'
             style={{ paddingBlockStart: laneCount * 32 }}
           >
-            <IconButton
-              data-state={state.phase === 'take' ? 'on' : 'off'}
-              label={state.phase === 'take' ? 'Pause the take' : 'Play the take'}
-              onClick={() => dispatch({ type: 'toggle-take' })}
-              size='lg'
-              tooltip={false}
-              variant='tactile'
-            >
-              {state.phase === 'take' ? (
-                <PauseIcon weight='fill' />
-              ) : (
-                <PlayIcon className='rtl:-scale-x-100' weight='fill' />
-              )}
-            </IconButton>
+            {/* Playback is a key on its deck, in hardware, not a loose button in the band. */}
+            <KeyDeck className='rounded-[var(--radius-scale-xs)]' data-mode='hardware'>
+              <Key
+                active={state.phase === 'take'}
+                announceLatched={false}
+                label={state.phase === 'take' ? 'Pause the take' : 'Play the take'}
+                size='sm'
+                onClick={() => dispatch({ type: 'toggle-take' })}
+              >
+                {state.phase === 'take' ? (
+                  <PauseIcon weight='fill' />
+                ) : (
+                  <PlayIcon className='rtl:-scale-x-100' weight='fill' />
+                )}
+              </Key>
+            </KeyDeck>
             <span className='text-meta text-fg-secondary tabular-nums'>{formatTime(cursor)}</span>
           </div>
           <Waveform

@@ -53,21 +53,14 @@
   --color-stage-theological: var(--sys-stage-theological);
   --color-stage-consultant: var(--sys-stage-consultant);
   --color-stage-complete: var(--sys-stage-complete);
-
-  --color-progress-draft: var(--sys-progress-draft);
-  --color-progress-review: var(--sys-progress-review);
-  --color-progress-check: var(--sys-progress-check);
-  --color-progress-complete: var(--sys-progress-complete);
+  --color-stage-draft-extra: var(--sys-stage-draft-extra);
+  --color-stage-review-extra: var(--sys-stage-review-extra);
 
   --color-phase: var(--phase-solid);
   --color-phase-tint: var(--phase-tint);
   --color-phase-border: var(--phase-border);
-  --color-phase-fg: var(--phase-fg);
-  --color-phase-ink: var(--phase-ink);
-  --color-phase-step-1: var(--phase-step-1);
-  --color-phase-step-2: var(--phase-step-2);
-  --color-phase-step-3: var(--phase-step-3);
-  --color-phase-progress: var(--phase-progress);
+  --color-phase-vivid: var(--phase-vivid);
+  --color-phase-on-solid: var(--phase-on-solid);
 
   --font-display: var(--brand-font-display);
   --font-text: var(--brand-font-text);
@@ -130,6 +123,15 @@
   --animate-sheet-in: fluent-sheet-in var(--duration-enter) var(--easing-standard);
   --animate-sheet-out: fluent-sheet-out var(--duration-exit) var(--easing-standard);
   --animate-shimmer: fluent-shimmer 1.6s ease-in-out infinite;
+  --animate-loader-write: fluent-loader-write 2.2s ease-in-out infinite backwards;
+  --animate-loader-stream: fluent-loader-stream 1.8s linear infinite backwards;
+  --animate-loader-pulse: fluent-loader-pulse 1.4s ease-in-out infinite backwards;
+  --animate-loader-lift: fluent-loader-lift 1.8s ease-in-out infinite backwards;
+  --animate-loader-fill: fluent-loader-fill 1.6s var(--easing-standard) infinite backwards;
+  --animate-loader-calm: fluent-loader-calm 2.4s ease-in-out infinite;
+  --animate-sync-lift: fluent-loader-lift 1.6s ease-in-out infinite backwards;
+  --animate-sync-check: fluent-sync-check var(--duration-enter) var(--easing-standard) 120ms
+    backwards;
 
   @keyframes fluent-fade-in {
     from {
@@ -168,6 +170,112 @@
   @keyframes fluent-shimmer {
     50% {
       opacity: 0.5;
+    }
+  }
+  /*
+   * The loader shows each blade of the mark through a window leaning like the blade's ends. The
+   * loader sets the geometry, in the mark's units: --loader-sweep (how far a window travels),
+   * --loader-slant (how far a blade's ends lean), --loader-band (the stream's width), and
+   * --loader-lift (how far a blade rises).
+   */
+  @keyframes fluent-loader-write {
+    0% {
+      clip-path: polygon(
+        0 0,
+        0 0,
+        calc(var(--loader-slant) * -1) 100%,
+        calc(var(--loader-slant) * -1) 100%
+      );
+    }
+    35%,
+    62% {
+      clip-path: polygon(
+        0 0,
+        var(--loader-sweep) 0,
+        calc(var(--loader-sweep) - var(--loader-slant)) 100%,
+        calc(var(--loader-slant) * -1) 100%
+      );
+    }
+    100% {
+      clip-path: polygon(
+        var(--loader-sweep) 0,
+        var(--loader-sweep) 0,
+        calc(var(--loader-sweep) - var(--loader-slant)) 100%,
+        calc(var(--loader-sweep) - var(--loader-slant)) 100%
+      );
+    }
+  }
+  @keyframes fluent-loader-stream {
+    0% {
+      clip-path: polygon(
+        calc(var(--loader-band) * -1) 0,
+        0 0,
+        calc(var(--loader-slant) * -1) 100%,
+        calc((var(--loader-band) + var(--loader-slant)) * -1) 100%
+      );
+    }
+    85%,
+    100% {
+      clip-path: polygon(
+        var(--loader-sweep) 0,
+        calc(var(--loader-sweep) + var(--loader-band)) 0,
+        calc(var(--loader-sweep) + var(--loader-band) - var(--loader-slant)) 100%,
+        calc(var(--loader-sweep) - var(--loader-slant)) 100%
+      );
+    }
+  }
+  /* A blade rises and fades, then settles back from below. Played in reverse, it falls, so the move
+     sits mid-cycle to start as soon in either direction. */
+  @keyframes fluent-loader-lift {
+    0%,
+    33%,
+    67%,
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    49% {
+      transform: translateY(calc(var(--loader-lift) * -1));
+      opacity: 0;
+    }
+    50% {
+      transform: translateY(var(--loader-lift));
+      opacity: 0;
+    }
+  }
+  @keyframes fluent-loader-pulse {
+    0%,
+    60%,
+    100% {
+      opacity: var(--alpha-32);
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+  /* The spinner's segments set pathLength, so a dash offset of 1 is one segment long. */
+  @keyframes fluent-loader-fill {
+    0% {
+      stroke-dashoffset: 1.02;
+    }
+    12.5%,
+    50% {
+      stroke-dashoffset: 0;
+    }
+    62.5%,
+    100% {
+      stroke-dashoffset: -1.02;
+    }
+  }
+  /* The check sets pathLength, so a dash offset of 1 hides it, and a little more hides its cap. */
+  @keyframes fluent-sync-check {
+    from {
+      stroke-dashoffset: 1.1;
+    }
+  }
+  @keyframes fluent-loader-calm {
+    50% {
+      opacity: var(--alpha-40);
     }
   }
 }

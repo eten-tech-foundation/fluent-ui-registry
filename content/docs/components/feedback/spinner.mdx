@@ -1,0 +1,149 @@
+---
+title: Spinner
+description: A small stage ring that fills while a button, row, or field works.
+---
+
+import {
+  SpinnerButtons,
+  SpinnerDemo,
+  SpinnerRow,
+  SpinnerSizes,
+  SpinnerTones,
+} from './spinner.demo';
+
+<ComponentPreview>
+<Preview>
+  <SpinnerDemo />
+</Preview>
+<Code>
+
+```tsx file=./spinner.demo.tsx#region=SpinnerDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+## Installation
+
+<InstallTabs item='spinner'>
+
+```tsx title="components/fluent/spinner.tsx" file=../../../../registry/web/ui/spinner.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { Spinner } from '@/components/fluent/spinner';
+
+<Spinner label='Uploading take' />;
+```
+
+The spinner is drawn like the [stage ring](/docs/components/data-display/stage-ring): four segments
+fill clockwise one after another, then empty in the same order. It's for small spaces where the
+[loader](/docs/components/feedback/loader)'s mark is too much: buttons, list rows, table cells, and
+the end of a field. It takes the current text color, like an icon, and needs no client JavaScript.
+
+## Examples
+
+### Sizes
+
+12, 16, 20, and 24px. `sm` sits beside label and body text; `xs` beside meta text.
+
+<ComponentPreview>
+<Preview>
+  <SpinnerSizes />
+</Preview>
+<Code>
+
+```tsx file=./spinner.demo.tsx#region=SpinnerSizes
+
+```
+
+</Code>
+</ComponentPreview>
+
+### In a row
+
+When the words beside it say what's happening, leave out `label`. On its own, give it one.
+
+<ComponentPreview>
+<Preview>
+  <SpinnerRow />
+</Preview>
+<Code>
+
+```tsx file=./spinner.demo.tsx#region=SpinnerRow
+
+```
+
+</Code>
+</ComponentPreview>
+
+### In a button
+
+[Button](/docs/components/actions/button)'s `isLoading` shows a spinner sized to the button, in its
+text color. Use that rather than placing one yourself.
+
+<ComponentPreview>
+<Preview>
+  <SpinnerButtons />
+</Preview>
+<Code>
+
+```tsx file=./spinner.demo.tsx#region=SpinnerButtons
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Tones
+
+<ComponentPreview>
+<Preview>
+  <SpinnerTones />
+</Preview>
+<Code>
+
+```tsx file=./spinner.demo.tsx#region=SpinnerTones
+
+```
+
+</Code>
+</ComponentPreview>
+
+A spinner keeps cycling, so it never reads as a stage. Don't stop it partway to show progress; use a
+stage ring or [Progress](/docs/components/feedback/progress) for that.
+
+## Accessibility
+
+With a `label`, the spinner is a `status` region and screen readers hear the label. Without one it's
+hidden from them. It runs counterclockwise for right-to-left text, as the stage ring does. Under
+reduced motion the ring stays full and fades slowly.
+
+## Props
+
+<PropsTable
+  data={[
+    {
+      name: 'size',
+      type: "'xs' | 'sm' | 'md' | 'lg'",
+      default: "'sm'",
+      description: '12, 16, 20, or 24px.',
+    },
+    {
+      name: 'tone',
+      type: 'Tone',
+      description: "The tone's solid color. Takes the current text color when unset.",
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Translated text screen readers hear, like "Uploading take". Hidden without it.',
+    },
+  ]}
+/>

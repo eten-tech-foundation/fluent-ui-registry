@@ -11,6 +11,7 @@ import {
 import * as React from 'react';
 
 import { cn } from '@/registry/web/lib/cn';
+import { Avatar as FaceAvatar } from '@/registry/web/ui/avatar';
 import { IconButton } from '@/registry/web/ui/icon-button';
 
 import { useProto } from '../provider';
@@ -74,7 +75,10 @@ export function NextHeader({ className, ...props }: React.ComponentPropsWithoutR
   );
 }
 
-/** Back, as a 48pt round button. Tactile on a light page, flat on the dark passage hero. */
+/**
+ * Back, as a 48pt round button. On mobile the screen decides, not the job (Elevation, On mobile):
+ * tactile on a light page, flat on the dark passage hero.
+ */
 export function BackButton({ variant = 'tactile' }: { variant?: 'tactile' | 'flat' }) {
   const { back } = useProto();
   return (
@@ -112,40 +116,34 @@ export interface AvatarButtonProps extends Omit<
   React.ComponentPropsWithoutRef<'button'>,
   'aria-label'
 > {
-  initials: string;
+  /** The account's name, drawn as its generated face. */
+  name: string;
   label: string;
 }
 
-/** The 48pt avatar: initials on surface/inverse. Also the smallest touch target. */
+/** The 48pt avatar: the account's face. Also the smallest touch target. */
 export const AvatarButton = React.forwardRef<HTMLButtonElement, AvatarButtonProps>(
-  function AvatarButton({ initials, label, className, ...props }, ref) {
+  function AvatarButton({ name, label, className, ...props }, ref) {
     return (
       <button
         aria-label={label}
         className={cn(
-          'grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-surface-inverse text-label text-fg-on-inverse outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default active:opacity-70',
+          'grid size-12 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-tone-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default active:opacity-70',
           className
         )}
         ref={ref}
         type='button'
         {...props}
       >
-        {initials}
+        <FaceAvatar name={name} size='xl' />
       </button>
     );
   }
 );
 
-/** The avatar inside a row that speaks for it. */
-export function Avatar({ initials }: { initials: string }) {
-  return (
-    <span
-      aria-hidden
-      className='grid size-12 shrink-0 place-items-center rounded-full bg-surface-inverse text-label text-fg-on-inverse'
-    >
-      {initials}
-    </span>
-  );
+/** The account's face inside a row that speaks for it. */
+export function Avatar({ name }: { name: string }) {
+  return <FaceAvatar name={name} size='xl' />;
 }
 
 export interface ListRowProps extends Omit<React.ComponentPropsWithoutRef<'button'>, 'title'> {

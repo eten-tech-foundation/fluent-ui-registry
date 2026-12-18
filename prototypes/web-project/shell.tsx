@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  BellIcon,
   BooksIcon,
   BuildingsIcon,
   CaretLeftIcon,
@@ -14,10 +13,12 @@ import {
 } from '@phosphor-icons/react';
 import * as React from 'react';
 
+import { ProtoFlag } from '@/components/prototype/flag';
+import { FluentLogo } from '@/components/prototype/fluent-logo';
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain } from '@/registry/web/ui/app-shell';
-import { Avatar, AvatarFallback, AvatarStack } from '@/registry/web/ui/avatar';
+import { Avatar, AvatarStack } from '@/registry/web/ui/avatar';
 import { Badge } from '@/registry/web/ui/badge';
 import { Button } from '@/registry/web/ui/button';
 import {
@@ -43,14 +44,26 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarNav,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarNavItem,
+  SidebarNavSub,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 import { Tabs, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 import { toast } from '@/registry/web/ui/toaster';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/web/ui/tooltip';
 
-import { memberName, milestoneOf, project, roles, signedIn, withNotes } from './data';
+import {
+  memberName,
+  milestoneOf,
+  milestones,
+  otherProjects,
+  project,
+  roles,
+  signedIn,
+  withNotes,
+} from './data';
 import { stagePageOf, stagePages, stagePeople } from './parts/stage-data';
 import { useProject } from './parts/use-project';
 
@@ -76,9 +89,7 @@ function AccountMenu() {
           className='flex w-full cursor-pointer items-center gap-2.5 rounded-control px-3 py-1.5 text-start outline-none hover:bg-surface-default focus-visible:ring-2 focus-visible:ring-tone-ink'
           type='button'
         >
-          <Avatar size='sm'>
-            <AvatarFallback>{me}</AvatarFallback>
-          </Avatar>
+          <Avatar name={stagePeople[me]?.name ?? memberName(me)} seed={me} size='sm' />
           <span className='flex min-w-0 flex-col'>
             <span className='truncate text-label'>{stagePeople[me]?.name ?? memberName(me)}</span>
             <span className='truncate text-body-sm text-fg-secondary'>{roleLine}</span>
@@ -96,7 +107,11 @@ function AccountMenu() {
           <GearIcon />
           Settings
         </DropdownMenuItem>
-        <div className='flex flex-col gap-2 px-2 py-2'>
+        <ProtoFlag
+          className='flex flex-col gap-2 px-2 py-2'
+          kind='backlog'
+          label='Pericope, breaking each chapter down by passage, is a future feature.'
+        >
           <div className='flex items-center justify-between gap-3'>
             <span className='text-label'>Display</span>
             <Tabs
@@ -113,7 +128,7 @@ function AccountMenu() {
           <p className='text-meta text-fg-secondary'>
             Standard groups books by chapter, Pericope by passage.
           </p>
-        </div>
+        </ProtoFlag>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => toast('Logging out isn’t in this prototype')}>
           <SignOutIcon />
@@ -206,9 +221,11 @@ function ChapterBar() {
         {people.map(person => (
           <Tooltip key={person}>
             <TooltipTrigger asChild>
-              <Avatar label={stagePeople[person]?.name ?? person}>
-                <AvatarFallback>{person}</AvatarFallback>
-              </Avatar>
+              <Avatar
+                label={stagePeople[person]?.name ?? person}
+                name={stagePeople[person]?.name ?? person}
+                seed={person}
+              />
             </TooltipTrigger>
             <TooltipContent>
               {person === 'AR' && page.status === 'linguist_check'
@@ -229,33 +246,26 @@ function ChapterBar() {
           <CaretRightIcon />
         </Button>
       </div>
-      <IconButton
-        label='Notifications'
-        variant='ghost'
-        onClick={() => toast('Notifications aren’t in this prototype')}
-      >
-        <BellIcon />
-      </IconButton>
     </div>
   );
 }
 
 /** fluent-web's app shell: sidebar, top bar with breadcrumbs, and the page. */
 export function WebShell({ children }: { children: React.ReactNode }) {
-  const { base } = useProto();
+  const { base, state, setState } = useProto();
   const { chapters } = useProject();
   const toReview = withNotes(chapters).length;
   return (
     <AppShell>
       <Sidebar closeLabel='Close' label='Navigation'>
         <SidebarHeader>
-          <span className='truncate text-title'>fluent</span>
+          <FluentLogo />
           <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
         </SidebarHeader>
         <SidebarContent>
           <SidebarNav aria-label='App'>
             <ProtoLink root='projects'>
-              <SidebarNavItem active={base === 'projects' || inProject.has(base)} href='#'>
+              <SidebarNavItem active={base === 'projects'} href='#'>
                 <FolderSimpleIcon />
                 Projects
               </SidebarNavItem>
@@ -278,6 +288,48 @@ export function WebShell({ children }: { children: React.ReactNode }) {
               Reports
             </SidebarNavItem>
           </SidebarNav>
+          <ProtoFlag
+            className='mt-4'
+            kind='backlog'
+            label='A project tree in the sidebar, after the v2 port.'
+          >
+            <SidebarGroup>
+              <SidebarGroupLabel>Your projects</SidebarGroupLabel>
+              <SidebarNav aria-label='Your projects'>
+                <ProtoLink root='project'>
+                  <SidebarNavItem active={base === 'project'} href='#'>
+                    <FolderSimpleIcon />
+                    <span className='truncate'>{project.name}</span>
+                  </SidebarNavItem>
+                </ProtoLink>
+                <SidebarNavSub aria-label={`${project.name} milestones`}>
+                  {milestones.map(milestone => (
+                    <ProtoLink
+                      key={milestone.id}
+                      root='milestone'
+                      onClick={() => setState({ milestone: milestone.id })}
+                    >
+                      <SidebarNavItem
+                        active={
+                          (base === 'milestone' || base === 'chapter') &&
+                          state.milestone === milestone.id
+                        }
+                        href='#'
+                      >
+                        <span className='truncate'>{milestone.name}</span>
+                      </SidebarNavItem>
+                    </ProtoLink>
+                  ))}
+                </SidebarNavSub>
+                {otherProjects.map(other => (
+                  <SidebarNavItem key={other.name} href='#' onClick={notBuilt(other.name)}>
+                    <FolderSimpleIcon />
+                    <span className='truncate'>{other.name}</span>
+                  </SidebarNavItem>
+                ))}
+              </SidebarNav>
+            </SidebarGroup>
+          </ProtoFlag>
         </SidebarContent>
         <SidebarFooter>
           <AccountMenu />
