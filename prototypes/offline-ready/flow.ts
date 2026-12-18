@@ -363,7 +363,7 @@ export const offlineReadyFlow = defineFlow({
       kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'The list is called Books, not On this phone, and every book opens its page. That’s the way in from Settings to pick chapters. A chapter still here from a project you’ve left has no page to open, so its row opens Free up space. Books show a bare square cover at this size: the page edges only read at tile size.',
+      text: 'The list is called Books, not On this phone, and every book opens its page. That’s the way in from Settings to pick chapters. A chapter still here from a project you’ve left has no page to open, so its row opens Free up space. Each row leads with the book’s cover, page edges scaled down to row size (#28).',
     },
     {
       on: 'offline',

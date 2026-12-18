@@ -9,7 +9,7 @@ import {
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { cn } from '@/registry/web/lib/cn';
 import { Button } from '@/registry/web/ui/button';
-import { CoverFace } from '@/registry/web/ui/cover';
+import { BookCover } from '@/registry/web/ui/cover';
 import { Progress } from '@/registry/web/ui/progress';
 import { toast } from '@/registry/web/ui/toaster';
 
@@ -223,17 +223,15 @@ export function OfflineScreen() {
   );
 }
 
-/** A book's cover at row size: bare, since the page edges only read at tile size. */
+/** A book at row size: the row says its name and count, so the cover carries neither. */
 function BookThumb({ name, progress }: { name: string; progress: number }) {
   return (
-    <span className='w-10 shrink-0'>
-      <CoverFace
-        groupSeed={name}
-        heading=''
-        palette='night'
-        progress={progress}
-        seed={`${name}:book`}
-      />
-    </span>
+    <BookCover
+      className='w-10 shrink-0'
+      groupSeed={name}
+      heading=''
+      progress={progress}
+      seed={`${name}:book`}
+    />
   );
 }
