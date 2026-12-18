@@ -2,8 +2,7 @@ import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'Fluent UI';
 export const registryNamespace = '@fluent';
-export const registryUrl =
-  process.env.NEXT_PUBLIC_REGISTRY_URL ?? 'https://fluent-ui-registry.vercel.app';
+export const registryUrl = process.env.NEXT_PUBLIC_REGISTRY_URL ?? 'https://ui.fluent.bible';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';

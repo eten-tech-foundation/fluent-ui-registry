@@ -20,7 +20,7 @@ function roughSegments(done: number, total: number): Segment[] {
   const share = done / total;
   return [
     { stage: 'complete', value: share * 0.6, label: 'Complete' },
-    { stage: 'advanced', value: share * 0.2, label: 'Advanced checks' },
+    { stage: 'linguist', value: share * 0.2, label: 'Linguist check' },
     { stage: 'community', value: share * 0.1, label: 'Community review' },
     { stage: 'drafting', value: share * 0.1, label: 'Drafting' },
     { stage: 'not-started', value: 1 - share, label: 'Not started' },

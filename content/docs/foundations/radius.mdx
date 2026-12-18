@@ -64,6 +64,16 @@ When a box sits inside a box, the inner radius is the outer radius minus the pad
 For an 8px box with 4px padding, the inner element uses 4px (`rounded-chip`); for a 24px panel with
 8px padding, it uses 16px (`rounded-card`).
 
+- **Count everything between the edges.** The gap is the padding plus any border. The Recordings
+  player is 16px with a 1px border and 2px padding, so its screen's corners are 13px.
+- **Write it as a sum when it isn't a step.** If the result isn't on the scale, use
+  `rounded-[calc(var(--radius-scale-md)-3px)]` rather than rounding to the nearest step. A corner
+  even a few pixels off shows as a pinch where the two curves meet.
+- **At zero or below, go square.** When the padding is as big as the outer radius, the inner corner
+  is square.
+- **A control in a corner sits the same distance from both edges**, like the player's resize button,
+  6px from the top and 6px from the end.
+
 ## Retuning
 
 `rounded-box` reads `--brand-radius`, `rounded-card` reads `--brand-radius-card`, `rounded-panel`

@@ -1,9 +1,14 @@
 ---
 title: Avatar
-description: A person, as a photo or their initials.
+description: A person, as their account's generated face, or a photo.
 ---
 
-import { AvatarDemo, AvatarStackDemo } from './avatar.demo';
+import { AvatarDemo, AvatarFacesDemo, AvatarRingsDemo, AvatarStackDemo } from './avatar.demo';
+
+<Callout type='info' title='Shared with Fluent Mobile'>
+  One avatar for both apps, and one face per account on both: web at Sm, Md and Lg, Fluent Mobile
+  at Xl for the account and smaller on comments. Change them together.
+</Callout>
 
 <ComponentPreview>
 <Preview>
@@ -41,6 +46,51 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar'
 
 ## Examples
 
+### Faces
+
+Every account has a face, made when the account is, with nothing to pick or upload. Give `name`,
+and `seed` with the account's ID, and the avatar draws that face: the same on every phone and every
+screen, wherever the person shows up, from the Home header to a comment's marker. Its color is one
+of six hues, from the seed, so two people can share a color; their faces still differ, and their
+names always sit beside them, so color never has to say who someone is. Use faces for people, not
+initials. Initials stay for an account still loading, and a photo covers the face if there is
+one.
+
+A face is hidden from screen readers unless you pass `label`. Leave `label` out when the row or
+marker around it already names the person.
+
+<ComponentPreview>
+<Preview>
+  <AvatarFacesDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarFacesDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+### Rings
+
+`gap` rings the avatar in the page color, for avatars that overlap or sit on a marker. `selected`
+adds an ink ring outside that, for the person whose work is open, and `recording` a comment-amber
+one while they record. Rings are 2px at every size.
+
+<ComponentPreview>
+<Preview>
+  <AvatarRingsDemo />
+</Preview>
+<Code>
+
+```tsx file=./avatar.demo.tsx#region=AvatarRingsDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
 ### Stack
 
 `AvatarStack` overlaps a team and counts the rest.
@@ -64,9 +114,31 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/fluent/avatar'
   data={[
     {
       name: 'size',
-      type: "'sm' | 'md' | 'lg'",
+      type: "'sm' | 'md' | 'lg' | 'xl' | number",
       default: "'md'",
-      description: 'On Avatar and AvatarStack. 24, 32, or 40px.',
+      description:
+        'On Avatar and AvatarStack. 24, 32, 40, or 48px. Avatar also takes a size in px, like 28 on a comment’s marker or 44 in a caption.',
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: 'On Avatar. Draws the account’s generated face, in place of initials.',
+    },
+    {
+      name: 'seed',
+      type: 'string',
+      description: 'On Avatar. What the face is drawn from, ideally the account’s ID. Defaults to `name`.',
+    },
+    {
+      name: 'ring',
+      type: "'none' | 'gap' | 'selected' | 'recording'",
+      default: "'none'",
+      description: 'On Avatar. A 2px gap in the page color, plus an ink or amber ring outside it.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'On Avatar. Names it for screen readers. Leave it out when the row already does.',
     },
     {
       name: 'max',

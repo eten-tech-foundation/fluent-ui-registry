@@ -15,11 +15,16 @@ import {
 } from '@/registry/web/ui/dropdown-menu';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { Input } from '@/registry/web/ui/input';
+import { Loader } from '@/registry/web/ui/loader';
+import { Logo, LogoMark, LogoWordmark } from '@/registry/web/ui/logo';
+import { Spinner } from '@/registry/web/ui/spinner';
+import { SyncCloud } from '@/registry/web/ui/sync-cloud';
 import { Textarea } from '@/registry/web/ui/textarea';
 
 // Consumers on React 18 only pass refs through forwardRef; React 19 here passes them either way.
 const noDomParts = new Set([
   'AlertDialog',
+  'Combobox',
   'Dialog',
   'DropdownMenu',
   'Select',
@@ -51,6 +56,12 @@ describe('refs reach the DOM', () => {
     ['Textarea', Textarea, HTMLTextAreaElement],
     ['Checkbox', Checkbox, HTMLButtonElement],
     ['Card', Card, HTMLDivElement],
+    ['Loader', Loader, HTMLSpanElement],
+    ['Spinner', Spinner, HTMLSpanElement],
+    ['Logo', Logo, SVGSVGElement],
+    ['LogoMark', LogoMark, SVGSVGElement],
+    ['LogoWordmark', LogoWordmark, SVGSVGElement],
+    ['SyncCloud', SyncCloud, SVGSVGElement],
   ] as const)('%s', (_, Component, Element) => {
     const ref = React.createRef<HTMLElement>();
     const C = Component as React.ElementType;

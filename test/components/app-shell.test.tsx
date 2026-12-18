@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
@@ -18,6 +18,7 @@ import {
   SidebarNav,
   SidebarNavCount,
   SidebarNavItem,
+  SidebarNavSub,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 
@@ -153,24 +154,76 @@ describe('AppShell on wide screens', () => {
   });
 });
 
+describe('SidebarNavSub', () => {
+  it('nests a list of links inside the parent list', () => {
+    setWide(true);
+    render(
+      <FluentScope>
+        <AppShell>
+          <Sidebar closeLabel='Close' label='Navigation'>
+            <SidebarContent>
+              <SidebarNav aria-label='Projects'>
+                <SidebarNavItem href='#water'>Living Water</SidebarNavItem>
+                <SidebarNavSub aria-label='Living Water milestones'>
+                  <SidebarNavItem active href='#m1'>
+                    Matthew and Mark
+                  </SidebarNavItem>
+                  <SidebarNavItem href='#m2'>Luke</SidebarNavItem>
+                </SidebarNavSub>
+              </SidebarNav>
+            </SidebarContent>
+          </Sidebar>
+        </AppShell>
+      </FluentScope>
+    );
+    const sub = screen.getByRole('list', { name: 'Living Water milestones' });
+    expect(sub.closest('li')?.parentElement?.closest('nav')).toHaveAccessibleName('Projects');
+    expect(screen.getByRole('link', { name: 'Matthew and Mark' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(sub.querySelectorAll('a')).toHaveLength(2);
+  });
+});
+
 describe('AppShell on narrow screens', () => {
   beforeEach(() => setWide(false));
 
-  it('keeps only the top bar trigger, since the drawer has its own close button', () => {
+  it('closes the drawer from the sidebar header trigger, in place of the sheet close button', async () => {
     render(
-      <AppShell>
-        <Sidebar closeLabel='Close' label='Navigation'>
-          <SidebarHeader>
-            <SidebarTrigger label='Collapse sidebar' tooltip={false} />
-          </SidebarHeader>
-        </Sidebar>
-        <AppShellHeader>
-          <SidebarTrigger label='Open sidebar' tooltip={false} />
-        </AppShellHeader>
-      </AppShell>
+      <FluentScope>
+        <AppShell>
+          <Sidebar closeLabel='Close' label='Navigation'>
+            <SidebarHeader>
+              <SidebarTrigger label='Collapse sidebar' tooltip={false} />
+            </SidebarHeader>
+          </Sidebar>
+          <AppShellHeader>
+            <SidebarTrigger label='Open sidebar' tooltip={false} />
+          </AppShellHeader>
+        </AppShell>
+      </FluentScope>
     );
-    expect(screen.getByRole('button', { name: 'Open sidebar' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Collapse sidebar' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+    const drawer = screen.getByRole('dialog', { name: 'Navigation' });
+    const [close, ...others] = within(drawer).getAllByRole('button');
+    expect(others).toHaveLength(0);
+    expect(close).toHaveAccessibleName('Close');
+    expect(close).toHaveAttribute('data-slot', 'sidebar-trigger');
+    expect(close).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(close!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the sheet close button when the sidebar header has no trigger', async () => {
+    render(<Shell />);
+    await userEvent.click(screen.getByRole('button', { name: 'Barra lateral' }));
+    const drawer = screen.getByRole('dialog', { name: 'Navegación' });
+    expect(within(drawer).getByRole('button', { name: 'Cerrar' })).not.toHaveAttribute(
+      'data-slot',
+      'sidebar-trigger'
+    );
   });
 
   it('opens the sidebar as a drawer and closes it when a link is chosen', async () => {

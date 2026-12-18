@@ -5,6 +5,11 @@ description: A recording's shape, with a playhead you can drag and marks for ver
 
 import { WaveformDemo, WaveformRecordingDemo, WaveformRegionsDemo } from './waveform.demo';
 
+<Callout type='info' title='Shared with Fluent Mobile'>
+  Its bars are mobile's wave bar, the same on both apps. The strip itself is web's; mobile draws the
+  bars inside its comment and take cards. Change them together.
+</Callout>
+
 <ComponentPreview>
 <Preview>
   <WaveformDemo />
@@ -22,7 +27,7 @@ The waveform is a slider. Click or drag to move through it, or focus it and use 
 step 5 seconds, and Home and End for the ends. It only draws: pass the position from your audio
 element and update it in `onSeek`.
 
-It's drawn like Fluent Mobile's player: 2px rounded bars, dark where they've played and quiet where
+It's drawn like Fluent Mobile's player: 2px rounded bars, one every 6px (a bar and `space/4`), however wide it is. Given more bars than fit, it keeps the loudest in each slot. The bars are dark where they've played and quiet where
 they haven't, so the edge between them shows where playback is. Verse chips sit under the bars and
 darken once playback reaches them.
 
@@ -87,7 +92,7 @@ Reviews are set in [accent mode](/docs/theming/color-modes), like the demo.
 ### Recording a comment
 
 While a comment is recorded over a stretch, set `recording` on its region. It's outlined in the
-comment yellow, like the words it's about in [Verse text](/docs/components/passage/verse-text).
+comment amber, like the words it's about in [Verse text](/docs/components/passage/verse-text).
 
 <ComponentPreview>
 <Preview>
@@ -132,6 +137,8 @@ uses it.
       description: 'Chips under the bars, like where each verse starts. Keep labels to three characters.',
     },
     { name: 'highlight', type: '[number, number]', description: 'A stretch to color, in seconds.' },
+    { name: 'marksPlacement', type: "'below' | 'inline'", default: "'below'", description: 'Sets the marks in a row under the bars, or in the bars themselves for a compact player. Inline marks sit in a gap: no bars run under them, with 12px clear on each side, as on mobile.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '52px of bars, or 40px for a compact player like the Recordings player.' },
     { name: 'lanes', type: 'number', default: '0', description: 'Rows of room above the bars for region brackets.' },
   ]}
 />

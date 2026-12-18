@@ -35,7 +35,7 @@ export function DialogDemo() {
             <Button variant='outline'>Cancel</Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button>Save</Button>
+            <Button variant='solid'>Save</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

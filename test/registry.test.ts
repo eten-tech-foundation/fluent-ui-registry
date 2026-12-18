@@ -10,7 +10,7 @@ interface Item {
   type: string;
   files: { path: string; type: string; target?: string }[];
   registryDependencies?: string[];
-  meta?: { status?: string; statusSince?: string };
+  meta?: { status?: string; statusSince?: string; platform?: string };
 }
 
 const items = registry.items as Item[];
@@ -78,6 +78,37 @@ describe('registry.json', () => {
     for (const item of components) {
       expect(item.meta?.status, item.name).toBeDefined();
       expect(docs, item.name).toContain(`${item.name}.mdx`);
+    }
+  });
+
+  it('says which app every component is for', () => {
+    const unmarked = items
+      .filter(item => item.type === 'registry:ui')
+      .filter(item => !['web', 'mobile', 'shared'].includes(item.meta?.platform ?? ''))
+      .map(item => item.name);
+    expect(unmarked).toEqual([]);
+  });
+
+  it('flags shared items at the top of their page, naming the Fluent Mobile counterpart', () => {
+    const pages = walk(path.join(root, 'content/docs/components'));
+    for (const item of items.filter(item => item.meta?.platform === 'shared')) {
+      const page = pages.find(file => file.endsWith(`/${item.name}.mdx`));
+      expect(page, item.name).toBeDefined();
+      const body = readFileSync(page!, 'utf8').split(/^---$/m)[2] ?? '';
+      expect(body.match(/<Callout|<ComponentPreview/)?.[0], item.name).toBe('<Callout');
+      expect(body, item.name).toContain("title='Shared with Fluent Mobile'");
+    }
+  });
+
+  it('flags mobile-only items at the top of their page, in the group for what they do', () => {
+    expect(existsSync(path.join(root, 'content/docs/components/mobile'))).toBe(false);
+    const pages = walk(path.join(root, 'content/docs/components'));
+    for (const item of items.filter(item => item.meta?.platform === 'mobile')) {
+      const page = pages.find(file => file.endsWith(`/${item.name}.mdx`));
+      expect(page, item.name).toBeDefined();
+      const body = readFileSync(page!, 'utf8').split(/^---$/m)[2] ?? '';
+      expect(body.match(/<Callout|<ComponentPreview/)?.[0], item.name).toBe('<Callout');
+      expect(body, item.name).toContain("title='Mobile only'");
     }
   });
 });

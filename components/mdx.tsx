@@ -11,7 +11,9 @@ import {
   PreviewStack,
 } from '@/components/docs/component-preview';
 import { InstallTabs } from '@/components/docs/install-tabs';
+import { PlatformIndex } from '@/components/docs/platform-index';
 import { PropsTable } from '@/components/docs/props-table';
+import { HueRoles } from '@/components/docs/hue-roles';
 import { RampStrip, TokenSwatches } from '@/components/docs/token-swatch';
 import { TypeSpecimen } from '@/components/docs/type-specimen';
 
@@ -29,7 +31,9 @@ export function getMDXComponents(components?: MDXComponents) {
     PreviewSection,
     InstallTabs,
     PropsTable,
+    PlatformIndex,
     TokenSwatches,
+    HueRoles,
     RampStrip,
     TypeSpecimen,
     ...components,

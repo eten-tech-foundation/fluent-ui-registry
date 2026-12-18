@@ -126,6 +126,7 @@ export function ChapterSheet({
                   <StageRing
                     className='text-tone-ink'
                     fills={fillsOf(chapter)}
+                    kind='stage'
                     label={progressLine(chapter)}
                     size='md'
                   />
@@ -194,6 +195,7 @@ export function ChapterSheet({
                 <Button variant='ghost'>Close</Button>
               </SheetClose>
               <Button
+                variant='solid'
                 disabled={chapter.status === 'not_started' && !isAssigned(chapter)}
                 onClick={() => toast(`Opening ${chapterName(chapter)} in the editor`)}
               >

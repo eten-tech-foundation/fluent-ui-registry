@@ -4,6 +4,8 @@ import {
   CopySimpleIcon,
   DotsThreeIcon,
   DownloadSimpleIcon,
+  FileAudioIcon,
+  FileTextIcon,
   PencilSimpleIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
@@ -83,3 +85,28 @@ export function DropdownMenuOptions() {
   );
 }
 // #endregion DropdownMenuOptions
+
+// #region DropdownMenuDescriptions
+export function DropdownMenuDescriptions() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant='outline'>
+          <DownloadSimpleIcon />
+          Export
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className='w-72'>
+        <DropdownMenuItem description='Every take, one file per passage.'>
+          <FileAudioIcon />
+          Audio
+        </DropdownMenuItem>
+        <DropdownMenuItem description='The approved text, ready to print or share.'>
+          <FileTextIcon />
+          Text
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+// #endregion DropdownMenuDescriptions

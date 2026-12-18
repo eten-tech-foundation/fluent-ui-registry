@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "fluent",
-  "homepage": "https://fluent-ui-registry.vercel.app",
+  "homepage": "https://ui.fluent.bible",
   "items": [
     {
       "name": "tokens",
@@ -161,9 +161,9 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Pill button with solid, soft, outline, and ghost variants, tones, and a loading state.",
-      "dependencies": ["@phosphor-icons/react", "radix-ui", "class-variance-authority"],
-      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "description": "Pill button: inverse by default, with solid, soft, outline, ghost, tactile, and danger variants, a mobile xl size, tones, and a loading state.",
+      "dependencies": ["radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/spinner"],
       "files": [
         {
           "path": "registry/web/ui/button.tsx",
@@ -178,14 +178,15 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
       "name": "icon-button",
       "type": "registry:ui",
       "title": "Icon button",
-      "description": "A square button for a single icon, with a required label shown as a tooltip.",
+      "description": "A round button for a single icon, with a required label shown as a tooltip, in web sizes and Fluent Mobile's 48px tactile and flat round button, plus the progress ring that goes around it.",
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/button", "@fluent/tooltip"],
       "files": [
@@ -202,7 +203,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -220,7 +222,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -239,7 +242,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -258,7 +262,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -276,7 +281,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -294,7 +300,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -313,14 +320,15 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "An instant on/off setting.",
+      "description": "An instant on/off setting, plus Fluent Mobile's mode toggle.",
       "dependencies": ["radix-ui"],
       "registryDependencies": ["@fluent/cn", "@fluent/field"],
       "files": [
@@ -332,7 +340,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -351,7 +360,28 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Pick one option by typing to search, with groups, a second line and badges on each item.",
+      "dependencies": ["@phosphor-icons/react", "radix-ui"],
+      "registryDependencies": ["@fluent/cn", "@fluent/scope", "@fluent/field", "@fluent/input"],
+      "files": [
+        {
+          "path": "registry/web/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/combobox.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-11",
+        "platform": "web"
       }
     },
     {
@@ -370,7 +400,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -389,7 +420,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -408,7 +440,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -433,7 +466,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -452,7 +486,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -471,7 +506,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -489,7 +525,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -508,7 +545,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -526,7 +564,84 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "The Fluent mark, the wordmark, and the two together, as inline SVG in the brand's ink.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/logo.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/logo.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "shared"
+      }
+    },
+    {
+      "name": "loader",
+      "type": "registry:ui",
+      "title": "Loader",
+      "description": "The Fluent mark, moving while a page, panel, or the app loads or syncs: write, stream, pulse, upload, download, and sync, from 16 to 64px.",
+      "registryDependencies": ["@fluent/cn", "@fluent/tone", "@fluent/logo"],
+      "files": [
+        {
+          "path": "registry/web/ui/loader.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/loader.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A small stage ring that fills while a button, row, or field works, from 12 to 24px.",
+      "registryDependencies": ["@fluent/cn", "@fluent/tone"],
+      "files": [
+        {
+          "path": "registry/web/ui/spinner.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/spinner.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "sync-cloud",
+      "type": "registry:ui",
+      "title": "Sync cloud",
+      "description": "The header cloud: synced, syncing, waiting, failed, or offline. While syncing, it fills like the spinner.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/sync-cloud.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/sync-cloud.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-17",
+        "platform": "shared"
       }
     },
     {
@@ -544,7 +659,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       },
       "dependencies": ["radix-ui"]
     },
@@ -569,7 +685,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -587,14 +704,15 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A person, as a photo or initials, plus a stacked group.",
+      "description": "A person, as a photo, initials, or a generated face, with rings for the one picked out, plus a stacked group.",
       "dependencies": ["radix-ui"],
       "registryDependencies": ["@fluent/cn"],
       "files": [
@@ -606,7 +724,27 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
+      }
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of projects, passages, or people, with a header row, hover, and the open row selected.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/table.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/table.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "web"
       }
     },
     {
@@ -624,7 +762,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -643,7 +782,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -651,7 +791,7 @@
       "type": "registry:ui",
       "title": "Stage label",
       "description": "A stage's color as a dot, alone or beside the stage's name.",
-      "registryDependencies": ["@fluent/cn", "@fluent/workflow"],
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow", "@fluent/stage-ring"],
       "files": [
         {
           "path": "registry/web/ui/stage-label.tsx",
@@ -661,7 +801,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -680,14 +821,15 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
       "name": "cover",
       "type": "registry:ui",
       "title": "Cover",
-      "description": "Book and passage covers: generated art, a large heading, and a status badge.",
+      "description": "Book, chapter and passage covers: generated art, a ring in the corner, and a large heading with its eyebrow just above it.",
       "dependencies": ["motion", "radix-ui"],
       "registryDependencies": [
         "@fluent/cn",
@@ -704,7 +846,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -722,7 +865,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -741,7 +885,35 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "recordings-player",
+      "type": "registry:ui",
+      "title": "Recordings player",
+      "description": "The player that floats over a chapter's text: hardware keys against an accent screen, small or expanded, with verse marks in the waveform and a row for conflicting takes.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/scope",
+        "@fluent/button",
+        "@fluent/icon-button",
+        "@fluent/key",
+        "@fluent/waveform"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/recordings-player.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/recordings-player.tsx"
+        }
+      ],
+      "meta": {
+        "status": "new",
+        "statusSince": "2026-12-14",
+        "platform": "web"
       }
     },
     {
@@ -759,16 +931,17 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
       "name": "note-card",
       "type": "registry:ui",
       "title": "Note card",
-      "description": "One note on a passage: who left it, what they said, and what to do about it.",
+      "description": "One note on a passage: a card with who left it, what they said, and what to do about it, or a compact recording in a reviewer's stack.",
       "dependencies": ["@phosphor-icons/react"],
-      "registryDependencies": ["@fluent/cn"],
+      "registryDependencies": ["@fluent/cn", "@fluent/icon-button"],
       "files": [
         {
           "path": "registry/web/ui/note-card.tsx",
@@ -778,7 +951,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "shared"
       }
     },
     {
@@ -797,7 +971,136 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "key",
+      "type": "registry:ui",
+      "title": "Key",
+      "description": "A hardware key, raised at rest and sunk while pressed or latched, in mobile's large size and web's small one, plus the dark deck keys sit in.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/key.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/key.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "shared"
+      }
+    },
+    {
+      "name": "hardware-panel",
+      "type": "registry:ui",
+      "title": "Hardware panel",
+      "description": "The player panel on Fluent Mobile: the key deck, the Listen and Record mode toggle, and the speaker grill.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/key", "@fluent/switch"],
+      "files": [
+        {
+          "path": "registry/web/ui/hardware-panel.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/hardware-panel.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "take-fan",
+      "type": "registry:ui",
+      "title": "Take fan",
+      "description": "A verse's takes as a fanned stack, and the card for the take in front: wave, length, and the official toggle. Other people's takes can share the fan, listen only, with their faces.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": [
+        "@fluent/cn",
+        "@fluent/motion",
+        "@fluent/waveform",
+        "@fluent/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/take-fan.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/take-fan.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "word",
+      "type": "registry:ui",
+      "title": "Word",
+      "description": "One token of the script, with the reading and Range Review states.",
+      "registryDependencies": ["@fluent/cn"],
+      "files": [
+        {
+          "path": "registry/web/ui/word.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/word.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "range-waveform",
+      "type": "registry:ui",
+      "title": "Range waveform",
+      "description": "Range Review's waveform: the take scrolling under a fixed window, with comment bands, markers, the play knob, and the range chip.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": [
+        "@fluent/avatar",
+        "@fluent/cn",
+        "@fluent/icon-button",
+        "@fluent/waveform"
+      ],
+      "files": [
+        {
+          "path": "registry/web/ui/range-waveform.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/range-waveform.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
+      }
+    },
+    {
+      "name": "attention-card",
+      "type": "registry:ui",
+      "title": "Attention card",
+      "description": "Something on Home that needs me, told as a sentence, with what to do about it. Give it a stage and it becomes that stage’s banner; give it media, like a cover, and it opens that work, as Next up does.",
+      "dependencies": ["@phosphor-icons/react"],
+      "registryDependencies": ["@fluent/cn", "@fluent/workflow", "@fluent/avatar"],
+      "files": [
+        {
+          "path": "registry/web/ui/attention-card.tsx",
+          "type": "registry:ui",
+          "target": "components/fluent/attention-card.tsx"
+        }
+      ],
+      "meta": {
+        "status": "beta",
+        "statusSince": "2026-12-10",
+        "platform": "mobile"
       }
     },
     {
@@ -816,7 +1119,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -835,7 +1139,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       }
     },
     {
@@ -858,7 +1163,8 @@
       ],
       "meta": {
         "status": "beta",
-        "statusSince": "2026-11-23"
+        "statusSince": "2026-11-23",
+        "platform": "web"
       },
       "dependencies": ["@phosphor-icons/react"]
     }

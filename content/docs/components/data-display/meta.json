@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "card",
+    "attention-card",
     "cover",
     "badge",
     "category-tag",
@@ -10,6 +11,7 @@
     "segmented-bar",
     "stage-ring",
     "stage-columns",
-    "stage-label"
+    "stage-label",
+    "table"
   ]
 }

@@ -23,14 +23,36 @@ export function ButtonDemo() {
 export function ButtonVariants() {
   return (
     <div className='flex flex-wrap items-center gap-3'>
+      <Button variant='inverse'>Inverse</Button>
       <Button variant='solid'>Solid</Button>
       <Button variant='soft'>Soft</Button>
       <Button variant='outline'>Outline</Button>
       <Button variant='ghost'>Ghost</Button>
+      <Button variant='tactile'>Tactile</Button>
+      <Button variant='danger'>Danger</Button>
     </div>
   );
 }
 // #endregion ButtonVariants
+
+// #region ButtonMobile
+export function ButtonMobile() {
+  return (
+    <div className='flex w-full max-w-[340px] flex-col gap-2'>
+      <Button size='xl'>Send to Peer Check</Button>
+      <Button size='xl' variant='tactile'>
+        Keep recording
+      </Button>
+      <Button size='xl' variant='danger'>
+        Delete take
+      </Button>
+      <Button size='xl' variant='ghost'>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+// #endregion ButtonMobile
 
 // #region ButtonSizes
 export function ButtonSizes() {
@@ -51,15 +73,19 @@ export function ButtonSizes() {
 export function ButtonTones() {
   return (
     <div className='flex flex-wrap items-center gap-3'>
-      <Button tone='danger'>
+      <Button variant='solid' tone='danger'>
         <TrashIcon />
         Delete take
       </Button>
       <Button tone='danger' variant='soft'>
         Discard changes
       </Button>
-      <Button tone='success'>Approve</Button>
-      <Button tone='neutral'>Neutral</Button>
+      <Button variant='solid' tone='success'>
+        Approve
+      </Button>
+      <Button variant='solid' tone='neutral'>
+        Neutral
+      </Button>
     </div>
   );
 }

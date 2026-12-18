@@ -20,5 +20,31 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['prototypes/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'next',
+                'next/*',
+                'fumadocs-*',
+                '@/app/*',
+                '@/lib/*',
+                '@/components/*',
+                '!@/components/prototype',
+                '!@/components/prototype/*',
+              ],
+              message:
+                'Prototypes are built from the kit. Import from @/registry/web/*, @/components/prototype/*, and npm packages; navigate with ProtoLink or useProto.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores(['.next/**', '.source/**', 'public/r/**', 'next-env.d.ts']),
 ]);

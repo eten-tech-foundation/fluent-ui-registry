@@ -45,7 +45,8 @@ import { SegmentedBar } from '@/components/fluent/segmented-bar';
 
 Segments draw in the order you pass them. List them from most to least complete so the bar fills
 from the start edge (the left in left-to-right pages, the right in right-to-left pages). The bar
-uses the [stage colors](/docs/foundations/color#workflow-stages).
+uses the [stage colors](/docs/foundations/color#workflow-stages). A segment's `stage` also takes a
+status, like `consultant_check`.
 
 The bar ships no text. Pass each stage's name as `label`, which the legend shows, and pass the
 bar's own `label`, which screen readers announce as one summary, like “36 pericopes: 18 complete,
@@ -67,7 +68,19 @@ A stage with very little work draws as a sliver, or can disappear next to a larg
 legend, or the counts some other way, wherever a small stage matters.
 
 `SegmentedBarLegend` is the key: each stage's dot, name, and count. It works under any stage
-display, including stage columns.
+display, including stage columns. A stage with nothing in it stays in the legend, faded, so the
+key keeps its shape from row to row.
+
+### Counting one thing
+
+Stage colors only ever mean a stage. When a bar counts one thing, like chapters drafted out of a
+book's total, use `CountBar`: it draws in the current text color, with its track at 32% of it.
+
+```tsx
+import { CountBar } from '@/components/fluent/segmented-bar';
+
+<CountBar label={t('drafted', { done: 9, total: 16 })} total={16} value={9} size='sm' />;
+```
 
 ## Examples
 
@@ -103,6 +116,22 @@ Use `size='sm'` to compare rows in a list, like projects.
       type: 'string',
       required: true,
       description: 'The translated summary screen readers announce for the whole bar.',
+    },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '6 or 10px tall.' },
+  ]}
+/>
+
+### CountBar
+
+<PropsTable
+  data={[
+    { name: 'value', type: 'number', required: true, description: 'How many are done.' },
+    { name: 'total', type: 'number', required: true, description: 'How many there are.' },
+    {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'The translated count screen readers announce, like "9 of 16 chapters drafted".',
     },
     { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '6 or 10px tall.' },
   ]}

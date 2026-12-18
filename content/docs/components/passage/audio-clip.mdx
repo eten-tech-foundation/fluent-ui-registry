@@ -21,8 +21,9 @@ import { AudioClipBubbleDemo, AudioClipDemo, AudioClipSizesDemo } from './audio-
 A play button, the clip's shape, and its length. The bars fill in as it plays. It doesn't seek: for
 a whole take you move through, use [Waveform](/docs/components/passage/waveform).
 
-The play button is tactile, like Fluent Mobile's playback keys, and stays pressed in while the clip
-plays. In canvas and accent it goes flat, like the rest of the tactile controls.
+The play button is a flat `inverse` circle, and turns into Pause while the clip plays. It isn't
+tactile: a clip sits in a card, and the [tactile gate](/docs/foundations/elevation#the-gate) keeps
+keys on the player's deck, never loose in a card.
 
 ## Installation
 
@@ -73,8 +74,7 @@ import { AudioClip } from '@/components/fluent/audio-clip';
 
 `variant="bubble"` sets the clip in a sunken pill with a solid play button at its end, like a
 comment in Fluent Mobile's comment stack. `selected` outlines it in the ink and squares it off a
-little, for the comment that is open. Bubbles also keep their play button visible on a card that
-shares the tactile button's surface.
+little, for the comment that is open.
 
 <ComponentPreview>
 <Preview>

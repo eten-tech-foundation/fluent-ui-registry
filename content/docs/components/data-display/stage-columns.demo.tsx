@@ -10,10 +10,21 @@ import {
   StageColumns,
 } from '@/registry/web/ui/stage-columns';
 
-const stages: Stage[] = ['complete', 'advanced', 'community', 'peer', 'drafting', 'not-started'];
+const stages: Stage[] = [
+  'complete',
+  'consultant',
+  'theological',
+  'linguist',
+  'community',
+  'peer',
+  'drafting',
+  'not-started',
+];
 const stageNames: Record<Stage, string> = {
   complete: 'complete',
-  advanced: 'in advanced checks',
+  consultant: 'in consultant check',
+  theological: 'in theological check',
+  linguist: 'in linguist check',
   community: 'in community review',
   peer: 'in peer check',
   drafting: 'drafting',
@@ -45,7 +56,7 @@ const books: { name: string; summary: string; columns: StageColumn[] }[] = [
   {
     name: 'Luke',
     summary: 'Luke, 24 chapters: 2 in peer check, 4 drafting',
-    columns: chapters(24, [5, 6, 4, 7, 5, 3], [3, 3, 4, 4, 4, 4]),
+    columns: chapters(24, [5, 6, 4, 7, 5, 3], [5, 5, 6, 6, 6, 6]),
   },
   {
     name: 'John',

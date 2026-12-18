@@ -1,0 +1,63 @@
+---
+title: Hardware panel
+description: The player's bottom panel, with the Mode toggle, speaker grill, and keys.
+---
+
+import { HardwarePanelDemo } from './hardware-panel.demo';
+
+<Callout type='info' title='Mobile only'>
+  Built for Fluent Mobile's screens, ported from its component gallery (Controls › Hardware panel).
+  Fluent's web app doesn't use it.
+</Callout>
+
+<ComponentPreview>
+<Preview>
+  <HardwarePanelDemo />
+</Preview>
+<Code>
+
+```tsx file=./hardware-panel.demo.tsx#region=HardwarePanelDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+The panel sits at the bottom of the player, under the passage. Its keys come first, in the deck, as
+children. Under them, the [Mode toggle](/docs/components/forms/switch#mode-toggle) sits between
+headphones (Listen) and a speaker (Record), with the speaker grill beside it. Lock the mode for the
+whole take with `modeLocked`, so a take can't end half-recorded.
+
+## Installation
+
+<InstallTabs item='hardware-panel'>
+
+```tsx title="components/fluent/hardware-panel.tsx" file=../../../../registry/web/ui/hardware-panel.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import { HardwarePanel } from '@/components/fluent/hardware-panel';
+import { Key } from '@/components/fluent/key';
+
+<HardwarePanel modeLocked={recording} onRecordModeChange={setRecordMode} recordMode={recordMode}>
+  <Key label='Record'>
+    <CircleIcon className='text-accent-record' weight='fill' />
+  </Key>
+</HardwarePanel>
+```
+
+## Props
+
+<PropsTable
+  data={[
+    { name: 'recordMode', type: 'boolean', description: 'Off is Listen, on is Record.' },
+    { name: 'onRecordModeChange', type: '(recordMode: boolean) => void' },
+    { name: 'modeLocked', type: 'boolean', default: 'false', description: 'Locks the mode, like during a take.' },
+    { name: 'modeLabel', type: 'string', default: "'Record mode'", description: 'The Mode toggle’s name for screen readers.' },
+  ]}
+/>

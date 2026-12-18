@@ -32,11 +32,14 @@ layer without specificity tricks.
   and dialogs use `rounded-box`.
 - **Overlines name, titles describe.** Small mono overlines label sections and metadata. Display
   type is for page titles and metrics.
-- **Tactile only where the hand is.** Raised and inset shadows belong to things you push or slide:
-  switches, segmented tabs, audio and record controls. Menus, dialogs, sheets, and toasts use
-  `shadow-floating`.
-- **Floating means raised.** Anything on `shadow-floating` fills with `surface-raised`: menus,
-  selects, dialogs, sheets, note cards, and the app shell aside. Toasts stay `surface-inverse`.
+- **Tactile only where the hand is.** A control is raised only if it holds a state, takes effect at
+  once, and belongs to the tool rather than the work (the gate on the Elevation page): keys for
+  audio, switches, segmented view tabs, and header buttons that show a state. Paging, commitments,
+  forms and editing commands stay flat, and only tracks sink. Menus, dialogs, sheets, and toasts
+  use `shadow-floating`.
+- **Floating panels are raised.** Panels on `shadow-floating` fill with `surface-raised`: menus,
+  selects, comboboxes, dialogs, sheets, the recordings player, and the app shell aside. Toasts stay
+  `surface-inverse`.
 - **Mobile's roles, plus what desktop needs.** The system colors are Fluent Mobile's roles one for
   one. A state mobile has no role for uses the role mobile uses for it. The web adds a role only
   when dense desktop screens need one, and lists it in the parity test: today those are

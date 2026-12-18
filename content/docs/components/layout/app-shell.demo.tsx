@@ -9,8 +9,14 @@ import {
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 
-import { FluentMark } from '@/components/docs/fluent-mark';
-import { fillsTotal, ringFills, type Stage, type WorkUnit } from '@/registry/web/lib/workflow';
+import {
+  countFills,
+  fillsTotal,
+  MAX_SEGMENTS,
+  ringFills,
+  type Stage,
+  type WorkUnit,
+} from '@/registry/web/lib/workflow';
 import {
   AppShell,
   AppShellAside,
@@ -38,9 +44,11 @@ import {
   SidebarNav,
   SidebarNavCount,
   SidebarNavItem,
+  SidebarNavSub,
   SidebarTrigger,
 } from '@/registry/web/ui/sidebar';
 import { CoverFace, PassageCover } from '@/registry/web/ui/cover';
+import { LogoMark } from '@/registry/web/ui/logo';
 import { StageLabel } from '@/registry/web/ui/stage-label';
 import { StageRing } from '@/registry/web/ui/stage-ring';
 
@@ -50,7 +58,7 @@ function ProjectSidebar() {
     <Sidebar closeLabel='Close' label='Navigation'>
       <SidebarHeader>
         <span className='inline-flex items-center gap-2 font-display text-[17px] font-bold tracking-tight text-tone-ink'>
-          <FluentMark className='h-3.5 w-auto' />
+          <LogoMark className='h-3.5' />
           Fluent
         </span>
         <SidebarTrigger className='ms-auto -me-2' label='Collapse sidebar' />
@@ -76,14 +84,23 @@ function ProjectSidebar() {
           </SidebarNavItem>
         </SidebarNav>
         <SidebarGroup>
-          <SidebarGroupLabel>Books</SidebarGroupLabel>
-          <SidebarNav aria-label='Books'>
-            {['Matthew', 'Mark', 'Luke', 'John'].map(book => (
-              <SidebarNavItem key={book} href={`#${book.toLowerCase()}`}>
-                <BookOpenTextIcon />
-                {book}
-              </SidebarNavItem>
-            ))}
+          <SidebarGroupLabel>Your projects</SidebarGroupLabel>
+          <SidebarNav aria-label='Your projects'>
+            <SidebarNavItem href='#living-water'>
+              <FolderIcon />
+              Living Water Initiative
+            </SidebarNavItem>
+            <SidebarNavSub aria-label='Living Water Initiative milestones'>
+              {['Matthew and Mark', 'Luke', 'John'].map(milestone => (
+                <SidebarNavItem key={milestone} href={`#${milestone.toLowerCase()}`}>
+                  {milestone}
+                </SidebarNavItem>
+              ))}
+            </SidebarNavSub>
+            <SidebarNavItem href='#rio-de-vida'>
+              <FolderIcon />
+              Río de Vida
+            </SidebarNavItem>
           </SidebarNav>
         </SidebarGroup>
       </SidebarContent>
@@ -143,7 +160,9 @@ export function AppShellDemo() {
               <h2 className='font-display text-heading'>Living Water Initiative</h2>
               <p className='text-body-sm text-fg-secondary'>2 milestones · 6 books</p>
             </div>
-            <Button size='sm'>Add milestone</Button>
+            <Button variant='solid' size='sm'>
+              Add milestone
+            </Button>
           </div>
         </AppShellMain>
       </AppShellBody>
@@ -165,16 +184,16 @@ const passages: {
     id: 'mat-25-1',
     verses: '1–13',
     title: 'The Parable of the Ten Virgins',
-    status: 'Advanced checks',
-    stage: 'advanced',
+    status: 'Linguist check',
+    stage: 'linguist',
     unit: { status: 'linguist_check' },
   },
   {
     id: 'mat-25-14',
     verses: '14–30',
     title: 'The Parable of the Talents',
-    status: 'Advanced checks',
-    stage: 'advanced',
+    status: 'Theological check',
+    stage: 'theological',
     unit: { status: 'theological_check' },
   },
   {
@@ -186,6 +205,15 @@ const passages: {
     unit: { status: 'peer_check' },
   },
 ];
+
+/** One segment per verse drafted, or one arc past 12 verses. */
+function verseRing({ verses, unit }: { verses: string; unit: WorkUnit }) {
+  const [start = 0, end = start] = verses.split('–').map(Number);
+  const total = end - start + 1;
+  const done =
+    unit.status === 'not_started' ? 0 : unit.status === 'draft' ? (unit.versesDone ?? 0) : total;
+  return total > MAX_SEGMENTS ? { value: done / total } : { fills: countFills(done, total) };
+}
 
 export function AppShellAsideDemo() {
   const [selectedId, setSelectedId] = React.useState<string | null>('mat-25-14');
@@ -216,11 +244,10 @@ export function AppShellAsideDemo() {
                 <PassageCover
                   key={passage.id}
                   asChild
-                  badge={<StageRing fills={fills} label={passage.status} />}
+                  badge={<StageRing label={passage.status} {...verseRing(passage)} />}
                   eyebrow='Matt 25'
                   groupSeed='Matthew 25'
                   heading={passage.verses}
-                  meta={passage.status}
                   progress={fillsTotal(fills)}
                   seed={passage.id}
                   title={passage.title}

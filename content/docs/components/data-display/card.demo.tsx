@@ -26,7 +26,9 @@ export function CardDemo() {
         <Badge>6 translators</Badge>
       </CardContent>
       <CardFooter>
-        <Button size='sm'>Open project</Button>
+        <Button variant='solid' size='sm'>
+          Open project
+        </Button>
       </CardFooter>
     </Card>
   );

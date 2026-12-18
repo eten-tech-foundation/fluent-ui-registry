@@ -21,10 +21,15 @@ Read `DESIGN.md` before touching tokens or components.
   `CHANGELOG.md`.
 - `bindings.css` must not declare any key the Fluent web app already maps in its `@theme` block. The
   collision test lists them.
+- `prototypes/**` never ships. Screens navigate only through links declared in their `flow.ts`, via
+  `ProtoLink` or `useProto()`. See `prototypes/README.md` and the `prototype-flows` skill.
 
 ## Commands
 
 `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm registry:build`, `pnpm build`.
+
+Cloudflare static hosting: `pnpm build:cf` writes `out/`; `pnpm preview:cf` emulates the
+assets-only Worker locally.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

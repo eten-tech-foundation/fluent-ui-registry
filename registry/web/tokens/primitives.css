@@ -34,21 +34,18 @@
 
     /*
      * Category hues: one solid per hue, for data that has a color of its own and for the status
-     * tones. Lighter and darker versions are mixes of these, never separate ramps. Gray is bone, so
-     * it carries the warmth of the paper, and blue is Fluent Blue.
+     * tones. Lighter and darker versions are mixes of these, never separate ramps, except the two
+     * deeper ambers below. Gray is bone, so it carries the warmth of the paper, and blue is Fluent Blue.
      */
     --cat-gray: var(--bone-500);
     --cat-red: oklch(0.5793 0.2262 26.21);
-    --cat-orange: oklch(0.68 0.19 48);
+    --cat-orange: oklch(0.68 0.19 55);
     --cat-amber: oklch(0.798 0.1647 81.37);
     --cat-yellow: oklch(0.86 0.17 100);
     --cat-green: oklch(0.5174 0.1219 155.2);
     --cat-blue: var(--blue-700);
     --cat-purple: oklch(0.56 0.21 300);
     --cat-pink: oklch(0.66 0.2 350);
-
-    /* Mobile's comment yellow (yellow 400). Warmer than the yellow hue, lighter than amber. */
-    --comment-yellow: oklch(0.8464 0.1693 84.9);
 
     /* Fixed alpha steps for color-mix washes. Never write an ad-hoc percentage. */
     --alpha-4: 4%;

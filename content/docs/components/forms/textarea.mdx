@@ -3,7 +3,7 @@ title: Textarea
 description: Several lines of text, growing with what's typed.
 ---
 
-import { TextareaDemo } from './textarea.demo';
+import { TextareaDemo, TextareaReading } from './textarea.demo';
 
 <ComponentPreview>
 <Preview>
@@ -40,10 +40,37 @@ Textareas use `rounded-box` rather than the pill shape, because they hold conten
 value. They grow with their content in browsers that support `field-sizing`, and fall back to the
 `rows` height elsewhere.
 
+## Examples
+
+### Reading size
+
+`size='reading'` sets the text in the large reading type, the same as
+[Verse text](/docs/components/passage/verse-text), for the verse being written, so a draft reads like
+the passage it replaces. The default, `body`, is for notes and messages.
+
+<ComponentPreview>
+<Preview>
+  <TextareaReading />
+</Preview>
+<Code>
+
+```tsx file=./textarea.demo.tsx#region=TextareaReading
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
   data={[
+    {
+      name: 'size',
+      type: "'body' | 'reading'",
+      default: "'body'",
+      description: 'Body type for notes, or the large reading type for verse text.',
+    },
     { name: 'rows', type: 'number', default: '4', description: 'Starting height in lines.' },
     { name: '…', type: 'TextareaHTMLAttributes', description: 'Every native textarea attribute.' },
   ]}

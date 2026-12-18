@@ -1,0 +1,94 @@
+---
+title: Table
+description: Rows of projects, passages, or people, with a header row, hover, and the open row selected.
+---
+
+import { TableDemo } from './table.demo';
+
+<ComponentPreview>
+<Preview>
+  <TableDemo />
+</Preview>
+<Code>
+
+```tsx file=./table.demo.tsx#region=TableDemo
+
+```
+
+</Code>
+</ComponentPreview>
+
+The head row names the columns in the overline style, in the secondary ink, 32 tall. Each row is 48
+tall with a hairline between rows. The first column carries the item in the small body style; mark
+the columns beside it `secondary` to set them in the meta style and the secondary ink. A row lights
+to the sunken surface on hover, and fills with it when its item is open: set
+`data-state="selected"` on that row.
+
+Put the control that opens a row in its first cell, so keyboard and screen reader users reach it.
+Swap a cell's text for a stage label, a segmented bar, or an avatar stack where the column needs
+one.
+
+## Installation
+
+<InstallTabs item='table'>
+
+```tsx title="components/fluent/table.tsx" file=../../../../registry/web/ui/table.tsx
+
+```
+
+</InstallTabs>
+
+## Usage
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/fluent/table';
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead scope='col'>Project</TableHead>
+      <TableHead scope='col'>Due</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow data-state={isOpen ? 'selected' : undefined}>
+      <TableCell>Mark · Telugu</TableCell>
+      <TableCell secondary>12 Mar</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+## Props
+
+### TableRow
+
+<PropsTable
+  data={[
+    {
+      name: 'data-state',
+      type: "'selected'",
+      description: 'Fills the row in the sunken surface, for the item that is open.',
+    },
+  ]}
+/>
+
+### TableCell
+
+<PropsTable
+  data={[
+    {
+      name: 'secondary',
+      type: 'boolean',
+      default: 'false',
+      description: 'Sets the cell in the meta style and the secondary ink.',
+    },
+  ]}
+/>

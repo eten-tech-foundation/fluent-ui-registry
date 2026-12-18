@@ -141,6 +141,7 @@ export function AssignDialog({
             Cancel
           </Button>
           <Button
+            variant='solid'
             disabled={!enough || !drafter || !peerChecker || checkerFrozen}
             onClick={() => onAssign({ drafter, peerChecker })}
           >

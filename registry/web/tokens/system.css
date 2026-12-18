@@ -47,15 +47,34 @@
     --sys-cat-pink: var(--cat-pink);
 
     /* A comment being recorded, over the words and the stretch of audio it covers. */
-    --sys-accent-comment: var(--comment-yellow);
+    --sys-accent-comment: var(--sys-cat-amber);
 
-    /* Workflow stages are mobile's stage colors, as category hues. They hold in every mode. */
+    /*
+     * Workflow stages, as category hues. They hold in every mode, and they're the one place a
+     * stage's color is written: phase steps read them. Each phase has one hue
+     * and its stages step through it: drafting in amber, then peer check in orange, and the three
+     * checks in blue, which lighten from the brand blue along the ramp. Darker blues vanish on the
+     * canvas surfaces, so the checks step lighter. The extra steps (a third Draft stage, Review's
+     * second) are for custom workflows that add a stage to a phase.
+     */
     --sys-stage-not-started: var(--sys-cat-gray);
     --sys-stage-drafting: var(--sys-cat-amber);
     --sys-stage-peer: var(--sys-cat-orange);
     --sys-stage-community: var(--sys-cat-purple);
-    --sys-stage-advanced: var(--sys-cat-blue);
+    --sys-stage-linguist: var(--sys-cat-blue);
+    --sys-stage-theological: var(--blue-500);
+    --sys-stage-consultant: var(--blue-300);
     --sys-stage-complete: var(--sys-cat-green);
+    --sys-stage-draft-extra: color-mix(
+      in oklab,
+      var(--sys-cat-orange),
+      var(--black) var(--alpha-16)
+    );
+    --sys-stage-review-extra: color-mix(
+      in oklab,
+      var(--sys-cat-purple),
+      var(--white) var(--alpha-24)
+    );
   }
 
   /* Hardware */
@@ -75,8 +94,13 @@
     --sys-border-highlight: var(--white);
     --sys-border-shadow: var(--bone-400);
     --sys-border-rim: var(--bone-400);
+    --tone-tint-base: initial;
     --record-weight: var(--alpha-100);
     --tactile-flat: initial;
+    /* Vivid phase colors keep their hue's full color and set only lightness: at most 0.5 on
+     * paper, so they read on their own wash. */
+    --mode-vivid-floor: 0;
+    --mode-vivid-ceiling: 0.5;
   }
 
   [data-theme],
@@ -102,10 +126,13 @@
     --sys-border-highlight: var(--bone-800);
     --sys-border-shadow: var(--black);
     --sys-border-rim: var(--bone-900);
+    --tone-tint-base: initial;
     --sys-accent-primary: var(--brand-primary);
     --sys-fg-on-accent: var(--brand-primary-fg);
     --record-weight: var(--alpha-82);
     --tactile-flat: 0 0 #0000;
+    --mode-vivid-floor: 0.6;
+    --mode-vivid-ceiling: 1;
   }
 
   .dark [data-theme]:not([data-mode]),
@@ -118,10 +145,12 @@
   [data-mode='accent'] {
     color-scheme: dark;
     --sys-bg-default: var(--blue-700);
-    --sys-surface-default: var(--blue-800);
-    --sys-surface-highlight: var(--blue-700);
+    --sys-surface-default: var(--blue-600);
+    --sys-surface-highlight: var(--blue-500);
     --sys-surface-raised: var(--blue-700);
-    --sys-surface-sunken: var(--blue-900);
+    --sys-surface-sunken: var(--blue-800);
+    /* Tints mix into the sunken step, so small status text on them clears AA. */
+    --tone-tint-base: var(--sys-surface-sunken);
     --sys-surface-inverse: var(--bone-100);
     --sys-surface-inverse-muted: var(--blue-400);
     --sys-fg-primary: var(--white);
@@ -135,6 +164,8 @@
     --sys-fg-on-accent: var(--blue-800);
     --record-weight: var(--alpha-48);
     --tactile-flat: 0 0 #0000;
+    --mode-vivid-floor: 0.6;
+    --mode-vivid-ceiling: 1;
   }
 
   /* Derived roles: the clear wash, the subtle line, record, and shadows. */
@@ -206,7 +237,11 @@
     --tone-fg: var(--sys-fg-on-accent);
     --tone-ink: var(--tone-accent-ink);
     --tone-hover: color-mix(in oklab, var(--tone-solid), var(--black) var(--alpha-12));
-    --tone-tint: color-mix(in oklab, var(--tone-solid) var(--alpha-12), var(--sys-surface-default));
+    --tone-tint: color-mix(
+      in oklab,
+      var(--tone-solid) var(--alpha-12),
+      var(--tone-tint-base, var(--sys-surface-default))
+    );
   }
 
   /* Tones come after the defaults so a tone wins on the same element. */
@@ -243,6 +278,88 @@
   [data-tone='warning'],
   [data-tone='info'] {
     --tone-ink: color-mix(in oklch, var(--tone-solid) var(--alpha-40), var(--ink-gray));
+  }
+
+  /*
+   * Phases. A scope with data-phase="not-started | draft | review | check | complete" sets one
+   * workflow phase's colors as five names. Two bases: the solid (the hue, for filled controls) and
+   * the tint (the wash). On top: vivid, for rings, stripes and icons, the hue at full color with
+   * only its lightness moved so it reads on the wash; and on-solid, for text on the hue. The border
+   * edges the wash. Text on a wash stays neutral (fg-primary, fg-secondary). A data-stage
+   * scope sets the solid to that stage's color, and the same recipe gives the stage its own set.
+   * Each scope sets on-solid with its solid: bone 950 on light hues, white on dark ones.
+   */
+  [data-phase],
+  [data-stage] {
+    --phase-paper: oklch(from var(--sys-bg-default) l 0 none);
+    --phase-tint: color-mix(in oklch, var(--phase-solid) var(--alpha-32), var(--phase-paper));
+    --phase-border: color-mix(in oklch, var(--phase-solid) var(--alpha-48), var(--phase-paper));
+    --phase-vivid: oklch(
+      from var(--phase-solid) clamp(var(--mode-vivid-floor), l, var(--mode-vivid-ceiling)) c h
+    );
+  }
+
+  [data-phase='not-started'] {
+    --phase-solid: var(--sys-cat-gray);
+    --phase-on-solid: var(--bone-950);
+  }
+
+  [data-phase='draft'] {
+    --phase-solid: var(--sys-cat-amber);
+    --phase-on-solid: var(--bone-950);
+  }
+
+  [data-phase='review'] {
+    --phase-solid: var(--sys-cat-purple);
+    --phase-on-solid: var(--white);
+  }
+
+  [data-phase='check'] {
+    --phase-solid: var(--sys-cat-blue);
+    --phase-on-solid: var(--white);
+  }
+
+  [data-phase='complete'] {
+    --phase-solid: var(--sys-cat-green);
+    --phase-on-solid: var(--white);
+  }
+
+  /*
+   * Stages. Each sets the solid from its stage token, and the text that reads on it; the recipe
+   * above does the rest. They
+   * come after the phases so a stage wins on an element that sets both.
+   */
+  [data-stage='not-started'] {
+    --phase-solid: var(--sys-stage-not-started);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='drafting'] {
+    --phase-solid: var(--sys-stage-drafting);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='peer'] {
+    --phase-solid: var(--sys-stage-peer);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='community'] {
+    --phase-solid: var(--sys-stage-community);
+    --phase-on-solid: var(--white);
+  }
+  [data-stage='linguist'] {
+    --phase-solid: var(--sys-stage-linguist);
+    --phase-on-solid: var(--white);
+  }
+  [data-stage='theological'] {
+    --phase-solid: var(--sys-stage-theological);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='consultant'] {
+    --phase-solid: var(--sys-stage-consultant);
+    --phase-on-solid: var(--bone-950);
+  }
+  [data-stage='complete'] {
+    --phase-solid: var(--sys-stage-complete);
+    --phase-on-solid: var(--white);
   }
 
   /*

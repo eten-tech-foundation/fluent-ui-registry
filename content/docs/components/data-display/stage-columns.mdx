@@ -52,6 +52,9 @@ long chapter stands taller than a short one. Done work stacks at the bottom, and
 nothing in it shows as not started. The columns use the
 [stage colors](/docs/foundations/color#workflow-stages).
 
+Count by status instead, like `{ linguist_check: 2, consultant_check: 1 }`. Stages and statuses
+can share a column; they stack in workflow order.
+
 `StageColumns` is one image to screen readers. Pass `label` as a translated summary of the whole
 book, like “Mark, 16 chapters: 3 complete, 6 in progress.”
 
@@ -111,7 +114,7 @@ buttons and the page.
   data={[
     {
       name: 'columns',
-      type: '{ id: string; counts: Partial<Record<Stage, number>> }[]',
+      type: '{ id: string; counts: Partial<Record<Stage | Status, number>> }[]',
       required: true,
       description: 'One entry per column, in reading order.',
     },
@@ -131,7 +134,7 @@ buttons and the page.
   data={[
     {
       name: 'columns',
-      type: '{ id: string; counts: Partial<Record<Stage, number>>; label: string; marker?: ReactNode }[]',
+      type: '{ id: string; counts: Partial<Record<Stage | Status, number>>; label: string; marker?: ReactNode }[]',
       required: true,
       description:
         'One entry per column. label is what screen readers say for it; marker shows under it.',

@@ -108,7 +108,7 @@ export function TeamRail({
               key={i}
               className={cn(
                 'flex-1 rounded-[2px]',
-                i === weeklyMoves.length - 1 ? 'bg-accent-primary' : 'bg-stage-advanced/30'
+                i === weeklyMoves.length - 1 ? 'bg-accent-primary' : 'bg-surface-inverse-muted'
               )}
               style={{ height: `${(value / max) * 100}%` }}
             />

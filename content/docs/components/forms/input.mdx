@@ -5,6 +5,11 @@ description: A single line of text.
 
 import { InputDemo, InputSearch, InputStates } from './input.demo';
 
+<Callout type='info' title='Shared with Fluent Mobile'>
+  One input shape for both apps. `lg` (48px) is Fluent Mobile's, its smallest touch target, like
+  the sign-in fields; `sm` and `md` are web's. Change them together.
+</Callout>
+
 <ComponentPreview>
 <Preview>
   <InputDemo />
@@ -58,6 +63,8 @@ import { Input } from '@/components/fluent/input';
 
 ### Size and state
 
+`sm` is 32px for dense rows and `md` 38px for forms. `lg` is 48px, the touch size on mobile.
+
 <ComponentPreview>
 <Preview>
   <InputStates />
@@ -75,7 +82,12 @@ import { Input } from '@/components/fluent/input';
 
 <PropsTable
   data={[
-    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '32 or 38px tall.' },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: '32, 38, or 48px tall. Lg is the mobile touch size.',
+    },
     { name: '…', type: 'InputHTMLAttributes', description: 'Every native input attribute.' },
   ]}
 />
