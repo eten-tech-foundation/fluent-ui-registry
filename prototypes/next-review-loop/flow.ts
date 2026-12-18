@@ -169,8 +169,9 @@ export const nextReviewLoopFlow = defineFlow({
     },
     takes: {
       title: 'Take mode · Joseph hears the comments',
+      agreed: { by: 'Chad W', date: '2026-12-18' },
       description:
-        'Once Mark 14 comes back: Joseph’s official take with every comment on it, starting on the first. Re-record opens the player in Record mode.',
+        'In Community Review: Joseph’s official take with the Peer Check comments on it, starting on the first. Re-record opens the player in Record mode.',
       figma: figma('3576-3982'),
     },
   },
@@ -209,6 +210,11 @@ export const nextReviewLoopFlow = defineFlow({
       id: 'review-book',
       title: 'Or from the Mark book',
       steps: ['home-peer', 'book-peer', 'passage-peer', 'review'],
+    },
+    {
+      id: 'community-changes',
+      title: 'In Community Review, Joseph hears the comments and re-records',
+      steps: ['home-many', 'takes', 'passage-record'],
     },
     {
       id: 'changes',
@@ -394,13 +400,6 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'passage-changes',
-      kind: 'backlog',
-      by: 'Chad W',
-      date: '2026-12-16',
-      text: 'V1 has no Send back: a peer check sends the chapter on to Community Review, where the changes happen. This screen waits in the backlog until users ask for a send back.',
-    },
-    {
-      on: 'takes',
       kind: 'backlog',
       by: 'Chad W',
       date: '2026-12-16',
