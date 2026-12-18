@@ -24,6 +24,7 @@ import {
   RangeWaveform,
   type RangeWaveformMode,
   type ReviewRange,
+  SCALED_ZONE_HEIGHT,
 } from '@/registry/web/ui/range-waveform';
 import { formatTime } from '@/registry/web/ui/waveform';
 import { Word } from '@/registry/web/ui/word';
@@ -38,6 +39,58 @@ type Comment = SavedComment & RangeComment;
 
 const commentLabel = (c: RangeComment) =>
   `${c.author}’s comment, ${formatTime(c.start)} to ${formatTime(c.end)}`;
+
+/** As on Fluent Mobile: the most the text gives up is the zone at 1.75×, about two lines. */
+const MAX_GROW = SCALED_ZONE_HEIGHT * 0.75;
+/** One arrow key on the handle. */
+const GROW_STEP = MAX_GROW / 4;
+
+/**
+ * The pane handle, as on Fluent Mobile's Range Review: dragging it up zooms the waveform in with the
+ * room the text gives up, and dragging it down zooms back out.
+ */
+function PaneHandle({
+  grow,
+  onGrow,
+}: {
+  grow: number;
+  onGrow: React.Dispatch<React.SetStateAction<number>>;
+}) {
+  const from = React.useRef<{ y: number; grow: number } | null>(null);
+  const clampGrow = (next: number) => Math.min(MAX_GROW, Math.max(0, next));
+  const zoom = Math.round((1 + grow / SCALED_ZONE_HEIGHT) * 100);
+  return (
+    <div
+      aria-label='Waveform zoom'
+      aria-valuemax={Math.round((1 + MAX_GROW / SCALED_ZONE_HEIGHT) * 100)}
+      aria-valuemin={100}
+      aria-valuenow={zoom}
+      aria-valuetext={`${zoom}%`}
+      className='flex shrink-0 cursor-row-resize touch-none justify-center py-4 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
+      onKeyDown={event => {
+        const up = event.key === 'ArrowUp' || event.key === 'ArrowRight';
+        const down = event.key === 'ArrowDown' || event.key === 'ArrowLeft';
+        if (!up && !down) return;
+        event.preventDefault();
+        onGrow(g => clampGrow(g + (up ? GROW_STEP : -GROW_STEP)));
+      }}
+      onPointerCancel={() => (from.current = null)}
+      onPointerDown={event => {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        from.current = { y: event.clientY, grow };
+      }}
+      onPointerMove={event => {
+        // Up is negative: the text gives up what the finger travels.
+        if (from.current) onGrow(clampGrow(from.current.grow - (event.clientY - from.current.y)));
+      }}
+      onPointerUp={() => (from.current = null)}
+      role='slider'
+      tabIndex={0}
+    >
+      <span className='h-1 w-10 rounded-full bg-fg-secondary opacity-(--opacity-disabled)' />
+    </div>
+  );
+}
 
 /** "Verse 18" or "Verses 18, 19", or nothing for the whole pericope. */
 const versesLabel = (picked?: number[]) =>
@@ -128,6 +181,7 @@ function TakeModeBody({
   // A reviewer starts on the text; someone hearing comments starts on the comments.
   const [textOn, setTextOn] = React.useState(canComment);
   const [picked, setPicked] = React.useState<number[]>([]);
+  const [grow, setGrow] = React.useState(0);
 
   const commenting = canComment;
   const recording = mode === 'recording';
@@ -255,41 +309,14 @@ function TakeModeBody({
           {textOn ? (
             // The text isn't timed to the take, so nothing in it lights up or follows playback: the
             // reviewer scrolls it. The range on the waveform is what a comment is anchored to.
-            <div className='flex h-full flex-col'>
-              <div className='min-h-0 flex-1 overflow-y-auto pt-10 pb-12'>
-                <div className='ms-[56px] me-6 flex flex-wrap gap-y-1'>
-                  {script.map((w, i) => (
-                    <Word key={i} size='lead' variant={w.verse ? 'verse' : 'plain'}>
-                      {w.text}
-                    </Word>
-                  ))}
-                </div>
+            <div className='h-full overflow-y-auto pt-10 pb-12'>
+              <div className='mx-4 flex flex-wrap gap-y-1'>
+                {script.map((w, i) => (
+                  <Word key={i} size='lead' variant={w.verse ? 'verse' : 'plain'}>
+                    {w.text}
+                  </Word>
+                ))}
               </div>
-              {busy ? (
-                <div className='flex shrink-0 flex-col gap-3 px-5 pt-2 pb-3'>
-                  <div className='flex items-start gap-3'>
-                    <Avatar name={me} ring='recording' size='md' />
-                    {recording ? (
-                      <NoteCardRecording className='flex-1' levels={live} rangeLabel={rangeLabel} />
-                    ) : (
-                      <NoteCardWriting
-                        author={me}
-                        className='flex-1'
-                        onSave={() => {
-                          save({ text: (writing ?? '').trim() });
-                          setWriting(null);
-                        }}
-                        onValueChange={setWriting}
-                        rangeLabel={rangeLabel}
-                        value={writing ?? ''}
-                      />
-                    )}
-                  </div>
-                  <div className='ms-14'>
-                    <VersePicker onChange={setPicked} picked={picked} />
-                  </div>
-                </div>
-              ) : null}
             </div>
           ) : (
             <div className='flex h-full flex-col gap-3 overflow-y-auto py-3 ps-5 pe-6'>
@@ -319,40 +346,43 @@ function TakeModeBody({
                   </div>
                 </div>
               ))}
-              {recording ? (
-                <div className='flex items-center gap-3'>
-                  <Avatar name={me} ring='recording' size='md' />
-                  <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
-                </div>
-              ) : null}
-              {writing !== null ? (
-                <div className='flex items-start gap-3'>
-                  <Avatar name={me} ring='recording' size='md' />
-                  <NoteCardWriting
-                    author={me}
-                    className='flex-1'
-                    onSave={() => {
-                      save({ text: writing.trim() });
-                      setWriting(null);
-                    }}
-                    onValueChange={setWriting}
-                    rangeLabel={rangeLabel}
-                    value={writing}
-                  />
-                </div>
-              ) : null}
-              {busy ? (
-                <div className='ms-14'>
-                  <VersePicker onChange={setPicked} picked={picked} />
-                </div>
-              ) : null}
             </div>
           )}
           <div className='pointer-events-none absolute inset-x-0 top-0 h-12 bg-linear-to-b from-bg-default to-transparent' />
           <div className='pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-bg-default to-transparent' />
         </div>
 
-        <div className='shrink-0 pt-2'>
+        {busy ? (
+          // Over the pane handle and the markers' room, so the tail ends just above the range.
+          <div className='relative z-10 -mb-17 flex shrink-0 flex-col gap-3 px-5 pt-2'>
+            <VersePicker onChange={setPicked} picked={picked} />
+            {/* The range always sits at the waveform's center, so the tail at the center points at it. */}
+            <div className='relative flex justify-center'>
+              {recording ? (
+                <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
+              ) : (
+                <NoteCardWriting
+                  author={me}
+                  className='w-full'
+                  onSave={() => {
+                    save({ text: (writing ?? '').trim() });
+                    setWriting(null);
+                  }}
+                  onValueChange={setWriting}
+                  rangeLabel={rangeLabel}
+                  value={writing ?? ''}
+                />
+              )}
+              <span
+                aria-hidden
+                className='absolute -bottom-1.5 size-3.5 rotate-45 border-r-2 border-b-2 border-accent-comment bg-surface-sunken'
+              />
+            </div>
+          </div>
+        ) : null}
+
+        <PaneHandle grow={grow} onGrow={setGrow} />
+        <div className='shrink-0'>
           <RangeWaveform
             commentLabel={commentLabel}
             comments={shown}
@@ -368,6 +398,7 @@ function TakeModeBody({
             onSelectComment={select}
             playhead={playhead}
             range={range}
+            scale={1 + grow / SCALED_ZONE_HEIGHT}
             selectedId={selectedId}
           />
         </div>

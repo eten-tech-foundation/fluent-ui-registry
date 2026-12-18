@@ -583,6 +583,13 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'review',
+      kind: 'decision',
+      by: 'Joseph Skager',
+      date: '2026-12-18',
+      text: 'The text is a reference and nothing is pinned to it, so it spans the width with no gutter, here and when Joseph hears the comments. The comment Ravi records or writes is tied to the range instead: it sits right above the waveform and points at the range, with the verse chips above it. The pane handle between the text and the waveform, as on Fluent Mobile, zooms the waveform in with the room the text gives up.',
+    },
+    {
+      on: 'review',
       kind: 'backlog',
       by: 'Joseph Skager',
       date: '2026-12-18',
