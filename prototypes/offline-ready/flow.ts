@@ -269,10 +269,10 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'sync',
-      kind: 'question',
+      kind: 'backlog',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'A failed upload says the same thing whatever the reason. The app shows the error itself: a dropped connection, a chapter that moved on without you, or being removed from the project, which #855 holds rather than fails. Does each reason need its own words and its own next step?',
+      text: 'Not for MVP: a failed upload says the same thing whatever the reason. Later, a dropped connection, a chapter that moved on without you, and being removed from the project (which #855 holds rather than fails) could each get their own words and next step.',
     },
     {
       on: 'sync',
@@ -367,10 +367,10 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'offline',
-      kind: 'question',
+      kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'Books lists every book in the project, not only assigned ones, since your own chapters already download on their own. A whole-Bible project makes it long. List books with something on the phone or assigned to you, then an All books row?',
+      text: 'Books lists every book in the project for now, not only assigned ones, since your own chapters already download on their own. A whole-Bible project makes it long; if that hurts, list books with something on the phone or assigned to you, then an All books row.',
     },
     {
       on: 'offline',
@@ -402,10 +402,10 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'download-book',
-      kind: 'question',
+      kind: 'backlog',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'There’s no way to pick several chapters at once: it’s the rest of Mark, or one chapter at a time from the book page. Add Choose chapters, with a checklist of what isn’t on the phone and a running total?',
+      text: 'Not for MVP: picking several chapters at once. For now it’s the rest of Mark, or one chapter at a time from the book page. Later, Choose chapters could list what isn’t on the phone, with a running total.',
     },
     {
       on: 'download-book',
@@ -423,10 +423,10 @@ export const offlineReadyFlow = defineFlow({
     },
     {
       on: 'free-space',
-      kind: 'todo',
+      kind: 'backlog',
       by: 'Joseph Skager',
-      date: '2026-12-15',
-      text: 'An Android notification while a big download runs in the background, with Pause.',
+      date: '2026-12-18',
+      text: 'Not for MVP: an Android notification while a big download runs in the background, with Pause.',
     },
   ],
 });
