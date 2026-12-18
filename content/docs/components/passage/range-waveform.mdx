@@ -3,7 +3,7 @@ title: Range waveform
 description: Range Review's waveform, scrolling under a fixed window, with comment bands and markers.
 ---
 
-import { RangeWaveformDemo } from './range-waveform.demo';
+import { RangeWaveformDemo, RangeWaveformZoom } from './range-waveform.demo';
 
 <Callout type='info' title='Mobile only'>
   Built for Fluent Mobile's screens, ported from its component gallery (Review › Range Review). Fluent's
@@ -65,6 +65,27 @@ import { RangeWaveform } from '@/components/fluent/range-waveform';
 />
 ```
 
+## Examples
+
+### Zoom
+
+`scale` zooms the zone in, as Fluent Mobile's review does when the handle above it is dragged up.
+The waveform row, its bars, and the markers grow by it. Time widens by it while the range still fits
+the frame, so a zoomed-in range can't grow past the frame. The chip and play knob keep their size.
+
+<ComponentPreview>
+<Preview>
+  <RangeWaveformZoom />
+</Preview>
+<Code>
+
+```tsx file=./range-waveform.demo.tsx#region=RangeWaveformZoom
+
+```
+
+</Code>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable
@@ -84,6 +105,12 @@ import { RangeWaveform } from '@/components/fluent/range-waveform';
     { name: 'selectedId', type: 'string | null' },
     { name: 'onSelectComment', type: '(id: string) => void' },
     { name: 'onPlay', type: '() => void', description: 'The play knob under the window.' },
+    {
+      name: 'scale',
+      type: 'number',
+      default: '1',
+      description: 'Zooms the zone in. Heights grow by it; time widens by it while the range fits.',
+    },
     { name: 'label', type: 'string', default: "'Range'", description: 'The slider’s name.' },
     { name: 'hint', type: 'string', description: 'How to work the slider from a keyboard.' },
     { name: 'valueText', type: '(range, duration) => string', description: 'Defaults to "0:10 to 0:17 of 0:52".' },

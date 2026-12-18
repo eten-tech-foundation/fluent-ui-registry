@@ -19,7 +19,7 @@ const DURATION = 52;
 const levels = speech(DURATION * BARS_PER_SECOND);
 
 // #region RangeWaveformDemo
-export function RangeWaveformDemo() {
+export function RangeWaveformDemo({ scale }: { scale?: number }) {
   const [range, setRange] = React.useState<ReviewRange>({ start: 1, end: 8 });
   const [mode, setMode] = React.useState<RangeWaveformMode>('idle');
   const [playhead, setPlayhead] = React.useState(0);
@@ -64,6 +64,7 @@ export function RangeWaveformDemo() {
           }}
           playhead={playhead}
           range={range}
+          scale={scale}
           selectedId={selectedId}
         />
         <p className='px-6 pb-4 text-title text-fg-primary'>
@@ -111,3 +112,9 @@ export function RangeWaveformDemo() {
   );
 }
 // #endregion RangeWaveformDemo
+
+// #region RangeWaveformZoom
+export function RangeWaveformZoom() {
+  return <RangeWaveformDemo scale={1.75} />;
+}
+// #endregion RangeWaveformZoom
