@@ -16,10 +16,18 @@ import {
 import { Switch } from '@/registry/web/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 
+import { AgreedCard } from './agreed';
 import { edgeStyles } from './canvas/edges';
-import { noteTones } from './canvas/notes';
-import { deviceSizes, type Flow, type FlowState, type LinkKind, linkKinds } from './define';
-import { findGaps, linksFrom, linksTo, notesOn } from './graph';
+import {
+  deviceSizes,
+  type Flow,
+  type FlowState,
+  type LinkKind,
+  linkKinds,
+  type NoteDef,
+} from './define';
+import { findGaps, linksFrom, linksTo, noteAuthors, notesByDay, notesOn } from './graph';
+import { formatNoteDate, NoteAuthorFilter, NoteAvatar, NoteByline, noteTones } from './note';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -365,15 +373,19 @@ function Inspector({
       </div>
       <LinkList flow={flow} links={inbound} side='from' title='Comes from' onSelect={onSelect} />
       <LinkList flow={flow} links={outbound} side='to' title='Goes to' onSelect={onSelect} />
+      {screen.agreed ? <AgreedCard agreed={screen.agreed} /> : null}
       {notes.map((note, index) => (
-        <p
-          className='rounded-box bg-tone-tint p-3 text-body-sm text-fg-primary'
+        <div
+          className='flex flex-col gap-2 rounded-box bg-tone-tint p-3 text-body-sm text-fg-primary'
           data-tone={noteTones[note.kind].tone}
           key={index}
         >
-          <span className='block text-overline text-tone-ink'>{noteTones[note.kind].label}</span>
-          {note.text}
-        </p>
+          <span className='flex flex-col gap-1.5'>
+            <span className='text-overline text-tone-ink'>{noteTones[note.kind].label}</span>
+            <NoteByline className='text-body-sm text-tone-ink' note={note} />
+          </span>
+          <p>{note.text}</p>
+        </div>
       ))}
     </Section>
   );
@@ -460,18 +472,65 @@ function GapsSection({ flow, onSelect }: { flow: Flow; onSelect: (id: string) =>
           </li>
         ))}
       </GapGroup>
-      <GapGroup empty='No open notes.' title='Notes'>
-        {gaps.notes.map((note, index) => (
-          <li className='flex flex-col gap-0.5' key={index}>
-            <span className='flex items-center gap-1.5'>
-              <Badge tone={noteTones[note.kind].tone}>{noteTones[note.kind].label}</Badge>
-              <ScreenButton flow={flow} id={note.on} onSelect={onSelect} />
-            </span>
-            <span className='text-fg-secondary'>{note.text}</span>
-          </li>
-        ))}
-      </GapGroup>
+      <NotesTimeline flow={flow} notes={gaps.notes} onSelect={onSelect} />
     </Section>
+  );
+}
+
+/** The flow's notes by day, newest first, narrowed to one person's when there are several. */
+function NotesTimeline({
+  flow,
+  notes,
+  onSelect,
+}: {
+  flow: Flow;
+  notes: readonly NoteDef[];
+  onSelect: (id: string) => void;
+}) {
+  const [author, setAuthor] = React.useState<string | null>(null);
+  const authors = React.useMemo(() => noteAuthors(notes), [notes]);
+  const days = React.useMemo(
+    () => notesByDay(author ? notes.filter(note => note.by === author) : notes),
+    [notes, author]
+  );
+
+  return (
+    <div className='flex flex-col gap-3'>
+      <p className='text-meta text-fg-secondary'>Notes</p>
+      {authors.length > 1 ? (
+        <NoteAuthorFilter
+          authors={authors}
+          total={notes.length}
+          value={author}
+          onValueChange={setAuthor}
+        />
+      ) : null}
+      {days.length ? (
+        days.map(day => (
+          <section className='flex flex-col gap-2' key={day.date}>
+            <h3 className='text-meta text-fg-secondary'>
+              <time dateTime={day.date}>{formatNoteDate(day.date)}</time>
+            </h3>
+            <ul className='flex flex-col gap-3 text-body-sm'>
+              {day.notes.map((note, index) => (
+                <li className='flex gap-2' key={index}>
+                  <NoteAvatar label={note.by} person={note.by} size='sm' title={note.by} />
+                  <span className='flex min-w-0 flex-col gap-0.5'>
+                    <span className='flex flex-wrap items-center gap-1.5'>
+                      <Badge tone={noteTones[note.kind].tone}>{noteTones[note.kind].label}</Badge>
+                      <ScreenButton flow={flow} id={note.on} onSelect={onSelect} />
+                    </span>
+                    <span className='text-fg-secondary'>{note.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <p className='text-body-sm text-fg-inactive'>No open notes.</p>
+      )}
+    </div>
   );
 }
 

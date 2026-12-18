@@ -47,6 +47,19 @@ export interface ScreenDef {
    * the canvas, like a chapter page at every stage. The prototype still shows it once.
    */
   variants?: ScreenVariants;
+  /**
+   * The screen is the direction: build it as drawn. Only a built screen with no open question or
+   * todo can be agreed. Changing an agreed screen's design takes this off until it's agreed again.
+   */
+  agreed?: Agreement;
+}
+
+/** Who agreed a screen is the direction, and when. */
+export interface Agreement {
+  /** The person who agreed, by the name they go by, like a note's `by`. */
+  by: string;
+  /** The day they agreed, as `YYYY-MM-DD`. */
+  date: string;
 }
 
 export interface ScreenVariants {
@@ -78,6 +91,13 @@ export interface LinkDef {
 export interface NoteDef {
   on: string;
   kind: NoteKind;
+  /**
+   * The person whose question or decision it is, by the name they go by, like "Chad W". Not the
+   * agent that typed it. The canvas shows their initials.
+   */
+  by: string;
+  /** The day it was written or last changed, as `YYYY-MM-DD`. */
+  date: string;
   text: string;
 }
 

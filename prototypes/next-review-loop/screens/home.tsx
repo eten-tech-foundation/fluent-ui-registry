@@ -5,47 +5,59 @@ import * as React from 'react';
 
 import { ProtoLink } from '@/components/prototype/proto-link';
 import { useProto } from '@/components/prototype/provider';
-import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { cn } from '@/registry/web/lib/cn';
+import { AttentionCard } from '@/registry/web/ui/attention-card';
 import { CoverFace } from '@/registry/web/ui/cover';
 
-import { chapter, joseph, passages, project, versesOf } from '../data';
-import { HomeShell, SendStatus, useCanSend, useQueuedSend, useStageLabel } from '../parts';
+import { chapter, joseph, passages, project, stageLabels, versesOf } from '../data';
+import { HomeShell, useQueuedSend, useStageLabel } from '../parts';
 
 const current = passages.find(p => p.current)!;
 
-/** Joseph's Home: Send once Mark 14 is recorded (Q29), Next up, then his books. */
+/**
+ * Joseph's Home: Next up, then his books. Once every passage in Mark 14 is recorded, and until it's
+ * sent, Q29's Send card sits above Next up as a one-card carousel: full width, as a lone card is on
+ * the several-things Home.
+ */
 export function HomeScreen() {
   const { state } = useProto();
   useQueuedSend();
-  const ready = useCanSend();
+  const canSend = state.recorded === true && state.send === 'none';
+  return (
+    <HomeShell bookLink='home.book' person={joseph}>
+      {canSend ? (
+        <div aria-label='Needs you' className='px-5 pt-4 pb-1.5' role='region'>
+          <ProtoLink link='home.send'>
+            <AttentionCard
+              className='gap-2 p-3 [&_.line-clamp-3]:line-clamp-1'
+              eyebrow={`${chapter.name} is recorded`}
+              icon={<ChatsCircleIcon weight='fill' />}
+              stage='peer_check'
+              title={`Send ${chapter.name} to ${stageLabels.peer}`}
+            />
+          </ProtoLink>
+        </div>
+      ) : null}
+      <NextUp link='home.next-up' />
+    </HomeShell>
+  );
+}
+
+/** Joseph's Next up: the heading and the passage he records next. */
+export function NextUp({ link, children }: { link: string; children?: React.ReactNode }) {
+  const { state } = useProto();
   const stage = useStageLabel();
   const recorded = state.recorded === true;
   const status = `${stage} · ${project.milestone}`;
   const action = recorded ? 'Start recording' : 'Keep recording';
-
-  const attention = ready ? (
-    <ProtoLink link='home.send'>
-      <AttentionCard
-        eyebrow='Ready to send'
-        icon={<ChatsCircleIcon weight='fill' />}
-        stage='peer_check'
-        title={`Send ${chapter.name} to your peers`}
-      />
-    </ProtoLink>
-  ) : (
-    <SendStatus />
-  );
-
   return (
-    <HomeShell attention={attention} bookLink='home.book' person={joseph}>
-      <section>
-        <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
-        <ProtoLink link='home.next-up'>
-          <NextUpCard action={action} recorded={recorded} status={status} />
-        </ProtoLink>
-      </section>
-    </HomeShell>
+    <section>
+      <h2 className='px-5 pt-6 pb-3 text-title text-fg-primary'>Next up</h2>
+      <ProtoLink link={link}>
+        <NextUpCard action={action} recorded={recorded} status={status} />
+      </ProtoLink>
+      {children}
+    </section>
   );
 }
 

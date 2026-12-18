@@ -86,6 +86,108 @@ export const stageLabels: Record<Stage, string> = {
   complete: 'Complete',
 };
 
+/** One thing on Home that needs Joseph, as an attention card. */
+export interface HomeCard {
+  id: string;
+  kind: 'send' | 'peer' | 'comments';
+  stage: 'peer_check' | 'community_review';
+  eyebrow: string;
+  title: string;
+  faces?: string[];
+  /**
+   * A chapter someone else sent Joseph to check or hear. It stays under Next up's Checking and
+   * observing as a whole-chapter tile; the card only says it arrived.
+   */
+  check?: { book: string; number: number; verses: number };
+  /** Why the card waits in the backlog, if it does. It's flagged, and gone with flags off. */
+  backlog?: string;
+}
+
+/** Things needing Joseph, in the order they arrived. `cardsFor` picks how many and orders them. */
+export const homeCards: HomeCard[] = [
+  {
+    id: 'peer-mark-15',
+    kind: 'peer',
+    stage: 'peer_check',
+    eyebrow: stageLabels.peer,
+    title: 'Review Grace’s Mark 15',
+    faces: ['Grace'],
+    check: { book: 'Mark', number: 15, verses: 47 },
+  },
+  {
+    id: 'comments-mark-13',
+    kind: 'comments',
+    stage: 'community_review',
+    eyebrow: stageLabels.community,
+    title: 'Hear Ravi’s 3 comments on Mark 13',
+    faces: ['Ravi'],
+    check: { book: 'Mark', number: 13, verses: 37 },
+  },
+  {
+    id: 'send-mark-14',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Mark 14 is recorded',
+    title: `Send Mark 14 to ${stageLabels.peer}`,
+  },
+  {
+    id: 'send-ruth-2',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Ruth 2 is recorded',
+    title: `Send Ruth 2 to ${stageLabels.peer}`,
+  },
+  {
+    id: 'peer-mark-16',
+    kind: 'peer',
+    stage: 'peer_check',
+    eyebrow: stageLabels.peer,
+    title: 'Review Naomi’s Mark 16',
+    faces: ['Naomi'],
+    check: { book: 'Mark', number: 16, verses: 20 },
+  },
+  {
+    id: 'send-ruth-3',
+    kind: 'send',
+    stage: 'peer_check',
+    eyebrow: 'Ruth 3 is recorded',
+    title: `Send Ruth 3 to ${stageLabels.peer}`,
+  },
+];
+
+const rank: Record<HomeCard['kind'], number> = { peer: 0, comments: 1, send: 2 };
+
+/**
+ * The first `count` things to arrive, in the order Home draws them: what someone else is waiting on
+ * first (peer checks, then comments to hear), then Joseph's own chapters to send, and within each,
+ * oldest first. Without `backlog`, backlog cards aren't among them.
+ */
+export function cardsFor(count: number, backlog = true): HomeCard[] {
+  return homeCards
+    .filter(card => backlog || !card.backlog)
+    .slice(0, count)
+    .sort((a, b) => rank[a.kind] - rank[b.kind]);
+}
+
+/**
+ * Chapters to check or hear among the first `count` things to arrive, for Checking and observing:
+ * peer checks, then Community Review, oldest first. Unlike the cards, none wait past four.
+ */
+export function checksFor(count: number, backlog = true): HomeCard[] {
+  return homeCards
+    .filter(card => card.check && (backlog || !card.backlog))
+    .filter(card => homeCards.indexOf(card) < count)
+    .sort((a, b) => rank[a.kind] - rank[b.kind]);
+}
+
+/** For the `count` knob: how many things need Joseph at once. */
+export const cardCounts = [
+  { value: '1', label: 'One thing' },
+  { value: '2', label: 'Two things' },
+  { value: '4', label: 'Four things' },
+  { value: '6', label: 'Six things, four shown' },
+] as const;
+
 /** Mark 14:17–21, World English Bible. */
 export const verses = [
   { number: 17, text: 'When it was evening he came with the twelve.' },

@@ -25,6 +25,9 @@ export function briefFor(flow: Flow, screenId: string, url: string): string {
     screen.description ?? '',
     '',
     `- Prototype: \`${flow.id}\`, screen \`${screenId}\`${screen.stub ? ' (stub, not built yet)' : ''}`,
+    screen.agreed
+      ? `- Agreed by ${screen.agreed.by} on ${screen.agreed.date}: the direction. Changing its design means asking them and taking \`agreed\` off.`
+      : null,
     `- App: ${flow.device === 'phone' ? 'Fluent Mobile (Android)' : 'Fluent web'}`,
     `- Flow file: \`${flowFile(flow.id)}\``,
     screen.stub ? null : `- Screen file: \`${screenFile(flow.id, screenId)}\``,
@@ -53,7 +56,7 @@ export function briefFor(flow: Flow, screenId: string, url: string): string {
     ),
     ...section(
       'Notes',
-      notes.map(note => `- ${note.kind}: ${note.text}`)
+      notes.map(note => `- ${note.kind} (${note.by}, ${note.date}): ${note.text}`)
     ),
   ]
     .join('\n')
