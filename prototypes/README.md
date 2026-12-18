@@ -53,6 +53,12 @@ agents can read it.
   `date`, the day it was written or last changed, as `YYYY-MM-DD`. The canvas and the panel show
   the author's initials and the date, and the Gaps tab lists notes by day and filters them by
   person.
+- **Agreed** screens are the direction: build them as drawn. `agreed: { by, date }` on a screen,
+  signed and dated like a note, puts an Agreed badge by its name on the canvas and who agreed in the
+  panel. Only a built screen with no open `question` or `todo` can be agreed; the integrity test
+  checks. Once a screen is agreed, its notes that still apply are what was agreed, and the panel
+  lists them right under the Agreed card; rewrite or delete the ones that no longer apply.
+  Changing an agreed screen's design takes `agreed` off until it's agreed again.
 - **Flags** mark the part of a screen a `new` or `backlog` note is about. Wrap it in
   `<ProtoFlag kind='backlog' label='…'>` from `components/prototype/flag`: a dashed outline and a
   tag, with the label on hover. The panel's "New and backlog flags" switch hides them all, for a

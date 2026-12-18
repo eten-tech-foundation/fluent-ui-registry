@@ -83,6 +83,11 @@ export function notesOn(flow: Flow, screenId: string): NoteDef[] {
   return (flow.notes ?? []).filter(note => note.on === screenId);
 }
 
+/** The notes that keep a screen from being agreed: its open questions and todos. */
+export function openNotesOn(flow: Flow, screenId: string): NoteDef[] {
+  return notesOn(flow, screenId).filter(note => note.kind === 'question' || note.kind === 'todo');
+}
+
 /** Who wrote the notes and how many each, most first. */
 export function noteAuthors(notes: readonly NoteDef[]): { name: string; count: number }[] {
   const counts = new Map<string, number>();

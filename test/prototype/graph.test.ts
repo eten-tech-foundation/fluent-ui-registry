@@ -6,6 +6,7 @@ import {
   goRoot,
   noteAuthors,
   notesByDay,
+  openNotesOn,
   pathTo,
 } from '@/components/prototype/graph';
 
@@ -76,6 +77,12 @@ describe('prototype graph', () => {
     expect(gaps.related.map(link => link.id)).toEqual(['detail~home']);
     expect(gaps.conditional.map(link => link.id)).toEqual(['menu.detail']);
     expect(gaps.notes).toHaveLength(3);
+  });
+
+  it('finds the open questions and todos that keep a screen from being agreed', () => {
+    expect(openNotesOn(flow, 'detail').map(note => note.text)).toEqual(['Who sees this?']);
+    expect(openNotesOn(flow, 'home').map(note => note.text)).toEqual(['Empty state.']);
+    expect(openNotesOn(flow, 'list')).toEqual([]);
   });
 
   it('counts who wrote the notes, most first', () => {

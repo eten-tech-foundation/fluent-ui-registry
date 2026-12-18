@@ -16,6 +16,7 @@ import {
 import { Switch } from '@/registry/web/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/web/ui/tabs';
 
+import { AgreedCard } from './agreed';
 import { edgeStyles } from './canvas/edges';
 import {
   deviceSizes,
@@ -372,6 +373,7 @@ function Inspector({
       </div>
       <LinkList flow={flow} links={inbound} side='from' title='Comes from' onSelect={onSelect} />
       <LinkList flow={flow} links={outbound} side='to' title='Goes to' onSelect={onSelect} />
+      {screen.agreed ? <AgreedCard agreed={screen.agreed} /> : null}
       {notes.map((note, index) => (
         <div
           className='flex flex-col gap-2 rounded-box bg-tone-tint p-3 text-body-sm text-fg-primary'

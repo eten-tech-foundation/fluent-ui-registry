@@ -39,6 +39,21 @@ explains the flow data, link kinds, and why screens are iframes.
    The canvas shows each note with the author's initials and the date. The panel's Gaps tab lists
    notes by day, newest first, and filters them by person.
 
+8. Mark a screen `agreed` only when the person you're working with says it's the direction, never on
+   your own judgment. Sign and date it like a note:
+
+   ```ts
+   home: { title: 'Home · Joseph', agreed: { by: 'Joseph Skager', date: '2026-12-17' } }
+   ```
+
+   - Only a built screen with no open `question` or `todo` on it can be agreed. Settle those with the
+     person first; the integrity test refuses the rest.
+   - Right after agreeing, go through the screen's notes with the person. The ones that still apply
+     are what was agreed, and the panel lists them right under the Agreed card. Rewrite or delete
+     the ones that don't, like a decision since replaced or a note about a version that's gone.
+   - Changing an agreed screen's design, beyond fixing a typo, takes `agreed` off until it's agreed
+     again. Ask before doing it, and say in your hand-back that you did.
+
 ## Screens
 
 - One file per built screen at `prototypes/<id>/screens/<screen>.tsx`, bound in `prototypes/<id>/index.ts`.
@@ -52,7 +67,8 @@ explains the flow data, link kinds, and why screens are iframes.
 ## Check
 
 1. `pnpm test test/prototype` — the integrity test names any dangling id, unbound screen, unlinked step,
-   link without a trigger, or note without an author and a `YYYY-MM-DD` date.
+   link without a trigger, note without an author and a `YYYY-MM-DD` date, or agreed screen that's
+   unsigned, a stub, or still has an open question or todo.
 2. `pnpm lint` — blocks `next/*` and app imports in `prototypes/`.
 3. Open `/prototype/<id>?mode=canvas` and look at the Gaps section: not built, nothing leads here,
    related, conditional, and notes. Your notes are under today's date there. Report what's there
