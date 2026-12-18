@@ -607,7 +607,7 @@ export const nextReviewLoopFlow = defineFlow({
       kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'Hearing comments opens on the comments, each with its range, rather than the text; the text button switches to the text.',
+      text: 'Take mode opens on the text, as Record mode does, here and when Ravi comments. Tapping a comment’s face over the waveform opens that comment right above the waveform, pointing at its range, where it plays. Joseph lands with the first comment open, since he came to hear them. The comments button, with the count, switches to the list of every comment and its range.',
     },
     {
       on: 'finish-review',

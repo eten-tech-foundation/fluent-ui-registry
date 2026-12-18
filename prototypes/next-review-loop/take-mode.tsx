@@ -1,12 +1,12 @@
 'use client';
 
 import {
+  ChatsCircleIcon,
   CircleIcon,
   EjectIcon,
   PauseIcon,
   PencilSimpleIcon,
   PlayIcon,
-  TextAlignLeftIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import * as React from 'react';
@@ -131,20 +131,22 @@ function TakeModeBody({
   const { back } = useProto();
 
   const [comments, setComments] = React.useState<Comment[]>(synced);
-  // Someone hearing comments starts on the first one; someone about to comment starts at the top.
-  const [range, setRange] = React.useState<ReviewRange>(() => {
-    const first = canComment ? undefined : [...synced].sort((a, b) => a.start - b.start)[0];
-    return first ? { start: first.start, end: first.end } : { start: 1, end: 8 };
-  });
+  // Someone hearing comments lands on the first one, open; someone about to comment starts at the top.
+  const [first] = React.useState(() =>
+    canComment ? undefined : [...synced].sort((a, b) => a.start - b.start)[0]
+  );
+  const [range, setRange] = React.useState<ReviewRange>(
+    first ? { start: first.start, end: first.end } : { start: 1, end: 8 }
+  );
   const [mode, setMode] = React.useState<RangeWaveformMode>('idle');
   const [writing, setWriting] = React.useState<string | null>(null);
   const [playhead, setPlayhead] = React.useState(0);
   const [live, setLive] = React.useState<number[]>([]);
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(first?.id ?? null);
   const [playingId, setPlayingId] = React.useState<string | null>(null);
   const [commentAt, setCommentAt] = React.useState(0);
-  // A reviewer starts on the text; someone hearing comments starts on the comments.
-  const [textOn, setTextOn] = React.useState(canComment);
+  // The text, as on the passage page and in Record mode; the comments button switches to the list.
+  const [textOn, setTextOn] = React.useState(true);
   const [grow, setGrow] = React.useState(0);
 
   const commenting = canComment;
@@ -153,6 +155,8 @@ function TakeModeBody({
   const playingAny = mode === 'playing' || mode === 'playingRange';
   // Comments belong to the take they were made on, even if another take is made official later.
   const shown = comments;
+  /** Over the text, the selected comment opens above the waveform. */
+  const open = textOn && !busy ? shown.find(c => c.id === selectedId) : undefined;
   const levels = React.useMemo(() => levelsFor(front), [front]);
   const duration = front.levels.length / 10;
 
@@ -248,13 +252,15 @@ function TakeModeBody({
         <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
           <h1 className='flex-1 truncate text-overline'>{title}</h1>
           <IconButton
-            label='Show the text'
+            className={shown.length ? 'px-4' : undefined}
+            label={shown.length ? `Comments, ${shown.length}` : 'Comments'}
             onClick={() => setTextOn(on => !on)}
-            selected={textOn}
+            selected={!textOn}
             size='xl'
+            text={shown.length ? String(shown.length) : undefined}
             variant='flat'
           >
-            <TextAlignLeftIcon weight='bold' />
+            <ChatsCircleIcon weight='bold' />
           </IconButton>
           {actions?.(busy)}
           <IconButton disabled={busy} label='Close' onClick={back} size='xl' variant='flat'>
@@ -307,10 +313,35 @@ function TakeModeBody({
           <div className='pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-bg-default to-transparent' />
         </div>
 
+        <PaneHandle grow={grow} onGrow={setGrow} />
+        {/* The range always sits at the waveform's center, so a tail at the center points at it. */}
+        {open ? (
+          <div className='relative z-10 flex shrink-0 flex-col items-center gap-1.5 px-5'>
+            <p className='text-meta text-fg-secondary'>
+              {open.author} · {formatTime(open.start)}–{formatTime(open.end)}
+            </p>
+            <div className='relative flex max-w-full justify-center'>
+              <NoteCard
+                label={commentLabel(open)}
+                levels={open.levels}
+                onPlay={open.text ? undefined : () => playComment(open.id)}
+                onSelect={() => select(open.id)}
+                playing={open.id === playingId}
+                progress={commentAt}
+                selected
+                size='compact'
+                text={open.text}
+              />
+              <span
+                aria-hidden
+                className='absolute -bottom-1.5 size-3.5 rotate-45 border-r-2 border-b-2 border-fg-primary bg-surface-sunken'
+              />
+            </div>
+          </div>
+        ) : null}
         {busy ? (
-          // Over the pane handle and the markers' room, so the tail ends just above the range. The
-          // range always sits at the waveform's center, so the tail at the center points at it.
-          <div className='relative z-10 -mb-17 flex shrink-0 justify-center px-5 pt-2'>
+          // Over the markers' room, so the tail ends just above the range.
+          <div className='relative z-10 -mb-8 flex shrink-0 justify-center px-5 pt-2'>
             {recording ? (
               <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
             ) : (
@@ -332,8 +363,6 @@ function TakeModeBody({
             />
           </div>
         ) : null}
-
-        <PaneHandle grow={grow} onGrow={setGrow} />
         <div className='shrink-0'>
           <RangeWaveform
             commentLabel={commentLabel}
