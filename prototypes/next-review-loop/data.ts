@@ -297,8 +297,6 @@ export interface SavedComment {
   end: number;
   levels?: number[];
   text?: string;
-  /** The verses the commenter picked, if any; none means the whole pericope. */
-  verses?: number[];
 }
 
 /** Ravi's comments as they reach Joseph, however many he left (two if the story skipped Review). */

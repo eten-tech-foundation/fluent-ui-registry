@@ -586,7 +586,7 @@ export const nextReviewLoopFlow = defineFlow({
       kind: 'decision',
       by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'The text is a reference and nothing is pinned to it, so it spans the width with no gutter, here and when Joseph hears the comments. The comment Ravi records or writes is tied to the range instead: it sits right above the waveform and points at the range, with the verse chips above it. The pane handle between the text and the waveform, as on Fluent Mobile, zooms the waveform in with the room the text gives up.',
+      text: 'The text is a reference and nothing is pinned to it, so it spans the width with no gutter, here and when Joseph hears the comments. The comment Ravi records or writes is tied to the range instead: it sits right above the waveform and points at the range. The pane handle between the text and the waveform, as on Fluent Mobile, zooms the waveform in with the room the text gives up.',
     },
     {
       on: 'review',
@@ -597,17 +597,17 @@ export const nextReviewLoopFlow = defineFlow({
     },
     {
       on: 'review',
-      kind: 'decision',
-      by: 'Chad W',
+      kind: 'backlog',
+      by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'While recording or writing a comment, “Which verse? (optional)” lists the pericope’s verses as chips. Picking none leaves the comment on the whole pericope; picked verses show beside its range, like “0:07–0:16 · Verse 18”.',
+      text: 'V1 doesn’t ask which verse a comment is about. The range already plays the exact stretch, a pericope is re-recorded whole, and an optional picker would leave most comments without a verse anyway. Once word timing exists, the range tells the verse, so a comment can show it, like “0:07–0:16 · Verse 18”, with nothing to pick. If comments made on mobile must land on verses elsewhere before then, like the web’s verse text, bring back an optional “Which verse?” row of verse chips while commenting.',
     },
     {
       on: 'takes',
       kind: 'decision',
-      by: 'Chad W',
+      by: 'Joseph Skager',
       date: '2026-12-18',
-      text: 'Hearing comments opens on the comments, each with its range and any verses picked, rather than the text; the text button switches to the text.',
+      text: 'Hearing comments opens on the comments, each with its range, rather than the text; the text button switches to the text.',
     },
     {
       on: 'finish-review',

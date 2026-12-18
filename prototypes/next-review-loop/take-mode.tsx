@@ -13,7 +13,6 @@ import * as React from 'react';
 
 import { useProto } from '@/components/prototype/provider';
 import { Avatar } from '@/registry/web/ui/avatar';
-import { Button } from '@/registry/web/ui/button';
 import { HardwarePanel } from '@/registry/web/ui/hardware-panel';
 import { IconButton } from '@/registry/web/ui/icon-button';
 import { Key } from '@/registry/web/ui/key';
@@ -29,7 +28,7 @@ import {
 import { formatTime } from '@/registry/web/ui/waveform';
 import { Word } from '@/registry/web/ui/word';
 
-import { type OwnedTake, type SavedComment, script, speech, TAKE_SECONDS, verses } from './data';
+import { type OwnedTake, type SavedComment, script, speech, TAKE_SECONDS } from './data';
 import { useTicker } from './parts';
 
 const levelsFor = (take: OwnedTake) =>
@@ -92,40 +91,6 @@ function PaneHandle({
   );
 }
 
-/** "Verse 18" or "Verses 18, 19", or nothing for the whole pericope. */
-const versesLabel = (picked?: number[]) =>
-  picked?.length
-    ? `${picked.length > 1 ? 'Verses' : 'Verse'} ${[...picked].sort((a, b) => a - b).join(', ')}`
-    : null;
-
-/**
- * Which verse a comment is about, if the commenter knows. Optional: with none picked it's about the
- * whole pericope, since nothing can tell which verse a stretch of the take falls in.
- */
-function VersePicker({ picked, onChange }: { picked: number[]; onChange: (v: number[]) => void }) {
-  return (
-    <div aria-label='Which verse? Optional' className='flex flex-col gap-2' role='group'>
-      <p className='text-meta text-fg-secondary'>Which verse? (optional)</p>
-      <div className='flex flex-wrap gap-2'>
-        {verses.map(({ number }) => {
-          const on = picked.includes(number);
-          return (
-            <Button
-              aria-pressed={on}
-              key={number}
-              onClick={() => onChange(on ? picked.filter(n => n !== number) : [...picked, number])}
-              size='sm'
-              variant={on ? 'soft' : 'outline'}
-            >
-              {number}
-            </Button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export interface TakeModeProps {
   /** Who's signed in. Their own comments read as theirs. */
   me: string;
@@ -180,7 +145,6 @@ function TakeModeBody({
   const [commentAt, setCommentAt] = React.useState(0);
   // A reviewer starts on the text; someone hearing comments starts on the comments.
   const [textOn, setTextOn] = React.useState(canComment);
-  const [picked, setPicked] = React.useState<number[]>([]);
   const [grow, setGrow] = React.useState(0);
 
   const commenting = canComment;
@@ -217,19 +181,12 @@ function TakeModeBody({
     setPlayhead(range.start);
     setMode(kind);
   };
-  const save = (comment: Omit<Comment, 'id' | 'author' | 'start' | 'end' | 'verses'>) => {
+  const save = (comment: Omit<Comment, 'id' | 'author' | 'start' | 'end'>) => {
     const saved = [
       ...comments,
-      {
-        id: `${me}-${comments.length + 1}`,
-        author: me,
-        ...range,
-        ...comment,
-        ...(picked.length ? { verses: picked } : null),
-      },
+      { id: `${me}-${comments.length + 1}`, author: me, ...range, ...comment },
     ];
     setComments(saved);
-    setPicked([]);
     onCommentsChange?.(saved.filter(c => c.author === me).length);
   };
   const toggleRecord = () => {
@@ -328,9 +285,7 @@ function TakeModeBody({
                   <Avatar name={c.author} size='md' />
                   <div className='flex min-w-0 flex-1 flex-col gap-1'>
                     <p className='text-meta text-fg-secondary'>
-                      {[`${formatTime(c.start)}–${formatTime(c.end)}`, versesLabel(c.verses)]
-                        .filter(Boolean)
-                        .join(' · ')}
+                      {formatTime(c.start)}–{formatTime(c.end)}
                     </p>
                     <NoteCard
                       label={commentLabel(c)}
@@ -353,31 +308,28 @@ function TakeModeBody({
         </div>
 
         {busy ? (
-          // Over the pane handle and the markers' room, so the tail ends just above the range.
-          <div className='relative z-10 -mb-17 flex shrink-0 flex-col gap-3 px-5 pt-2'>
-            <VersePicker onChange={setPicked} picked={picked} />
-            {/* The range always sits at the waveform's center, so the tail at the center points at it. */}
-            <div className='relative flex justify-center'>
-              {recording ? (
-                <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
-              ) : (
-                <NoteCardWriting
-                  author={me}
-                  className='w-full'
-                  onSave={() => {
-                    save({ text: (writing ?? '').trim() });
-                    setWriting(null);
-                  }}
-                  onValueChange={setWriting}
-                  rangeLabel={rangeLabel}
-                  value={writing ?? ''}
-                />
-              )}
-              <span
-                aria-hidden
-                className='absolute -bottom-1.5 size-3.5 rotate-45 border-r-2 border-b-2 border-accent-comment bg-surface-sunken'
+          // Over the pane handle and the markers' room, so the tail ends just above the range. The
+          // range always sits at the waveform's center, so the tail at the center points at it.
+          <div className='relative z-10 -mb-17 flex shrink-0 justify-center px-5 pt-2'>
+            {recording ? (
+              <NoteCardRecording levels={live} rangeLabel={rangeLabel} />
+            ) : (
+              <NoteCardWriting
+                author={me}
+                className='w-full'
+                onSave={() => {
+                  save({ text: (writing ?? '').trim() });
+                  setWriting(null);
+                }}
+                onValueChange={setWriting}
+                rangeLabel={rangeLabel}
+                value={writing ?? ''}
               />
-            </div>
+            )}
+            <span
+              aria-hidden
+              className='absolute -bottom-1.5 size-3.5 rotate-45 border-r-2 border-b-2 border-accent-comment bg-surface-sunken'
+            />
           </div>
         ) : null}
 
