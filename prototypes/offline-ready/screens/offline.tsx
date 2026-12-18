@@ -1,7 +1,5 @@
 'use client';
 
-import { BroomIcon, CaretRightIcon } from '@phosphor-icons/react';
-
 import {
   BackButton,
   ListRow,
@@ -9,10 +7,9 @@ import {
   NextScreen,
 } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
-import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { Button } from '@/registry/web/ui/button';
-import { BookCover } from '@/registry/web/ui/cover';
+import { CoverFace } from '@/registry/web/ui/cover';
 import { Progress } from '@/registry/web/ui/progress';
 import { toast } from '@/registry/web/ui/toaster';
 
@@ -20,7 +17,6 @@ import {
   baseBytes,
   books,
   chapterWords,
-  finished,
   formatBytes,
   freeBytes,
   lowFreeBytes,
@@ -29,15 +25,14 @@ import {
 import { SectionLabel, SwitchRow, useChapterStatus, useOffline, useReadiness } from '../parts';
 
 /**
- * Everything offline on one page: whether you're ready, the three choices that matter, what each
- * book keeps on the phone, and the space it takes.
+ * Everything offline on one page: whether you're ready, the space it takes, the three choices that
+ * matter, and what each book keeps on the phone.
  */
 export function OfflineScreen() {
-  const { state } = useProto();
   const o = useOffline();
   const ready = useReadiness();
   const status = useChapterStatus();
-  const freed = state.freed === true;
+  const freeable = o.finishedHere.reduce((s, f) => s + f.bytes, 0);
 
   const mine = books.flatMap(b => b.chapters.filter(c => c.mine));
   const imageExtra = sumBytes(mine, true) - sumBytes(mine, false);
@@ -54,7 +49,7 @@ export function OfflineScreen() {
       : 'Nothing downloaded';
     return { book, bytes, words };
   });
-  const luke = freed ? undefined : finished.find(f => f.book === 'luke');
+  const luke = o.finishedHere.find(f => f.book === 'luke');
   const used = baseBytes + rows.reduce((sum, r) => sum + r.bytes, 0) + (luke?.bytes ?? 0);
   const free = o.lowStorage ? lowFreeBytes : freeBytes;
 
@@ -82,59 +77,84 @@ export function OfflineScreen() {
             )}
             weight={ready.tone === 'ready' ? 'fill' : 'regular'}
           />
-          <div className='flex min-w-0 flex-col gap-1'>
-            <p className='text-title text-fg-primary'>{ready.title}</p>
-            <p className='text-meta text-fg-secondary'>{ready.line}</p>
+          <div className='flex min-w-0 flex-1 flex-col gap-3'>
+            <div className='flex flex-col gap-1'>
+              <p className='text-title text-fg-primary'>{ready.title}</p>
+              <p className='text-meta text-fg-secondary'>{ready.line}</p>
+            </div>
+            {'progress' in ready && ready.progress !== undefined ? (
+              <Progress aria-label='Download progress' size='sm' value={ready.progress * 100} />
+            ) : null}
+            {o.download === 'downloading' && o.online ? (
+              <Button
+                className='self-start'
+                size='sm'
+                variant='outline'
+                onClick={() => {
+                  o.setState({ download: 'waiting', mobileData: false });
+                  toast.info('Paused. It picks up again on Wi‑Fi.');
+                }}
+              >
+                Pause
+              </Button>
+            ) : null}
+            {o.download === 'waiting' && o.online ? (
+              <Button
+                className='self-start'
+                size='sm'
+                variant='outline'
+                onClick={() => {
+                  o.setState({ download: 'downloading' });
+                  toast.info('Using mobile data for this download only.');
+                }}
+              >
+                Use mobile data this time
+              </Button>
+            ) : null}
+            {o.download === 'failed' && o.online ? (
+              <Button
+                className='self-start'
+                size='sm'
+                variant='outline'
+                onClick={() => o.setState({ download: 'downloading' })}
+              >
+                Try again
+              </Button>
+            ) : null}
+            {o.download === 'none' && o.online && !o.auto ? (
+              <Button
+                className='self-start'
+                size='sm'
+                onClick={() => o.setState({ download: 'downloading' })}
+              >
+                Download my chapters · {formatBytes(o.myBytes)}
+              </Button>
+            ) : null}
           </div>
         </div>
-        {'progress' in ready && ready.progress !== undefined ? (
-          <Progress aria-label='Download progress' size='sm' value={ready.progress * 100} />
-        ) : null}
-        {o.download === 'downloading' && o.online ? (
-          <Button
-            className='self-start'
-            size='sm'
-            variant='outline'
-            onClick={() => {
-              o.setState({ download: 'waiting', mobileData: false });
-              toast.info('Paused. It picks up again on Wi‑Fi.');
-            }}
+        {/* Space, under a hairline: words only, so it never reads as a second progress bar. */}
+        <div
+          className='flex items-center gap-3 border-t border-border-subtle pt-3'
+          data-tone={o.lowStorage ? 'danger' : undefined}
+        >
+          <p
+            className={cn(
+              'min-w-0 flex-1 text-meta',
+              o.lowStorage ? 'text-tone-ink' : 'text-fg-secondary'
+            )}
           >
-            Pause
-          </Button>
-        ) : null}
-        {o.download === 'waiting' && o.online ? (
-          <Button
-            className='self-start'
-            size='sm'
-            variant='outline'
-            onClick={() => {
-              o.setState({ download: 'downloading' });
-              toast.info('Using mobile data for this download only.');
-            }}
-          >
-            Use mobile data this time
-          </Button>
-        ) : null}
-        {o.download === 'failed' && o.online ? (
-          <Button
-            className='self-start'
-            size='sm'
-            variant='outline'
-            onClick={() => o.setState({ download: 'downloading' })}
-          >
-            Try again
-          </Button>
-        ) : null}
-        {o.download === 'none' && o.online && !o.auto ? (
-          <Button
-            className='self-start'
-            size='sm'
-            onClick={() => o.setState({ download: 'downloading' })}
-          >
-            Download my chapters · {formatBytes(o.myBytes)}
-          </Button>
-        ) : null}
+            {o.lowStorage
+              ? `Phone almost full · ${formatBytes(free)} free`
+              : `${formatBytes(used)} used · ${formatBytes(free)} free`}
+          </p>
+          {freeable ? (
+            <ProtoLink link='offline.free-space'>
+              <Button className='-me-3.5 shrink-0' size='sm' variant='ghost'>
+                Free up {formatBytes(freeable)}
+              </Button>
+            </ProtoLink>
+          ) : null}
+        </div>
       </section>
 
       <div className='flex flex-col px-1'>
@@ -162,16 +182,19 @@ export function OfflineScreen() {
           title='Use mobile data'
         />
 
-        <SectionLabel>On this phone</SectionLabel>
+        {/* Each book opens its page, where you pick chapters to download. */}
+        <SectionLabel>Books</SectionLabel>
         {rows.map(({ book, bytes, words }) => {
+          const built = book.id === 'mark';
           const row = (
             <ListRow
               aria-label={`${book.name}. ${words}${bytes ? `, ${formatBytes(bytes)}` : ''}`}
               leading={
                 <span className='w-10 shrink-0'>
-                  <BookCover
+                  <CoverFace
                     groupSeed={book.name}
                     heading=''
+                    palette='night'
                     progress={book.recorded}
                     seed={`${book.name}:book`}
                   />
@@ -179,10 +202,13 @@ export function OfflineScreen() {
               }
               subtitle={bytes ? `${words} · ${formatBytes(bytes)}` : words}
               title={book.name}
-              trailing={book.id === 'mark' ? 'chevron' : undefined}
+              trailing='chevron'
+              onClick={
+                built ? undefined : () => toast(`${book.name}’s page isn’t in this prototype`)
+              }
             />
           );
-          return book.id === 'mark' ? (
+          return built ? (
             <ProtoLink key={book.id} link='offline.book'>
               {row}
             </ProtoLink>
@@ -196,35 +222,6 @@ export function OfflineScreen() {
             title='Luke'
           />
         ) : null}
-
-        <SectionLabel>Space</SectionLabel>
-        <div className='flex flex-col gap-2 px-4 py-2'>
-          <Progress
-            aria-label={`Fluent uses ${formatBytes(used)}. ${formatBytes(free)} free on this phone.`}
-            size='sm'
-            tone={o.lowStorage ? 'danger' : undefined}
-            value={(used / (used + free)) * 100}
-          />
-          <p className='text-meta text-fg-secondary'>
-            Fluent uses {formatBytes(used)} · {formatBytes(free)} free
-            {o.lowStorage ? '. Your phone is almost full.' : ''}
-          </p>
-        </div>
-        <ProtoLink link='offline.free-space'>
-          <ListRow
-            disabled={freed}
-            icon={BroomIcon}
-            subtitle={
-              freed
-                ? 'Nothing you’ve finished with is left on the phone'
-                : `${formatBytes(finished.reduce((s, f) => s + f.bytes, 0))} of chapters you’ve finished with`
-            }
-            title='Free up space'
-            trailing={
-              freed ? undefined : <CaretRightIcon aria-hidden className='size-6 text-fg-inactive' />
-            }
-          />
-        </ProtoLink>
       </div>
     </NextScreen>
   );

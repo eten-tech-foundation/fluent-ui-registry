@@ -20,26 +20,51 @@ export function HomeScreen() {
 }
 
 /** Wraps a control in its link, but only on the screen that declares it. */
-function Link({ id, on, children }: { id: string; on: boolean; children: React.ReactElement }) {
-  return on ? <ProtoLink link={id}>{children}</ProtoLink> : children;
+function Link({
+  id,
+  on,
+  onFollow,
+  children,
+}: {
+  id: string;
+  on: boolean;
+  onFollow?: () => void;
+  children: React.ReactElement;
+}) {
+  return on ? (
+    <ProtoLink link={id} onClick={onFollow}>
+      {children}
+    </ProtoLink>
+  ) : (
+    children
+  );
 }
 
 /**
  * Joseph's Home. One line under My work always says where the phone stands, and opens Offline. A
- * banner appears only when something needs him: a chapter that didn't download, or being offline
- * without his chapters. With automatic downloads off, Home offers them once.
+ * banner appears only when something needs him: a chapter that didn't download or didn't fit, or
+ * being offline without his chapters. With automatic downloads off, Home offers them each time new
+ * chapters are assigned, until Not now.
  */
-export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: FlowState }) {
+export function Home({
+  screen,
+  pin,
+}: {
+  screen: 'home' | 'home-prompt' | 'home-full';
+  pin?: FlowState;
+}) {
   const o = useOffline(pin);
   const ready = useReadiness(pin);
   const status = useChapterStatus(pin);
   const isHome = screen === 'home';
   const offer = !o.auto && o.online && o.download === 'none';
+  // A pinned Home is a still of one scenario; the screens it opens should show the same one.
+  const carry = pin ? () => o.setState(pin) : undefined;
 
   let attention: React.ReactNode = null;
   if (offer) {
-    attention = (
-      <Link id='home-prompt.get-ready' on={!isHome}>
+    attention = o.offerDismissed ? null : (
+      <Link id='home-prompt.get-ready' on={screen === 'home-prompt'} onFollow={carry}>
         <AttentionCard
           eyebrow={`Your ${o.myCount} chapters · ${formatBytes(o.myBytes)}`}
           icon={<ready.icon weight='fill' />}
@@ -47,9 +72,19 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
         />
       </Link>
     );
+  } else if (o.download === 'full') {
+    attention = (
+      <Link id='home-full.free-space' on={screen === 'home-full'} onFollow={carry}>
+        <AttentionCard
+          eyebrow={ready.line}
+          icon={<ready.icon weight='fill' />}
+          title={ready.title}
+        />
+      </Link>
+    );
   } else if (ready.tone === 'needs-you') {
     attention = (
-      <Link id={`${screen}.status`} on>
+      <Link id={`${screen}.status`} on onFollow={carry}>
         <AttentionCard
           eyebrow={ready.line}
           icon={<ready.icon weight='fill' />}
@@ -71,29 +106,12 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
     </NextHeader>
   );
 
-  // The status line: always there, never loud. It's the way into Offline from Home.
-  const short =
-    o.download === 'done'
-      ? o.online
-        ? 'Ready to work offline'
-        : 'Your chapters are on this phone'
-      : o.download === 'downloading' && o.online && o.uploads
-        ? 'Downloads wait for your uploads'
-        : o.download === 'downloading' && o.online
-          ? `Downloading · ${Math.round(('progress' in ready ? (ready.progress ?? 0) : 0) * 100)}%`
-          : o.download === 'waiting' && o.online
-            ? 'Waiting for Wi‑Fi to download'
-            : o.download === 'failed'
-              ? 'A chapter didn’t download'
-              : o.online
-                ? 'Not ready to work offline'
-                : 'Download paused';
-
   return (
     <NextScreen header={header}>
       <div className='flex flex-col gap-1 px-5 pt-4 pb-2'>
         <h1 className='text-heading text-fg-primary'>My work</h1>
-        <Link id={`${screen}.status`} on>
+        {/* The status line: always there, never loud. It's the way into Offline from Home. */}
+        <Link id={`${screen}.status`} on onFollow={carry}>
           <button
             aria-label={`${o.myCount} chapters. ${ready.title}. ${ready.line}. Offline settings`}
             className='-mx-2 flex cursor-pointer items-center gap-1.5 self-start rounded-full px-2 py-1 text-meta text-fg-secondary outline-none focus-visible:ring-2 focus-visible:ring-tone-ink active:bg-surface-default'
@@ -109,7 +127,7 @@ export function Home({ screen, pin }: { screen: 'home' | 'home-prompt'; pin?: Fl
               )}
               weight={ready.tone === 'ready' ? 'fill' : 'regular'}
             />
-            <span>{short}</span>
+            <span>{ready.short}</span>
             <CaretRightIcon aria-hidden className='size-3.5 shrink-0 rtl:-scale-x-100' />
           </button>
         </Link>
