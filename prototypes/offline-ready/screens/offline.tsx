@@ -9,7 +9,6 @@ import {
   NextScreen,
 } from '@/components/prototype/mobile/next-skin';
 import { ProtoLink } from '@/components/prototype/proto-link';
-import { useProto } from '@/components/prototype/provider';
 import { cn } from '@/registry/web/lib/cn';
 import { Button } from '@/registry/web/ui/button';
 import { BookCover } from '@/registry/web/ui/cover';
@@ -20,7 +19,6 @@ import {
   baseBytes,
   books,
   chapterWords,
-  finished,
   formatBytes,
   freeBytes,
   lowFreeBytes,
@@ -33,11 +31,10 @@ import { SectionLabel, SwitchRow, useChapterStatus, useOffline, useReadiness } f
  * book keeps on the phone, and the space it takes.
  */
 export function OfflineScreen() {
-  const { state } = useProto();
   const o = useOffline();
   const ready = useReadiness();
   const status = useChapterStatus();
-  const freed = state.freed === true;
+  const freeable = o.finishedHere.reduce((s, f) => s + f.bytes, 0);
 
   const mine = books.flatMap(b => b.chapters.filter(c => c.mine));
   const imageExtra = sumBytes(mine, true) - sumBytes(mine, false);
@@ -54,7 +51,7 @@ export function OfflineScreen() {
       : 'Nothing downloaded';
     return { book, bytes, words };
   });
-  const luke = freed ? undefined : finished.find(f => f.book === 'luke');
+  const luke = o.finishedHere.find(f => f.book === 'luke');
   const used = baseBytes + rows.reduce((sum, r) => sum + r.bytes, 0) + (luke?.bytes ?? 0);
   const free = o.lowStorage ? lowFreeBytes : freeBytes;
 
@@ -125,6 +122,13 @@ export function OfflineScreen() {
           >
             Try again
           </Button>
+        ) : null}
+        {o.download === 'full' ? (
+          <ProtoLink link='offline.free-space'>
+            <Button className='self-start' size='sm' variant='outline'>
+              Free up space
+            </Button>
+          </ProtoLink>
         ) : null}
         {o.download === 'none' && o.online && !o.auto ? (
           <Button
@@ -212,16 +216,18 @@ export function OfflineScreen() {
         </div>
         <ProtoLink link='offline.free-space'>
           <ListRow
-            disabled={freed}
+            disabled={!freeable}
             icon={BroomIcon}
             subtitle={
-              freed
-                ? 'Nothing you’ve finished with is left on the phone'
-                : `${formatBytes(finished.reduce((s, f) => s + f.bytes, 0))} of chapters you’ve finished with`
+              freeable
+                ? `${formatBytes(freeable)} of chapters you’ve finished with`
+                : 'Nothing you’ve finished with is left on the phone'
             }
             title='Free up space'
             trailing={
-              freed ? undefined : <CaretRightIcon aria-hidden className='size-6 text-fg-inactive' />
+              freeable ? (
+                <CaretRightIcon aria-hidden className='size-6 text-fg-inactive' />
+              ) : undefined
             }
           />
         </ProtoLink>

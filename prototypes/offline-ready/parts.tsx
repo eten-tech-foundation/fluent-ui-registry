@@ -29,7 +29,7 @@ import {
   sumBytes,
 } from './data';
 
-export type DownloadState = 'done' | 'downloading' | 'waiting' | 'failed' | 'none';
+export type DownloadState = 'done' | 'downloading' | 'waiting' | 'failed' | 'full' | 'none';
 
 /** How far the queue is, while it runs. */
 export const PROGRESS = 0.46;
@@ -44,10 +44,14 @@ export function useOffline(pin?: FlowState) {
   const images = state.images === true;
   const mobileData = state.mobileData === true;
   const markWhole = state.markWhole === true;
-  const lowStorage = state.lowStorage === true;
-  const freed = state.freed === true;
   const uploads = state.uploads === true;
+  const offerDismissed = state.offerDismissed === true;
   const raw = (typeof state.download === 'string' ? state.download : 'done') as DownloadState;
+  // A chapter that didn't fit means the phone is full, whatever the knob says.
+  const lowStorage = state.lowStorage === true || raw === 'full';
+  // Finished chapters removed in Free up space, as "jonah,luke-4".
+  const freed = typeof state.freed === 'string' && state.freed ? state.freed.split(',') : [];
+  const finishedHere = finished.filter(f => !freed.includes(f.id));
   // With mobile data allowed there's nothing to wait for, and with automatic downloads on, chapters
   // that aren't here yet are already on their way.
   const download: DownloadState =
@@ -69,7 +73,9 @@ export function useOffline(pin?: FlowState) {
     markWhole,
     lowStorage,
     freed,
+    finishedHere,
     uploads,
+    offerDismissed,
     download,
     extra,
     myBytes,
@@ -89,15 +95,12 @@ export type ChapterStatus =
 
 /** Where one chapter stands. Mark's first chapter of Joseph's is done first while the queue runs. */
 export function useChapterStatus(pin?: FlowState) {
-  const { online, download, markWhole, extra, freed } = useOffline(pin);
+  const { online, download, markWhole, extra, finishedHere } = useOffline(pin);
   return (book: OfflineBook, chapter: OfflineChapter): ChapterStatus => {
     if (book.id === 'mark' && (markWhole || extra.includes(chapter.number)))
       return { kind: 'on-phone' };
     // Chapters you've finished with stay until you free up space.
-    if (
-      !freed &&
-      finished.some(f => f.book === book.id && f.chapters.some(n => n === chapter.number))
-    )
+    if (finishedHere.some(f => f.book === book.id && f.chapters.some(n => n === chapter.number)))
       return { kind: 'on-phone' };
     if (!chapter.mine) return { kind: 'not-on-phone' };
     if (download === 'done') return { kind: 'on-phone' };
@@ -105,6 +108,7 @@ export function useChapterStatus(pin?: FlowState) {
     const index = myChapters.findIndex(m => m.chapter === chapter && m.book === book);
     if (index === 0) return { kind: 'on-phone' };
     if (download === 'failed') return index === 1 ? { kind: 'failed' } : { kind: 'queued' };
+    if (download === 'full') return index === 1 ? { kind: 'not-on-phone' } : { kind: 'queued' };
     if (!online) return { kind: 'paused' };
     if (download === 'waiting') return { kind: 'waiting' };
     return index === 1 ? { kind: 'downloading', progress: PROGRESS } : { kind: 'queued' };
@@ -203,6 +207,15 @@ export function useReadiness(pin?: FlowState) {
           line: 'They download when you’re back online.',
           tone: 'needs-you' as const,
         };
+  }
+  if (o.download === 'full') {
+    const stuck = myChapters[1]!;
+    return {
+      icon: WarningCircleIcon,
+      title: `${stuck.book.name} ${stuck.chapter.number} didn’t fit on this phone`,
+      line: 'Free up space to download it.',
+      tone: 'needs-you' as const,
+    };
   }
   if (o.download === 'failed') {
     const failed = myChapters[1]!;

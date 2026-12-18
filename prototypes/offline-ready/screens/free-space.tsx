@@ -8,22 +8,32 @@ import { useProto } from '@/components/prototype/provider';
 import { Checkbox } from '@/registry/web/ui/checkbox';
 import { toast } from '@/registry/web/ui/toaster';
 
-import { finished, formatBytes } from '../data';
+import { formatBytes } from '../data';
+import { useOffline } from '../parts';
 
 /**
  * Chapters you're done with, all picked to start. Your own chapters never show here: they stay
- * while you're working on them.
+ * while you're working on them. Neither does `keepBook`'s, when you're freeing space to download it.
  */
-export function FreeSpaceScreen({ doneLink }: { doneLink?: string } = {}) {
-  const { setState, back } = useProto();
-  const [picked, setPicked] = React.useState<string[]>(finished.map(f => f.id));
-  const bytes = finished.filter(f => picked.includes(f.id)).reduce((s, f) => s + f.bytes, 0);
+export function FreeSpaceScreen({
+  doneLink,
+  keepBook,
+}: { doneLink?: string; keepBook?: string } = {}) {
+  const { back } = useProto();
+  const o = useOffline();
+  const items = o.finishedHere.filter(f => f.book !== keepBook);
+  const [picked, setPicked] = React.useState<string[]>(() => items.map(f => f.id));
+  const bytes = items.filter(f => picked.includes(f.id)).reduce((s, f) => s + f.bytes, 0);
   const removeButton = (
     <DialogAction
       className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
       disabled={picked.length === 0}
       onClick={() => {
-        setState({ freed: true, lowStorage: false });
+        o.setState({
+          freed: [...o.freed, ...picked].join(','),
+          lowStorage: false,
+          ...(o.download === 'full' ? { download: 'downloading' } : {}),
+        });
         toast.info(`Removed. ${formatBytes(bytes)} free again.`);
         if (!doneLink) back();
       }}
@@ -34,7 +44,7 @@ export function FreeSpaceScreen({ doneLink }: { doneLink?: string } = {}) {
   return (
     <div className='flex flex-col gap-4 px-4'>
       <ul className='flex flex-col gap-1'>
-        {finished.map(item => {
+        {items.map(item => {
           const id = `free-${item.id}`;
           return (
             <li

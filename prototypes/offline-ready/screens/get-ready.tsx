@@ -56,6 +56,16 @@ export function GetReadyScreen() {
         <ProtoLink link='get-ready.choose'>
           <DialogAction quiet>Choose what to download</DialogAction>
         </ProtoLink>
+        <DialogAction
+          quiet
+          onClick={() => {
+            o.setState({ offerDismissed: true });
+            toast.info('Home offers again when you get new chapters.');
+            back();
+          }}
+        >
+          Not now
+        </DialogAction>
       </div>
     </div>
   );

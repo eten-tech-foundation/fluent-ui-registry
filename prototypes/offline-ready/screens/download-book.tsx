@@ -88,7 +88,7 @@ export function DownloadBookScreen() {
             : `Not enough space: this needs ${formatBytes(bytes)}, and ${formatBytes(free)} is free.`}
       </p>
       {fits ? (
-        <ProtoLink link='download-book.space'>
+        <ProtoLink link='download-book.manage'>
           <button
             className='-my-2 cursor-pointer self-start px-1 py-2 text-meta text-fg-primary underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-tone-ink'
             type='button'
@@ -98,11 +98,12 @@ export function DownloadBookScreen() {
         </ProtoLink>
       ) : null}
       <div className='flex flex-col gap-1'>
-        {fits ? (
+        <ProtoLink link='download-book.space' when={!fits}>
           <DialogAction
             className='disabled:cursor-not-allowed disabled:opacity-(--opacity-disabled)'
             disabled={bytes === 0}
             onClick={() => {
+              if (!fits) return;
               o.setState(
                 choice === 'all'
                   ? { markWhole: true, images }
@@ -112,13 +113,9 @@ export function DownloadBookScreen() {
               back();
             }}
           >
-            Download · {formatBytes(bytes)}
+            {fits ? `Download · ${formatBytes(bytes)}` : 'Free up space'}
           </DialogAction>
-        ) : (
-          <ProtoLink link='download-book.space'>
-            <DialogAction>Free up space</DialogAction>
-          </ProtoLink>
-        )}
+        </ProtoLink>
         <DialogAction quiet onClick={back}>
           Cancel
         </DialogAction>
