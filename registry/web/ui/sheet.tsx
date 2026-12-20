@@ -49,7 +49,7 @@ export const SheetContent = React.forwardRef<
       <SheetPrimitive.Overlay className={overlayStyles} data-slot='sheet-overlay' />
       <SheetPrimitive.Content
         className={cn(
-          'fixed inset-y-0 z-50 flex w-full max-w-md animate-sheet-in flex-col bg-surface-highlight text-fg-primary shadow-floating outline-none data-[state=closed]:animate-sheet-out',
+          'fixed inset-y-0 z-50 flex w-full max-w-md animate-sheet-in flex-col bg-surface-raised text-fg-primary shadow-floating outline-none data-[state=closed]:animate-sheet-out',
           sides[side],
           className
         )}

@@ -268,7 +268,7 @@ export const ComboboxContent = React.forwardRef<
       <PopoverPrimitive.Content
         align='start'
         className={cn(
-          'z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) animate-pop-in overflow-hidden rounded-card bg-surface-highlight shadow-floating data-[state=closed]:animate-pop-out',
+          'z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) animate-pop-in overflow-hidden rounded-card bg-surface-raised shadow-floating data-[state=closed]:animate-pop-out',
           className
         )}
         data-slot='combobox-content'
